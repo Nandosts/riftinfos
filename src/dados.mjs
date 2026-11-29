@@ -479,8 +479,8 @@ const catalogoAneis = {
     raridadeMin: 7,
     foco: "Vida, defesa, velocidade e escudo pessoal",
     obtencao: "Drop exclusivo ao vencer a Raid Covil de Vexxaris (não sai na Forja Arcana comum).",
-    // Calibrado com 1 amostra real da API pública (Nv. 225: atk 547, def 551, hp 3278, crit 60, spd 15)
-    escalaPorNivel: { atk: 2.431, def: 2.449, hp: 14.569, crit: 0.267, spd: 15 },
+    // Calibrado com 2 amostras reais (Nv. 225: atk 547, def 551, hp 3278, crit 60; Nv. 340: atk 834, def 838, hp 4879, crit 94; spd constante = 15)
+    escalaPorNivel: { atk: 2.444, def: 2.458, hp: 14.437, crit: 0.273, spd: 15 },
     estimado: true,
     escudoVidaMaxima: 0.15,
     efeito: "Após 3s em combate e depois a cada 8s, cria um escudo pessoal de 15% da vida máxima por 4s e desacelera os inimigos visíveis por 3s.",
