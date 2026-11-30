@@ -225,10 +225,22 @@ function vincularEventosSimulador() {
       const item = simulacao.estadoSimulador.itens[Number(idxStr)];
       if (!item) return;
       item.rarity = Number(rarStr) || 0;
+      if (item.rarity !== 8) item.sigiloId = 0;
       adequarTierGemas(item);
       if (simulacao.autoCalcularStatsItemSimulador) {
         restaurarOuCalcularAtributosPeca(item, false);
       }
+      renderizarSimulador();
+    });
+  });
+
+  containerSimulador.querySelectorAll("[data-sim-sigilo]").forEach((sel) => {
+    sel.addEventListener("change", (e) => {
+      simulacao.simuladorEditadoManual = true;
+      const idx = Number(e.target.dataset.simSigilo);
+      const item = simulacao.estadoSimulador.itens[idx];
+      if (!item || item.slot !== "weapon") return;
+      item.sigiloId = Number(e.target.value) || 0;
       renderizarSimulador();
     });
   });

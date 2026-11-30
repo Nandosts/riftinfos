@@ -6,6 +6,7 @@ import {
   catalogoEscalasPecas,
   curvasReferenciaPecas,
   catalogoGemas,
+  catalogoSigilos,
   nomesSlots,
   rotulosStats,
 } from "../dados.mjs";
@@ -467,6 +468,9 @@ function obterResumoPassivasBuildSimulador() {
   const anelItem = simulacao.estadoSimulador.itens[3];
   const armaInfo = armaItem?.kind ? catalogoArmas[armaItem.kind] : null;
   const anelInfo = Number(anelItem?.look) ? catalogoAneis[Number(anelItem.look)] : null;
+  const sigiloAtivo = Number(armaItem?.rarity) === 8 && Number(armaItem?.sigiloId)
+    ? catalogoSigilos.find((s) => s.id === Number(armaItem.sigiloId) && (!s.classe || s.classe === simulacao.estadoSimulador.cls)) || null
+    : null;
 
   const contagemGemas = {};
   let totalGemas = 0;
@@ -479,7 +483,7 @@ function obterResumoPassivasBuildSimulador() {
     });
   });
 
-  return { setsDetectados, armaInfo, anelInfo, contagemGemas, totalGemas };
+  return { setsDetectados, armaInfo, anelInfo, sigiloAtivo, contagemGemas, totalGemas };
 }
 
 export {

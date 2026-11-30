@@ -1,14 +1,5 @@
 import { PECAS_ALQUIMIA, RARIDADES_ALQUIMIA } from "./alquimia.mjs";
-import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, nomesRaridade } from "./dados.mjs";
-
-export const estagiosAparencia = [
-  { tier: 0, nome: "Comum", niveis: "Até o Nv. 9" },
-  { tier: 1, nome: "Forjado", niveis: "Nv. 10 a 24" },
-  { tier: 2, nome: "Rúnico", niveis: "Nv. 25 a 39" },
-  { tier: 3, nome: "Mítico", niveis: "Nv. 40 em diante" },
-];
-
-export const nivelMinimoEquipamento = { 6: 100, 7: 130 };
+import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade } from "./dados.mjs";
 
 const armasAvulsas = {
   bombbow: "archer",
@@ -38,7 +29,7 @@ const tiersGema = ["Lasca", "Comum", "Lapidada", "Perfeita", "Suprema", "Prismá
 export function montarCatalogoWiki(kinds = {}) {
   const equipamentos = new Map();
   const adicionar = (kind, slot, nome, classe, rarity, conjunto, detalhe) => {
-    equipamentos.set(kind, { id: kind, kind, slot, nome, classe, rarity, conjunto, detalhe, temEstagios: Boolean(kinds[kind]) });
+    equipamentos.set(kind, { id: kind, kind, slot, nome, classe, rarity, conjunto, detalhe });
   };
 
   for (const conjunto of Object.values(catalogoConjuntos)) {
@@ -80,18 +71,28 @@ export function montarCatalogoWiki(kinds = {}) {
     rarity: anel.raridadeMin,
     detalhe: anel.efeito,
     obtencao: anel.obtencao,
-    notaVisual: "A ficha do anel mostra a raridade. Quando há uma seção de efeito, ela descreve a habilidade do anel. O ícone segue o modelo do anel e a ficha não exibe os rótulos de estágio de aparência.",
   }));
-  const notaBasicos = "A ficha do item básico mostra a raridade mesmo em níveis altos. O jogo não exibe um rótulo de estágio para esse modelo.";
   const basicos = [
     ...[["warrior", "Espada"], ["cleric", "Cajado"], ["archer", "Arco"]].map(([classe, nome]) => ({
-      id: "basico-" + classe, slot: "weapon", nome: nome + " básico", classe, notaVisual: notaBasicos,
+      id: "basico-" + classe, slot: "weapon", nome: nome + " básico", classe,
       buscaExtra: classe === "cleric" ? "Cajado Gasto" : undefined,
     })),
-    { id: "basico-elmo", slot: "helmet", nome: "Elmo básico", notaVisual: notaBasicos },
-    { id: "basico-armadura", slot: "armor", nome: "Armadura básica", notaVisual: notaBasicos },
-    { id: "basico-anel", slot: "ring", nome: "Anel básico", notaVisual: notaBasicos },
+    { id: "basico-elmo", slot: "helmet", nome: "Elmo básico" },
+    { id: "basico-armadura", slot: "armor", nome: "Armadura básica" },
+    { id: "basico-anel", slot: "ring", nome: "Anel básico" },
   ];
+  const sigilos = catalogoSigilos.map((sigilo) => ({
+    id: `sigilo-${sigilo.id}`,
+    slot: "sigil",
+    kind: "sigil",
+    look: sigilo.id,
+    rarity: 8,
+    classe: sigilo.classe || undefined,
+    nome: `Sigilo: ${sigilo.nome}`,
+    detalhe: `${sigilo.descricao} Encaixe no engaste de passiva de uma arma Celestial (não altera o FC exibido).`,
+    obtencao: "Drop dos monstros do Dojo Sakura (chance bem maior nos chefes).",
+    buscaExtra: "passiva sigilo celestial dojo",
+  }));
   const gemas = Object.entries(catalogoGemas).flatMap(([tipo, gema]) => tiersGema.map((rotulo, indice) => ({
     id: tipo + "-" + (indice + 1),
     slot: "gem",
@@ -108,7 +109,7 @@ export function montarCatalogoWiki(kinds = {}) {
     nome: `Fragmento de ${raridade.metal} · ${peca.rotulo}`,
     detalhe: "Material de Alquimia separado por tipo de equipamento e raridade.",
   })));
-  const kindsConsumiveis = new Set(consumiveis.map(({ kind }) => kind));
+  const kindsConsumiveis = new Set([...consumiveis.map(({ kind }) => kind), "sigil"]);
   const cosmeticos = Object.entries(kinds)
     .filter(([kind]) => !equipamentos.has(kind) && !kindsConsumiveis.has(kind))
     .map(([kind, info]) => {
@@ -124,7 +125,7 @@ export function montarCatalogoWiki(kinds = {}) {
     });
 
   return [
-    ...equipamentos.values(), ...aneis, ...basicos, ...cosmeticos,
+    ...equipamentos.values(), ...aneis, ...sigilos, ...basicos, ...cosmeticos,
     ...gemas, ...fragmentos, ...consumiveis.map((item) => ({ ...item, slot: "consumable" })),
   ].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }

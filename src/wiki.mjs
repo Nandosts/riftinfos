@@ -1,7 +1,7 @@
 import { gerarSvgFragmento } from "./alquimia.mjs";
 import { coresRaridade, nomesClasses, nomesRaridade, nomesSlots } from "./dados.mjs";
 import { escaparHtml } from "./formato.mjs";
-import { estagiosAparencia, montarCatalogoWiki, nivelMinimoEquipamento } from "./wiki-catalogo.mjs";
+import { montarCatalogoWiki } from "./wiki-catalogo.mjs";
 
 const sprites = window.RiftSprites;
 const catalogo = montarCatalogoWiki(sprites?.catalogoKindsOficial);
@@ -12,7 +12,7 @@ const busca = document.querySelector("#wiki-busca");
 const categoria = document.querySelector("#wiki-categoria");
 const classe = document.querySelector("#wiki-classe");
 const raridade = document.querySelector("#wiki-raridade");
-const nomesCategoria = { ...nomesSlots, gem: "Gema", consumable: "Consumível", fragment: "Fragmento" };
+const nomesCategoria = { ...nomesSlots, sigil: "Sigilo Celestial", gem: "Gema", consumable: "Consumível", fragment: "Fragmento" };
 
 function normalizar(valor) {
   return valor.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -35,15 +35,7 @@ function desenharIcones(raiz, item) {
 }
 
 function renderizarDetalhe(item) {
-  const detalhes = [item.detalhe, item.obtencao, item.notaVisual].filter(Boolean).map((texto) => `<p>${escaparHtml(texto)}</p>`);
-  if (item.temEstagios) {
-    const nivelMinimo = nivelMinimoEquipamento[item.rarity];
-    const estagios = nivelMinimo ? estagiosAparencia.slice(-1) : estagiosAparencia;
-    detalhes.push(`<ul class="wiki-visuais">${estagios.map(({ tier, nome, niveis }) => `
-      <li>${renderizarIcone(item, tier)}<strong>${nome}</strong><span class="note small">${nivelMinimo ? `Nv. ${nivelMinimo} em diante · mínimo da raridade` : niveis}</span></li>
-    `).join("")}</ul>`);
-  }
-  return detalhes.join("");
+  return [item.detalhe, item.obtencao].filter(Boolean).map((texto) => `<p>${escaparHtml(texto)}</p>`).join("");
 }
 
 function renderizarCatalogo() {
@@ -80,9 +72,6 @@ function renderizarCatalogo() {
   }
 }
 
-document.querySelector("#wiki-estagios").innerHTML = estagiosAparencia.map(({ nome, niveis }) =>
-  `<li><strong>${nome}</strong><span class="note small">${niveis}</span></li>`
-).join("");
 raridade.insertAdjacentHTML("beforeend", nomesRaridade.map((nome, id) => `<option value="${id}">${nome}</option>`).join(""));
 filtros.addEventListener("submit", (evento) => evento.preventDefault());
 filtros.addEventListener("input", renderizarCatalogo);
