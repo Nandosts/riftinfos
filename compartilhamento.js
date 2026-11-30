@@ -143,7 +143,9 @@
         throw new Error("Equipamento inválido na build.");
       const item = Object.fromEntries(["id", "slot", "name", "kind", "set"].map((key) => [key, sanitizarTexto(it[key], 120)]));
       for (const key of ["atk", "def", "hp", "crit", "spd"]) item[key] = numero(it[key], 0, 1e9);
-      item.rarity = numero(it.rarity, 0, 7);
+      item.rarity = numero(it.rarity, 0, 8);
+      if (item.slot === "weapon" && item.rarity === 8 && it.sigiloId != null)
+        item.sigiloId = numero(it.sigiloId, 0, 14);
       item.itemLevel = numero(it.itemLevel, 1, 10000);
       item.look = numero(it.look ?? 0, 0, 10000);
       item.sockets = numero(it.sockets ?? 6, 0, 6);

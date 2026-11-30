@@ -49,6 +49,14 @@ test('shared build preserves class, attributes, equipment stats and all six Supr
   original.atributos.str=Infinity;
   await assert.rejects(()=>sharing.serializarBuildParaHash(original));
 });
+test('shared build keeps Celestial rarity and the equipped sigil', async () => {
+  const original = build();
+  Object.assign(original.itens[0], { kind: 'dojostaff', set: 'dojocle', rarity: 8, sigiloId: 13 });
+  const decoded = await sharing.decodificarBuildDeHash(await sharing.serializarBuildParaHash(original));
+  assert.equal(decoded.buildA.itens[0].rarity, 8);
+  assert.equal(decoded.buildA.itens[0].sigiloId, 13);
+});
+
 test('history records equipment and gem changes even when FC and counters do not change', () => {
   const store = new Map();
   global.localStorage = { getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v) };
@@ -134,6 +142,15 @@ test('shared link initializes the simulator and removes excess gems from a legac
   assert.equal(w.document.querySelector('#select-plataforma').value, 'kick');
   assert.ok(requested.some(url => url.includes('kick%3Aregression_nick')));
   assert.ok(!requested.some(url => url.includes('/profile/undefined')));
+  w.document.querySelector('[data-sim-equipar-peca-set="0:dojocle"]').click();
+  assert.equal(simulacao.estadoSimulador.itens[0].rarity, 8);
+  assert.match(w.document.querySelector('.rs-icard.rs-rbg-8').textContent, /Celestial/);
+  const sigilo = w.document.querySelector('select[data-sim-sigilo="0"]');
+  sigilo.value = '13';
+  sigilo.dispatchEvent(new w.Event('change', { bubbles: true }));
+  w.document.querySelector('[data-sim-modo-vis="lista"]').click();
+  assert.equal(w.document.querySelector('select[data-sim-sigilo="0"]').value, '13');
+
 });
 
 test('Tier List keeps the Eclipse interaction visible and uses class-specific FC at average gem rolls', async (t) => {
@@ -247,6 +264,23 @@ test('Tier List keeps the Eclipse interaction visible and uses class-specific FC
   click('#tierlist-restaurar-fc');
   assert.equal(fcDoCard('set_auroraborealis'), fcAurora);
   assert.equal(fcDoCard('ring_19'), fcTeia);
+  click('[data-tl-cat="todos"]');
+  assert.equal(window.document.querySelector('[data-tl-card="set_dojoarc"]').classList.contains('celestial'), true);
+  click('[data-tl-card="set_dojoarc"]');
+  assert.equal(painel.querySelector('select[data-tl-sigilo]') !== null, true);
+  const opcoesSigilo = () => [...painel.querySelectorAll('select[data-tl-sigilo] option')].map(opcao => opcao.textContent);
+  assert.ok(opcoesSigilo().some(texto => texto.includes('Salva Celestial')));
+  assert.ok(!opcoesSigilo().some(texto => texto.includes('Bênção Dupla')));
+  const fcAntesSigilo = painel.querySelector('.tl-ficha-total strong').textContent;
+  alterar('select[data-tl-sigilo]', '1');
+  assert.match(detalhe(), /Sigilo: Sede de Sangue/);
+  assert.equal(painel.querySelector('.tl-ficha-total strong').textContent, fcAntesSigilo);
+  click('[data-tl-selecionar-peca="helmet"]');
+  assert.equal(painel.querySelector('select[data-tl-sigilo]'), null);
+  click('[data-tl-card="set_dojocle"]');
+  click('[data-tl-selecionar-peca="weapon"]');
+  assert.ok(opcoesSigilo().some(texto => texto.includes('Bênção Dupla')));
+  assert.ok(!opcoesSigilo().some(texto => texto.includes('Salva Celestial')));
   click('[data-tl-modo="utilidade"]');
   assert.match(detalhe(), /Ponto forte/);
   assert.deepEqual(slots(), []);

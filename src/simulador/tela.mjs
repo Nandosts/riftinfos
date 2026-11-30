@@ -22,6 +22,7 @@ import { vincularEventosSimulador } from "./controles.mjs";
 import { adequarEngastesSimulados, limitarTierGema, obterOrigemBuildSimulador, obterTierEngaste, resumoCurtoGemaBotao, simulacao, slotsAbertosSimulador } from "./estado.mjs";
 import {
   construirBarraModoCriativoHtml,
+  construirEditorSigiloSimulador,
   construirModoFichaVisualHtml,
   construirPainelResumoSimuladorHtml,
   renderizarCanvasesFichaSimulador,
@@ -340,6 +341,7 @@ function renderizarSimulador() {
               <label>CRÍT% <input type="number" value="${item.crit || 0}" data-sim-item-stat="${idxSlot}:crit"></label>
               <label>VEL% <input type="number" value="${item.spd || 0}" data-sim-item-stat="${idxSlot}:spd"></label>
             </div>
+            ${construirEditorSigiloSimulador(item, idxSlot, simulacao.estadoSimulador.cls)}
             <div class="sim-gemas-bloco">
               <div class="sim-gemas-topo">
                 <div>
@@ -414,7 +416,10 @@ function renderizarSimulador() {
   if (simulacao.estadoSimulador.itens.some(({ kind }) => curvasReferenciaPecas.has(kind))) {
     const aviso = document.createElement("p");
     aviso.className = "note-compacto";
-    aviso.textContent = "Os novos conjuntos da Cidade Mecânica têm bônus e passivas do jogo. Os atributos gerados automaticamente para essas peças usam outros Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça.";
+    const temCelestial = simulacao.estadoSimulador.itens.some(({ kind, rarity }) => curvasReferenciaPecas.has(kind) && Number(rarity) === 8);
+    aviso.textContent = temCelestial
+      ? "Os conjuntos Celestiais do Dojo Sakura têm bônus e passivas do jogo. Os atributos gerados automaticamente para essas peças usam Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça."
+      : "Os novos conjuntos da Cidade Mecânica têm bônus e passivas do jogo. Os atributos gerados automaticamente para essas peças usam outros Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça.";
     containerSimulador.prepend(aviso);
   }
 

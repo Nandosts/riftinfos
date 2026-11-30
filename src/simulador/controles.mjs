@@ -6,6 +6,7 @@ import {
   catalogoConjuntos,
   catalogoEscalasPecas,
   catalogoGemas,
+  catalogoSigilos,
 } from "../dados.mjs";
 import { perfilCarregadoP1, statusConsulta } from "../perfil.mjs";
 import {
@@ -239,8 +240,9 @@ function vincularEventosSimulador() {
       simulacao.simuladorEditadoManual = true;
       const idx = Number(e.target.dataset.simSigilo);
       const item = simulacao.estadoSimulador.itens[idx];
-      if (!item || item.slot !== "weapon") return;
-      item.sigiloId = Number(e.target.value) || 0;
+      if (!item || item.slot !== "weapon" || Number(item.rarity) !== 8) return;
+      const id = Number(e.target.value);
+      item.sigiloId = catalogoSigilos.find((s) => s.id === id && (!s.classe || s.classe === simulacao.estadoSimulador.cls))?.id || 0;
       renderizarSimulador();
     });
   });
@@ -382,7 +384,10 @@ function vincularEventosSimulador() {
       }
       if (campo === "rarity" || campo === "itemLevel" || campo === "look") {
         item[campo] = Number(e.target.value) || 0;
-        if (campo === "rarity") adequarTierGemas(item);
+        if (campo === "rarity") {
+          if (item.rarity !== 8) delete item.sigiloId;
+          adequarTierGemas(item);
+        }
         if (campo === "look") {
           aplicarTrocaAnelSimulador(item, item.look);
         }
@@ -392,6 +397,9 @@ function vincularEventosSimulador() {
       } else {
         item[campo] = e.target.value;
         if (campo === "kind") {
+          delete item.sigiloId;
+          const conjuntoArma = Object.values(catalogoConjuntos).find((set) => set.armaKind === item.kind);
+          if (conjuntoArma?.raridadePadrao === 8) item.rarity = 8;
           item.name = catalogoArmas[item.kind]?.nome || "Arma";
           if (catalogoConjuntos[item.set]?.armaKind !== item.kind) item.set = "";
           if (simulacao.autoCalcularStatsItemSimulador) {

@@ -234,6 +234,30 @@ function construirPainelResumoSimuladorHtml(stSim, fcSim, metSim, fcOrig, metOri
   `;
 }
 
+export function construirEditorSigiloSimulador(itemAtivo, idxAtivo, classe) {
+  if (itemAtivo.slot !== "weapon" || Number(itemAtivo.rarity) !== 8) return "";
+  const sigilosCompativeis = catalogoSigilos.filter((s) => !s.classe || s.classe === classe);
+  const sigiloSelecionado = sigilosCompativeis.find((s) => s.id === Number(itemAtivo.sigiloId));
+  return `
+      <div class="sim-sigilo-box" style="margin:10px 0; padding:10px 12px; border:1px solid rgba(143,211,255,0.35); border-radius:10px; background:rgba(143,211,255,0.06);">
+        <label style="display:grid; gap:6px; font-size:0.84rem;">
+          <strong style="color:#8fd3ff;">✨ Engaste de Sigilo Celestial (passiva de arma)</strong>
+          <select data-sim-sigilo="${idxAtivo}" style="width:100%;">
+            <option value="0">— Sem sigilo engastado —</option>
+            ${sigilosCompativeis.map((s) => `
+              <option value="${s.id}" ${sigiloSelecionado?.id === s.id ? "selected" : ""}>
+                ${escaparHtml(s.nome)}${s.classe ? ` (${nomesClasses[s.classe]})` : ""} — ${escaparHtml(s.descricao)}
+              </option>
+            `).join("")}
+          </select>
+        </label>
+        ${sigiloSelecionado
+          ? `<p class="small" style="margin:6px 0 0; color:#8fd3ff;">★ <strong>Sigilo: ${escaparHtml(sigiloSelecionado.nome)}</strong> — ${escaparHtml(sigiloSelecionado.descricao)} <span class="muted">(não altera o FC exibido)</span></p>`
+          : `<p class="small muted" style="margin:6px 0 0;">Só armas Celestiais têm engaste de passiva. Escolha um dos ${sigilosCompativeis.length} sigilos compatíveis com ${nomesClasses[classe]}.</p>`}
+      </div>
+  `;
+}
+
 function construirModoFichaVisualHtml(
   linhasAttrsHtml,
   melhorAttr,
@@ -308,7 +332,7 @@ function construirModoFichaVisualHtml(
 
   // Os 4 quadrados EQUIPADO (.slots4 > .ibox.rbg-X)
   const quadradosEquipadoHtml = simulacao.estadoSimulador.itens.map((item, idxSlot) => {
-    const rarIdx = Math.max(0, Math.min(7, Number(item.rarity) || 0));
+    const rarIdx = Math.max(0, Math.min(8, Number(item.rarity) || 0));
     const qtdGemas = item.gems.filter(Boolean).length;
     const selecionado = idxSlot === idxAtivo;
     return `
@@ -387,7 +411,7 @@ function construirModoFichaVisualHtml(
     const cardsAneisHtml = listaAneis.length > 0
       ? listaAneis.map((an) => {
           const equipado = an.look === 0 ? anelComumAtivo : Number(itemAtivo.look) === an.look;
-          const rarIdx = Math.max(0, Math.min(7, an.raridadeMin || 6));
+          const rarIdx = Math.max(0, Math.min(8, an.raridadeMin || 6));
           const corRar = coresRaridade[rarIdx] || "#eb34b1";
           return `
             <button
@@ -431,7 +455,7 @@ function construirModoFichaVisualHtml(
       const kindPeca =
         itemAtivo.slot === "weapon" ? v.armaKind : itemAtivo.slot === "helmet" ? v.elmoKind : v.armaduraKind;
       const equipado = itemAtivo.set === k;
-      const rarIdx = Math.max(0, Math.min(7, v.raridadePadrao ?? 4));
+      const rarIdx = Math.max(0, Math.min(8, v.raridadePadrao ?? 4));
       const corRar = coresRaridade[rarIdx] || "#ffb62e";
 
       return `
@@ -586,30 +610,7 @@ function construirModoFichaVisualHtml(
 
   const rarAtivoIdx = Math.max(0, Math.min(8, Number(itemAtivo.rarity) || 0));
   const corRarAtivo = coresRaridade[rarAtivoIdx] || "#eb34b1";
-  const sigilosCompativeis = ehArma && rarAtivoIdx === 8
-    ? catalogoSigilos.filter((s) => !s.classe || s.classe === simulacao.estadoSimulador.cls)
-    : [];
-  const sigiloSelecionado = sigilosCompativeis.find((s) => s.id === Number(itemAtivo.sigiloId)) || null;
-  const blocoSigiloArmaHtml = ehArma && rarAtivoIdx === 8
-    ? `
-      <div class="sim-sigilo-box" style="margin:10px 0; padding:10px 12px; border:1px solid rgba(143,211,255,0.35); border-radius:10px; background:rgba(143,211,255,0.06);">
-        <label style="display:grid; gap:6px; font-size:0.84rem;">
-          <strong style="color:#8fd3ff;">✨ Engaste de Sigilo Celestial (passiva de arma)</strong>
-          <select data-sim-sigilo="${idxAtivo}" style="width:100%;">
-            <option value="0">— Sem sigilo engastado —</option>
-            ${sigilosCompativeis.map((s) => `
-              <option value="${s.id}" ${sigiloSelecionado?.id === s.id ? "selected" : ""}>
-                ${escaparHtml(s.nome)}${s.classe ? ` (${nomesClasses[s.classe]})` : ""} — ${escaparHtml(s.descricao)}
-              </option>
-            `).join("")}
-          </select>
-        </label>
-        ${sigiloSelecionado
-          ? `<p class="small" style="margin:6px 0 0; color:#8fd3ff;">★ <strong>Sigilo: ${escaparHtml(sigiloSelecionado.nome)}</strong> — ${escaparHtml(sigiloSelecionado.descricao)} <span class="muted">(não altera o FC exibido)</span></p>`
-          : `<p class="small muted" style="margin:6px 0 0;">Só armas Celestiais têm engaste de passiva. Escolha um dos ${sigilosCompativeis.length} sigilos compatíveis com ${nomesClasses[simulacao.estadoSimulador.cls]}.</p>`}
-      </div>
-    `
-    : "";
+  const blocoSigiloArmaHtml = construirEditorSigiloSimulador(itemAtivo, idxAtivo, simulacao.estadoSimulador.cls);
   const danoCritTotalPct = Math.round((1.75 + (stSim.critDmg || 0)) * 100);
   const danoCritExtraPct = Math.round((stSim.critDmg || 0) * 100);
   const deltaFc = fcOrig !== null ? fcSim - fcOrig : null;

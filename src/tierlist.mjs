@@ -3,6 +3,7 @@ import {
   catalogoArmas,
   catalogoConjuntos,
   catalogoGemas,
+  catalogoSigilos,
   coresRaridade,
   nomesClasses,
   nomesRaridade,
@@ -32,6 +33,7 @@ const gemasPorSlot = new Map();
 let pecaSelecionada = "weapon";
 let engasteSelecionado = 0;
 let anelReferencia = 0;
+let sigiloSelecionadoId = 0;
 
 const UTILIDADE_CONJUNTOS = {
   dojowar: { novo: true, tier: "S+", prioridade: 14, tag: "Cortes cruzados + escudo 8%", motivo: "Celestial (6 engastes). A cada 9s dá dois cortes de 2,0× no inimigo mais forte, lua crescente (1,2×) em até 4 vizinhos e escudo pessoal de 8% da vida máxima por 6s.", limite: "Só cai dos chefes do Dojo Sakura e os atributos base ainda usam estimativa." },
@@ -434,7 +436,7 @@ function renderizarDetalhe() {
     if (peca.slot !== pecaSelecionada) engasteSelecionado = 0;
     pecaSelecionada = peca.slot;
     engasteSelecionado = Math.min(engasteSelecionado, peca.sockets - 1);
-    containerDetalhe.innerHTML = renderizarFichaFc(item, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, pecaSelecionada, engasteSelecionado);
+    containerDetalhe.innerHTML = renderizarFichaFc(item, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, pecaSelecionada, engasteSelecionado, sigiloSelecionadoId);
     return;
   }
 
@@ -525,7 +527,7 @@ function renderizarTabela() {
       const cardsHtml = itens.length
         ? itens
             .map((item) => {
-              const clsRar = ({ 3: "epico", 4: "lendario", 6: "imortal", 7: "arcano" })[item.raridade] || "";
+              const clsRar = ({ 3: "epico", 4: "lendario", 6: "imortal", 7: "arcano", 8: "celestial" })[item.raridade] || "";
               const clsSel = item.id === itemSelecionadoId ? "selecionado" : "";
               const badgeTag = modoAtual === "fc"
                 ? `${item.conjuntoReferencia || item.curvaEstimada ? "≈ " : ""}${formatarNumeroCompacto(item.referenciaFc.fc)} FC`
@@ -614,6 +616,7 @@ if (selectAnelReferencia) {
 
 document.querySelector("#tierlist-restaurar-fc")?.addEventListener("click", () => {
   gemasPorSlot.clear();
+  sigiloSelecionadoId = 0;
   anelReferencia = 0;
   if (selectAnelReferencia) selectAnelReferencia.value = "0";
   atualizarCenarioFc();
@@ -665,6 +668,16 @@ containerDetalhe?.addEventListener("click", (event) => {
   const proximoFoco = containerDetalhe.querySelector(`[${acao}="${valor}"]`)
     || containerDetalhe.querySelector(`[data-tl-selecionar-engaste="${engasteSelecionado}"]`);
   proximoFoco?.focus({ preventScroll: true });
+});
+
+containerDetalhe?.addEventListener("change", (event) => {
+  const seletor = event.target.closest("select[data-tl-sigilo]");
+  if (!seletor || modoAtual !== "fc") return;
+  const id = Number(seletor.value) || 0;
+  sigiloSelecionadoId = catalogoSigilos.some((sigilo) => sigilo.id === id) ? id : 0;
+  renderizarDetalhe();
+  desenharTodosSprites();
+  containerDetalhe.querySelector("select[data-tl-sigilo]")?.focus({ preventScroll: true });
 });
 
 renderizarTabela();

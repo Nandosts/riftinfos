@@ -1,4 +1,4 @@
-import { catalogoEscalasPecas, curvasReferenciaPecas, dadosClasses, nomesClasses, nomesSlots } from "./dados.mjs";
+import { catalogoEscalasPecas, catalogoSigilos, curvasReferenciaPecas, dadosClasses, nomesClasses, nomesSlots } from "./dados.mjs";
 import { escaparHtml, formatadorDecimal1, formatadorDecimal2, formatadorInteiro } from "./formato.mjs";
 import { construirEditorEngastes } from "./simulador/engastes.mjs";
 
@@ -14,7 +14,26 @@ function listaAtributos(atributos) {
   `).join("")}</dl>`;
 }
 
-export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtivo) {
+function construirBlocoSigilo(pecaAtiva, classe, sigiloId) {
+  if (pecaAtiva.slot !== "weapon" || pecaAtiva.rarity !== 8) return "";
+  const compativeis = catalogoSigilos.filter((sigilo) => !sigilo.classe || sigilo.classe === classe);
+  const escolhido = compativeis.find((sigilo) => sigilo.id === sigiloId);
+  return `
+    <h3 class="tl-ficha-atributos-titulo">Engaste de passiva (Sigilo Celestial)</h3>
+    <label class="tl-sigilo-campo">
+      <span class="note small">Só armas Celestiais têm esse engaste. O sigilo não altera o FC exibido.</span>
+      <select data-tl-sigilo>
+        <option value="0">— Sem sigilo engastado —</option>
+        ${compativeis.map((sigilo) => `<option value="${sigilo.id}" ${escolhido?.id === sigilo.id ? "selected" : ""}>${escaparHtml(sigilo.nome)}${sigilo.classe ? ` (${nomesClasses[sigilo.classe]})` : ""}</option>`).join("")}
+      </select>
+    </label>
+    ${escolhido
+      ? `<p class="note small tl-sigilo-ativo"><strong>Sigilo: ${escaparHtml(escolhido.nome)}</strong> — ${escaparHtml(escolhido.descricao)}</p>`
+      : `<p class="note small">${compativeis.length} sigilos compatíveis com ${nomesClasses[classe]}.</p>`}
+  `;
+}
+
+export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtivo, sigiloId = 0) {
   const { classe, itens, status, fc, fcBase } = item.referenciaFc;
   const inteiro = (n) => formatadorInteiro.format(n);
   const decimal = (n) => formatadorDecimal1.format(n);
@@ -95,6 +114,7 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
               </article>
             `).join("")}
           </div>
+          ${construirBlocoSigilo(pecaAtiva, classe, sigiloId)}
           <h3 class="tl-ficha-atributos-titulo">Gemas de ${escaparHtml(pecaAtiva.name)}</h3>
           <p class="note small">Alterar a gema ou o tier atualiza esse mesmo engaste em todos os itens do ranking.</p>
           ${construirEditorEngastes({

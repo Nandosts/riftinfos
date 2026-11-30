@@ -183,6 +183,12 @@
   border-color: var(--tl-rar-cor);
 }
 
+.tl-card.celestial {
+  --tl-rar-cor: #d6f0ff;
+  --tl-rar-fundo: #16314a;
+  --tl-rar-borda: #5aa6d6;
+}
+
 .tl-card.arcano {
   --tl-rar-cor: #ffc4ef;
   --tl-rar-fundo: #34203e;
@@ -448,4 +454,18 @@
     border-right: 0;
     border-bottom: 2px solid #2b2746;
   }
+}
+
+.tl-sigilo-campo {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.tl-sigilo-campo select {
+  width: 100%;
+}
+
+.tl-sigilo-ativo {
+  color: #8fd3ff;
 }

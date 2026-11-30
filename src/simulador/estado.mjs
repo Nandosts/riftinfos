@@ -349,6 +349,7 @@ function importarPerfilParaSimulador(perfil) {
     const tierDetectado = origGems.find((g) => g?.tier)?.tier || 5;
     return adequarEngastesSimulados({
       ...orig,
+      ...(slot === "weapon" && Number(orig.rarity) === 8 ? { sigiloId: Number(orig.passive ?? orig.sigiloId) || 0 } : {}),
       gemTierPadrao: tierDetectado,
       gems: origGems.map((gema) => gema ? { ...gema } : null),
     });
@@ -431,6 +432,8 @@ function equiparPecaConjuntoSimulador(item, setKey) {
   if (item.set !== setKey || item.kind !== kind) {
     limparVisualImportado(item);
     item.look = 0;
+    delete item.sigiloId;
+    if (Number(item.rarity) === 8 || info.raridadePadrao === 8) item.rarity = info.raridadePadrao;
   }
   item.set = setKey;
   item.kind = kind;
