@@ -63,7 +63,8 @@ let top1GeralDinamico = rankingIndisponivel;
 let rankingsCarregando = true;
 
 let ultimosDadosPanorama = {
-  melhorZonaLive: null,
+  melhorZonaTwitch: null,
+  melhorZonaKick: null,
   estadoMaiorZona: "carregando",
   maiorLive: null,
   liveMaisNova: null,
@@ -240,10 +241,15 @@ function vincularEventosGradePanorama() {
   gradeRecordesGlobais.querySelectorAll("[data-panorama-acao]").forEach((el) => {
     el.addEventListener("click", () => {
       const acao = el.dataset.panoramaAcao;
-      if (acao === "live-melhor-zona") {
-        const live = ultimosDadosPanorama.melhorZonaLive;
+      if (acao === "live-melhor-zona-twitch") {
+        const live = ultimosDadosPanorama.melhorZonaTwitch;
         if (live && live.canal) {
-          abrirModalEscolhaLive(live, "🔥 Melhor Zona-Onda Agora");
+          abrirModalEscolhaLive(live, "🔥 Melhor Zona-Onda na Twitch");
+        }
+      } else if (acao === "live-melhor-zona-kick") {
+        const live = ultimosDadosPanorama.melhorZonaKick;
+        if (live && live.canal) {
+          abrirModalEscolhaLive(live, "🔥 Melhor Zona-Onda na Kick");
         }
       } else if (acao === "live-maior") {
         const live = ultimosDadosPanorama.maiorLive;
@@ -264,7 +270,7 @@ function vincularEventosGradePanorama() {
 
 function renderizarGradePanorama() {
   if (!gradeRecordesGlobais) return;
-  const { melhorZonaLive, estadoMaiorZona, maiorLive, liveMaisNova, estadoCanalNovo, patch, estadoLives, atualizadoEm } = ultimosDadosPanorama;
+  const { melhorZonaTwitch, melhorZonaKick, estadoMaiorZona, maiorLive, liveMaisNova, estadoCanalNovo, patch, estadoLives, atualizadoEm } = ultimosDadosPanorama;
   const acaoEmFoco = gradeRecordesGlobais.contains(document.activeElement)
     ? document.activeElement.dataset.panoramaAcao
     : null;
@@ -276,9 +282,14 @@ function renderizarGradePanorama() {
   }[estadoLives];
   const tempoCriacao = formatarTempoRelativoCriacao(liveMaisNova?.createdAt);
 
-  const potencialMelhorZona = melhorZonaLive?.potentialWaves > 0 ? ` · Pot. ${formatarZonaOndaDeOndas(melhorZonaLive.potentialWaves)}` : "";
-  const labelZona = melhorZonaLive ? `Z${melhorZonaLive.zone ?? 1} · Onda ${melhorZonaLive.wave ?? 1}` : labelVazio;
-  const descZona = melhorZonaLive ? `${escaparHtml(melhorZonaLive.nome)} (${formatadorInteiro.format(melhorZonaLive.playersNow || 0)} jogando agora${potencialMelhorZona})` : estadoLives === "carregando" ? "Sincronizando lives…" : "";
+  const montarZona = (live) => ({
+    label: live ? `Z${live.zone ?? 1} · Onda ${live.wave ?? 1}` : labelVazio,
+    desc: live
+      ? `${escaparHtml(live.nome)} (${formatadorInteiro.format(live.playersNow || 0)} jogando agora${live.potentialWaves > 0 ? ` · Pot. ${formatarZonaOndaDeOndas(live.potentialWaves)}` : ""})`
+      : estadoLives === "carregando" ? "Sincronizando lives…" : "",
+  });
+  const zonaTwitch = montarZona(melhorZonaTwitch);
+  const zonaKick = montarZona(melhorZonaKick);
 
   const labelMaior = maiorLive ? `${formatadorInteiro.format(maiorLive.playersNow || 0)} jogadores` : labelVazio;
   const descMaior = maiorLive ? `${escaparHtml(maiorLive.nome)} · ${formatadorInteiro.format(maiorLive.totalLives || 0)} canais listados` : estadoLives === "carregando" ? "Sincronizando canais…" : "";
@@ -297,10 +308,15 @@ function renderizarGradePanorama() {
   const tituloZona = estadoMaiorZona === "completo" ? "Maior zona online" : "Maior zona entre lives consultadas";
 
   gradeRecordesGlobais.innerHTML = `
-    <button type="button" class="tile-panorama clicavel" data-panorama-acao="live-melhor-zona" ${melhorZonaLive ? "" : "disabled"} title="Clique para assistir à transmissão ou simular esta Zona (Twitch / Kick)">
-      <span style="color:var(--cyan);">🔥 ${tituloZona}</span>
-      <strong>${labelZona}</strong>
-      <small>${descZona}</small>
+    <button type="button" class="tile-panorama clicavel" data-panorama-acao="live-melhor-zona-twitch" ${melhorZonaTwitch ? "" : "disabled"} title="Clique para assistir à transmissão ou simular esta Zona (Twitch / Kick)">
+      <span style="color:var(--cyan);">🔥 ${tituloZona} · Twitch</span>
+      <strong>${zonaTwitch.label}</strong>
+      <small>${zonaTwitch.desc}</small>
+    </button>
+    <button type="button" class="tile-panorama clicavel" data-panorama-acao="live-melhor-zona-kick" ${melhorZonaKick ? "" : "disabled"} title="Clique para assistir à transmissão ou simular esta Zona (Twitch / Kick)">
+      <span style="color:var(--cyan);">🔥 ${tituloZona} · Kick</span>
+      <strong>${zonaKick.label}</strong>
+      <small>${zonaKick.desc}</small>
     </button>
     <button type="button" class="tile-panorama clicavel" data-panorama-acao="live-maior" ${maiorLive ? "" : "disabled"} title="Clique para assistir à transmissão ou inspecionar no Radar (Twitch / Kick)">
       <span>👥 Maior Live Agora</span>
@@ -349,12 +365,22 @@ function lerDatasCriacaoCanais() {
   }
 }
 
-function selecionarMelhorZonaLive(lista) {
+function temLoginPlataforma(valor) {
+  const texto = String(valor ?? "").trim().toLowerCase();
+  return texto !== "" && texto !== "null";
+}
+
+function selecionarMelhorZonaLive(lista, campoLogin) {
   return lista.reduce((melhor, live) => {
-    if (!live?.zone || !live.wave) return melhor;
+    if (!live?.zone || !live.wave || !temLoginPlataforma(live[campoLogin])) return melhor;
     if (!melhor || live.zone > melhor.zone || (live.zone === melhor.zone && live.wave > melhor.wave)) return live;
     return melhor;
   }, null);
+}
+
+function atualizarMelhoresZonas(detalhes) {
+  ultimosDadosPanorama.melhorZonaTwitch = selecionarMelhorZonaLive(detalhes, "twitchLogin");
+  ultimosDadosPanorama.melhorZonaKick = selecionarMelhorZonaLive(detalhes, "kickLogin");
 }
 
 async function refinarDetalhesLivesPanorama(livesOnline, listaCompleta, sinal) {
@@ -392,7 +418,7 @@ async function refinarDetalhesLivesPanorama(livesOnline, listaCompleta, sinal) {
   await Promise.all(amostra.map(consultarCanal));
   if (sinal.aborted) return;
 
-  ultimosDadosPanorama.melhorZonaLive = selecionarMelhorZonaLive([...detalhesPorCanal.values()]);
+  atualizarMelhoresZonas([...detalhesPorCanal.values()]);
   if (detalhesPorCanal.size === livesOnline.length) {
     ultimosDadosPanorama.estadoMaiorZona = listaCompleta ? "completo" : "parcial";
   }
@@ -439,7 +465,7 @@ async function refinarDetalhesLivesPanorama(livesOnline, listaCompleta, sinal) {
   }
   if (sinal.aborted) return;
 
-  ultimosDadosPanorama.melhorZonaLive = selecionarMelhorZonaLive([...detalhesPorCanal.values()]);
+  atualizarMelhoresZonas([...detalhesPorCanal.values()]);
   ultimosDadosPanorama.estadoMaiorZona = listaCompleta && detalhesPorCanal.size === livesOnline.length ? "completo" : "parcial";
   renderizarGradePanorama();
 }
@@ -510,7 +536,8 @@ async function carregarPanoramaGlobal() {
     const livesOnline = consulta?.livesOnline ?? [];
     ultimosDadosPanorama.estadoLives = !consulta ? "erro" : livesOnline.length ? "pronto" : "vazio";
     ultimosDadosPanorama.atualizadoEm = consulta ? new Date() : null;
-    ultimosDadosPanorama.melhorZonaLive = null;
+    ultimosDadosPanorama.melhorZonaTwitch = null;
+    ultimosDadosPanorama.melhorZonaKick = null;
     ultimosDadosPanorama.estadoMaiorZona = livesOnline.length ? "carregando" : consulta && !consulta.completa ? "parcial" : "completo";
     ultimosDadosPanorama.maiorLive = null;
     ultimosDadosPanorama.maiorPotencialOnline = maiorPotencialOficial;

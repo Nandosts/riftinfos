@@ -9,9 +9,10 @@ test.describe("Panorama, rankings, modal de live e consulta de perfil", () => {
     await expect(page.locator('[data-panorama-acao="live-maior"]')).toContainText("Belky");
     await expect(page.locator('[data-panorama-acao="live-maior"]')).toContainText("45");
 
-    await expect(page.locator('[data-panorama-acao="live-melhor-zona"]')).toContainText("Nando");
-    await expect(page.locator('[data-panorama-acao="live-melhor-zona"]')).toContainText("Z31");
-    await expect(page.locator('[data-panorama-acao="live-melhor-zona"]')).toContainText("Pot. Z29-W5");
+    await expect(page.locator('[data-panorama-acao="live-melhor-zona-kick"]')).toContainText("Nando");
+    await expect(page.locator('[data-panorama-acao="live-melhor-zona-kick"]')).toContainText("Z31");
+    await expect(page.locator('[data-panorama-acao="live-melhor-zona-kick"]')).toContainText("Pot. Z29-W5");
+    await expect(page.locator('[data-panorama-acao="live-melhor-zona-twitch"]')).not.toContainText("Nando");
     await expect(page.locator("#panorama-atualizacao")).toContainText("Maior potencial online: Nando (Z29-W5)");
 
     await expect(page.locator('[data-panorama-acao="live-mais-nova"]')).toContainText("CanalNovo");
@@ -99,7 +100,7 @@ test.describe("Panorama, rankings, modal de live e consulta de perfil", () => {
       },
     });
     const card = page.locator('[data-panorama-acao="live-mais-nova"]');
-    const cardZona = page.locator('[data-panorama-acao="live-melhor-zona"]');
+    const cardZona = page.locator('[data-panorama-acao="live-melhor-zona-kick"]');
     await expect(card).toContainText("Canal mais novo online");
     await expect(cardZona).toContainText("Maior zona online");
     await expect(card).toContainText("Estreante");
@@ -267,7 +268,7 @@ test.describe("Panorama, rankings, modal de live e consulta de perfil", () => {
     await page.keyboard.press("Escape");
     await expect(modal).not.toBeVisible();
 
-    await page.click('[data-panorama-acao="live-melhor-zona"]');
+    await page.click('[data-panorama-acao="live-melhor-zona-kick"]');
     await expect(modal).toBeVisible();
     await expect(page.locator("#modal-live-titulo")).toContainText("Nando");
     await expect(modal.locator('a[href*="kick.com/nando"]')).toBeVisible();
