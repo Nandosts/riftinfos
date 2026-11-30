@@ -323,9 +323,9 @@ test('Eclipse echoes damaging skills without changing the base hit or cooldown',
   const arma = { slot: 'weapon', kind: 'singblade' };
   const semEco = calcularMetricasCombate('warrior', 750, status, [arma]);
   const comEco = calcularMetricasCombate('warrior', 750, status, [arma, { slot: 'ring', rarity: 7, look: 14 }]);
-  assert.equal(semEco.analiseEfeitoArma.pctBossEfetivo, 0.04);
+  assert.equal(semEco.analiseEfeitoArma.pctBossBase, 0.04);
   assert.equal(comEco.analiseEfeitoArma.pctBossBase, 0.04);
-  assert.equal(comEco.analiseEfeitoArma.pctBossEfetivo, 0.048);
+  assert.equal(comEco.analiseEfeitoArma.pctBossBase, 0.04);
   assert.equal(comEco.dpsSkill, semEco.dpsSkill * 1.2);
   assert.equal(comEco.skillDanoPorAlvo, semEco.skillDanoPorAlvo);
   assert.equal(comEco.cdSkillReal, semEco.cdSkillReal);

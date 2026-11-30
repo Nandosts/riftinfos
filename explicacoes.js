@@ -220,7 +220,7 @@
     singularidade: {
       termo: "Singularidade (True Damage em % HP)",
       curto: "Passiva da Lâmina da Singularidade que remove uma porcentagem fixa da vida total do chefe a cada 13s, ignorando defesa.",
-      detalhes: "Causa 25% da vida máxima de monstros comuns e 4% de chefes, após um atraso de 1,4s na ativação do ciclo de 13s. Ignora defesa. Com o Guerreiro vivo, Eclipse Arcano pode repetir a implosão e Sanguessuga pode recuperar vida com o dano causado. A proteção do alvo ainda pode interferir.",
+      detalhes: "Causa até 25% da vida máxima de monstros comuns e até 4% de chefes, limitada a 30× o ATK por alvo antes dos ajustes do acerto, após um atraso de 1,4s na ativação do ciclo de 13s. Ignora defesa. Com o Guerreiro vivo, Eclipse Arcano pode repetir a implosão e Sanguessuga pode recuperar vida com o dano causado. A proteção do alvo ainda pode interferir.",
       categoria: "equipamentos"
     },
     luz_divina: {

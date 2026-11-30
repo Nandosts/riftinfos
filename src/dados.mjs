@@ -139,7 +139,7 @@ const catalogoArmas = {
     cdMult: 1.0,
     skillMult: 1.5,
     skillAlvos: 1,
-    efeito: { tipo: "singularity", cada: 13, pctMob: 0.25, pctBoss: 0.04, texto: "A cada 13s (+1,4s): causa 25% da vida máx. (Chefe 4%) ignorando defesa." },
+    efeito: { tipo: "singularity", cada: 13, pctMob: 0.25, pctBoss: 0.04, tetoAtk: 30, texto: "A cada 13s, implode após 1,4s. Ignora DEF e usa até 25% do HP máximo de cada lacaio ou 4% do chefe, com teto base de 30× ATK por alvo." },
   },
   tamerwhip: {
     nome: "Chicote do Domador",

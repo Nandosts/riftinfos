@@ -2,8 +2,8 @@ import { buscarJsonApi } from "./api.mjs";
 import { Compartilhamento, Explicacoes } from "./bibliotecas.mjs";
 import {
   aplicarTetoGolpeHeroi,
-  calcularDanoDiretoInimigo,
   calcularFaixaGolpeInimigo,
+  calcularImplosaoSingularidade,
   calcularImpactoComboSkillDot,
   calcularMetricasCombate,
   calcularStatusSimulados,
@@ -162,8 +162,7 @@ function renderizarSimuladorMonstros() {
 
   function calcularDanoSingularidade(hp, chefe = false) {
     if (!singularidade) return 0;
-    const percentual = chefe ? singularidade.pctBossBase : singularidade.pctMobBase;
-    return calcularDanoDiretoInimigo(hp * percentual, { hp, def: 0 }, tetoDanoInimigos).dano;
+    return calcularImplosaoSingularidade(singularidade, hp, chefe, tetoDanoInimigos);
   }
 
   function calcularDueloInimigo(inimigo, multSkill = 1.25, chefe = false) {
@@ -234,7 +233,7 @@ function renderizarSimuladorMonstros() {
         <div class="card-info-linha"><span>Ataques básicos para derrotar</span><strong>Normais: ${acertosParaDerrotar(hitNormal)} · Críticos: ${acertosParaDerrotar(hitCrit)}</strong></div>
         ${mostrarCredito ? `<div class="card-info-linha"><span>Placar (alvo com vida cheia)</span><strong>Normal: ${formatarFaixa(hitNormal.creditoMinimo, hitNormal.creditoMaximo)} · Crítico: ${formatarFaixa(hitCrit.creditoMinimo, hitCrit.creditoMaximo)}</strong></div>` : ""}
         ${temTetoDanoInimigos ? `<div class="card-info-linha"><span>Teto de dano por acerto</span><strong>${formatadorInteiro.format(hitNormal.limite)}</strong></div>` : ""}
-        ${singularidade ? `<div class="card-info-linha"><span>Singularidade (sem DEF)</span><strong style="color:var(--cyan);">${formatadorInteiro.format(danoSingularidade)} por implosão · ${singularidade.cada}s de recarga${singularidade.chanceEco ? " · 20% de chance de eco" : ""}</strong></div>` : ""}
+        ${singularidade ? `<div class="card-info-linha"><span>Singularidade (sem DEF)</span><strong style="color:var(--cyan);">${formatadorInteiro.format(danoSingularidade)} por implosão · teto base ${formatadorInteiro.format(singularidade.tetoDanoBase)} (30× ATK) · ${singularidade.cada}s de recarga${singularidade.chanceEco ? " · 20% de chance de eco" : ""}</strong></div>` : ""}
     `;
   }
 

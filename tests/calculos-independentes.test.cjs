@@ -170,7 +170,7 @@ test("FC, DPS e Cura calculados à mão de forma independente", async () => {
 });
 
 test("mecânicas de anéis que justificam a Tier List: Eclipse+Singularidade, Sanguessuga, Prisma Estelar, Cronarca e Eco Rubro", async () => {
-  const { calcularMetricasCombate } = await importarModulo("src/combate.mjs");
+  const { calcularImplosaoSingularidade, calcularMetricasCombate } = await importarModulo("src/combate.mjs");
   const status = { maxHp: 900000, atk: 180000, def: 40000, aspd: 4.0, crit: 50 };
 
   const armaSing = { slot: "weapon", kind: "singblade", rarity: 7, itemLevel: 320, atk: 42000, def: 0, hp: 0, crit: 10, spd: 8, gems: [] };
@@ -187,9 +187,15 @@ test("mecânicas de anéis que justificam a Tier List: Eclipse+Singularidade, Sa
   const mEco = calcularMetricasCombate("warrior", 320, status, [armaSing, anelEcoRubro]);
   const mCronarca = calcularMetricasCombate("warrior", 320, status, [armaCronarca, anelEclipse]);
 
-  // Eclipse multiplica o dano esperado da skill e o %HP de boss da Singularidade por 1.2 (20% de eco)
   assert.ok(Math.abs(mEclipse.dpsCombateMedio - mSemAnel.dpsCombateMedio * 1.2) < 1e-6);
-  assert.ok(Math.abs(mEclipse.analiseEfeitoArma.pctBossEfetivo - mSemAnel.analiseEfeitoArma.pctBossBase * 1.2) < 1e-9);
+  const implosao = mEclipse.analiseEfeitoArma;
+  assert.equal(implosao.chanceEco, 0.2);
+  assert.equal(implosao.tetoDanoBase, 5_400_000);
+  assert.equal(calcularImplosaoSingularidade(implosao, 1_000_000, false, 0.66), 250_000);
+  assert.equal(calcularImplosaoSingularidade(implosao, 1_000_000, true, 0.66), 40_000);
+  assert.equal(calcularImplosaoSingularidade(implosao, 1_260_000_000, true, 0.66), 5_400_000);
+  assert.equal(calcularImplosaoSingularidade(implosao, 1_260_000_000, false, 0.66), 5_400_000);
+  assert.equal(calcularImplosaoSingularidade(implosao, 1_000_000, false, 0.1), 100_000);
   assert.ok(mSanguessuga.anelAtivo && mSanguessuga.dpsCombateMedio > 0);
   assert.ok(mPrisma.dpsCombateMedio > 0 && Number.isFinite(mPrisma.dpsCombateMedio));
   assert.ok(mEco.dpsCombateMedio > 0 && Number.isFinite(mEco.dpsCombateMedio));

@@ -29,6 +29,12 @@ function calcularDanoDiretoInimigo(danoBruto, { def, hp }, teto = 1) {
   return { dano, limite };
 }
 
+function calcularImplosaoSingularidade(efeito, hp, chefe, teto) {
+  const percentual = chefe ? efeito.pctBossBase : efeito.pctMobBase;
+  const danoBase = Math.min(hp * percentual, efeito.tetoDanoBase);
+  return calcularDanoDiretoInimigo(danoBase, { hp, def: 0 }, teto).dano;
+}
+
 function calcularFaixaGolpeInimigo(danoBruto, inimigo, teto) {
   const min = calcularDanoDiretoInimigo(danoBruto * 0.9, inimigo, teto);
   const max = calcularDanoDiretoInimigo(danoBruto * 1.1, inimigo, teto);
@@ -358,9 +364,9 @@ function calcularMetricasCombate(classe, nivel, status, listaItens, {
         cada: ef.cada,
         texto: ef.texto,
         pctMobBase: ef.pctMob,
+        tetoDanoBase: Math.max(1, status.atk) * ef.tetoAtk,
         pctBossBase: ef.pctBoss,
         chanceEco: fatorEco > 1 ? 0.2 : 0,
-        pctBossEfetivo: ef.pctBoss * fatorEco,
       };
     }
   }
@@ -544,6 +550,7 @@ function calcularImpactoComboSkillDot({
 }
 
 export {
+  calcularImplosaoSingularidade,
   agregarItens,
   aplicarTetoGolpeHeroi,
   calcularDanoDiretoInimigo,
