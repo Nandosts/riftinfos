@@ -6,14 +6,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d0b19">
-  <meta name="description" content="Compare armas, conjuntos e anéis do RiftStream por utilidade em chefes e Raids. Veja também o FC simulado por classe.">
+  <meta name="description" content="Compare armas, conjuntos e anéis do RiftStream por utilidade em chefes e Raids. Veja também o FC e o DPS estimados por classe.">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="canonical" href="https://riftinfo.netlify.app/tierlist.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="RiftInfos">
   <meta property="og:title" content="Tier List do Nando · RiftInfos">
-  <meta property="og:description" content="Compare armas, conjuntos e anéis do RiftStream por utilidade em chefes e Raids. Veja também o FC simulado por classe.">
+  <meta property="og:description" content="Compare armas, conjuntos e anéis do RiftStream por utilidade em chefes e Raids. Veja também o FC e o DPS estimados por classe.">
   <meta property="og:url" content="https://riftinfo.netlify.app/tierlist.html">
   <title>Tier List do Nando · RiftInfos</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="aparencia.css">
   <script src="aparencia.js"></script>
   <script src="sprites.js?v=20261130a" defer></script>
-  <script type="module" src="src/tierlist.mjs?v=20261130a"></script>
+  <script type="module" src="src/tierlist.mjs?v=20261130b"></script>
 </head>
 <body>
   <a class="atalho-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -82,6 +82,7 @@
         <span class="tl-rotulo-grupo">Critério:</span>
         <button type="button" class="tl-btn tl-btn-modo ativa" data-tl-modo="utilidade">🏆 Por Utilidade (Item)</button>
         <button type="button" class="tl-btn tl-btn-modo" data-tl-modo="fc">⚡ Por FC (Conjunto)</button>
+        <button type="button" class="tl-btn tl-btn-modo" data-tl-modo="dps">Por Dano (DPS)</button>
       </div>
       <div class="tl-grupo-botoes" role="group" aria-label="Filtro por classe ou tipo">
         <span class="tl-rotulo-grupo">Filtro:</span>
@@ -110,7 +111,7 @@
       </label>
     </section>
 
-    <section id="tierlist-controles-fc" class="panel tl-controles" aria-label="Cenário global de FC" hidden>
+    <section id="tierlist-controles-fc" class="panel tl-controles" aria-label="Cenário de FC e DPS" hidden>
       <label for="tierlist-anel-referencia">Anel nos conjuntos
         <select id="tierlist-anel-referencia">
           <option value="0">Sem anel</option>

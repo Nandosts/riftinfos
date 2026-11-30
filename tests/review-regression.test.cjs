@@ -281,6 +281,13 @@ test('Tier List keeps the Eclipse interaction visible and uses class-specific FC
   click('[data-tl-selecionar-peca="weapon"]');
   assert.ok(opcoesSigilo().some(texto => texto.includes('Bênção Dupla')));
   assert.ok(!opcoesSigilo().some(texto => texto.includes('Salva Celestial')));
+  click('[data-tl-modo="dps"]');
+  assert.match(detalhe(), /DPS ESTIMADO/);
+  assert.equal(window.document.querySelector('#tierlist-controles-fc').hidden, false);
+  const dpsAntes = painel.querySelector('.tl-ficha-total strong').textContent;
+  click('button[data-tl-gem-btn$=":topaz"]');
+  assert.notEqual(painel.querySelector('.tl-ficha-total strong').textContent, dpsAntes);
+
   click('[data-tl-modo="utilidade"]');
   assert.match(detalhe(), /Ponto forte/);
   assert.deepEqual(slots(), []);

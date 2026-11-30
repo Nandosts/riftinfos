@@ -33,8 +33,8 @@ function construirBlocoSigilo(pecaAtiva, classe, sigiloId) {
   `;
 }
 
-export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtivo, sigiloId = 0) {
-  const { classe, itens, status, fc, fcBase } = item.referenciaFc;
+export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtivo, sigiloId = 0, modo = "fc") {
+  const { classe, itens, status, fc, fcBase, dps } = item.referenciaFc;
   const inteiro = (n) => formatadorInteiro.format(n);
   const decimal = (n) => formatadorDecimal1.format(n);
   const anelEquipado = itens.find((peca) => peca.slot === "ring");
@@ -60,9 +60,9 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
           </div>
           <p class="note small">${rotuloEquipamento}</p>
           <div class="rs-htile fc tl-ficha-total">
-            <span>FC SIMULADO</span>
-            <strong>${inteiro(fc)} FC</strong>
-            <small class="rs-fc-delta pos">+${inteiro(fc - fcBase)} sobre o personagem sem equipamento (${inteiro(fcBase)} FC)</small>
+            <span>${modo === "dps" ? "DPS ESTIMADO" : "FC SIMULADO"}</span>
+            <strong>${modo === "dps" ? `${inteiro(dps)} /s` : `${inteiro(fc)} FC`}</strong>
+            ${modo === "dps" ? '<small>Alvo único sem defesa</small>' : `<small class="rs-fc-delta pos">+${inteiro(fc - fcBase)} sobre o personagem sem equipamento (${inteiro(fcBase)} FC)</small>`}
           </div>
           ${item.conjuntoReferencia ? `<p class="note small">Peças sem amostra usam estimativas pela curva do conjunto ${escaparHtml(item.conjuntoReferencia)}. Os bônus de conjunto são os de ${escaparHtml(item.nome)}.</p>` : ""}
           ${item.bonusConjunto ? `<div class="rs-set-box">${item.bonusConjunto.map(bonus => `<div class="small on">${escaparHtml(bonus)}</div>`).join("")}</div>` : ""}

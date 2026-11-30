@@ -8,7 +8,7 @@ import {
   nomesClasses,
   nomesRaridade,
 } from "./dados.mjs";
-import { calcularFc, calcularStatusSimulados } from "./combate.mjs";
+import { calcularFc, calcularMetricasCombate, calcularStatusSimulados } from "./combate.mjs";
 import { aplicarAtributosPadraoNoItem, criarGemaPreset, limitarTierGema, sortearRolagemGema } from "./simulador/estado.mjs";
 import { escaparHtml, formatarNumeroCompacto } from "./formato.mjs";
 import { renderizarFichaFc } from "./tierlist-ficha.mjs";
@@ -22,7 +22,7 @@ const buscaItem = document.querySelector("#tierlist-busca");
 const filtroArmas = document.querySelector('[data-tl-cat="weapon"]');
 const selectAnelReferencia = document.querySelector("#tierlist-anel-referencia");
 
-let modoAtual = "utilidade"; // "utilidade" | "fc"
+let modoAtual = "utilidade";
 let categoriaAtual = "todos"; // "todos" | "warrior" | "archer" | "cleric" | "ring" | "weapon"
 let itemSelecionadoId = null;
 
@@ -146,7 +146,8 @@ function calcularFcReferencia(classe, pecas) {
   });
   const status = calcularStatusSimulados(classe, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, itens);
   const statusBase = calcularStatusSimulados(classe, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, []);
-  return { classe, itens, status, fc: calcularFc(classe, status), fcBase: calcularFc(classe, statusBase) };
+  const { dpsCombateMedio: dps } = calcularMetricasCombate(classe, NIVEL_PERSONAGEM_REFERENCIA, status, itens);
+  return { classe, itens, status, dps, fc: calcularFc(classe, status), fcBase: calcularFc(classe, statusBase) };
 }
 
 const UTILIDADE_ANEIS_POR_CLASSE = {
@@ -338,16 +339,16 @@ function construirCatalogoItens() {
 
 let catalogoTierList = construirCatalogoItens();
 
-function atribuirTiersPorFc(itensFiltrados) {
-  const ordenados = [...itensFiltrados].sort((a, b) => b.referenciaFc.fc - a.referenciaFc.fc);
+function atribuirTiersPorMetrica(itensFiltrados, metrica) {
+  const ordenados = [...itensFiltrados].sort((a, b) => b.referenciaFc[metrica] - a.referenciaFc[metrica]);
   if (ordenados.length === 0) return {};
-  const maxFc = ordenados[0].referenciaFc.fc;
-  const minFc = ordenados[ordenados.length - 1].referenciaFc.fc;
-  const span = Math.max(1, maxFc - minFc);
+  const max = ordenados[0].referenciaFc[metrica];
+  const min = ordenados[ordenados.length - 1].referenciaFc[metrica];
+  const span = Math.max(1, max - min);
 
   const grupos = { "S+": [], S: [], A: [], B: [], C: [] };
   ordenados.forEach((item, idx) => {
-    const pct = (item.referenciaFc.fc - minFc) / span;
+    const pct = (item.referenciaFc[metrica] - min) / span;
     let tier = "C";
     if (ordenados.length <= 5) {
       tier = ["S+", "S", "A", "B", "C"][idx] || "C";
@@ -430,13 +431,13 @@ function renderizarDetalhe() {
     containerDetalhe.replaceChildren();
     return;
   }
-  if (modoAtual === "fc") {
+  if (modoAtual !== "utilidade") {
     const itens = item.referenciaFc.itens;
     const peca = itens.find((peca) => peca.slot === pecaSelecionada) || itens[0];
     if (peca.slot !== pecaSelecionada) engasteSelecionado = 0;
     pecaSelecionada = peca.slot;
     engasteSelecionado = Math.min(engasteSelecionado, peca.sockets - 1);
-    containerDetalhe.innerHTML = renderizarFichaFc(item, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, pecaSelecionada, engasteSelecionado, sigiloSelecionadoId);
+    containerDetalhe.innerHTML = renderizarFichaFc(item, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, pecaSelecionada, engasteSelecionado, sigiloSelecionadoId, modoAtual);
     return;
   }
 
@@ -480,10 +481,10 @@ function renderizarTabela() {
       return item.categoria === categoriaAtual;
     })
     .map(obterItemContextualizado)
-    .filter((item) => modoAtual === "fc" ? item.referenciaFc : item.tierUtilidade);
+    .filter((item) => modoAtual !== "utilidade" ? item.referenciaFc : item.tierUtilidade);
 
-  const grupos = modoAtual === "fc"
-    ? atribuirTiersPorFc(filtrados)
+  const grupos = modoAtual !== "utilidade"
+    ? atribuirTiersPorMetrica(filtrados, modoAtual === "dps" ? "dps" : "fc")
     : atribuirTiersPorUtilidade(filtrados);
 
   const termo = normalizarBusca(buscaItem?.value || "");
@@ -499,12 +500,14 @@ function renderizarTabela() {
   }
 
   if (descricaoModo) {
-    descricaoModo.textContent = modoAtual === "fc"
+    descricaoModo.textContent = modoAtual === "dps"
+      ? "DPS estimado contra um alvo sem defesa. Usa as gemas e o anel do cenário. Efeitos de sigilos e dano proporcional ao HP do alvo, como a implosão da Singularidade, ficam fora desta comparação."
+      : modoAtual === "fc"
       ? "FC simulado com uma base fixa de personagem. Os tiers são relativos ao filtro. O símbolo ≈ indica peças com atributos estimados. Clique para ver a ficha e a referência usada."
       : "Tier List opinativa com foco em chefes e Raids. A ordem considera proteção, revive, controle e dano. No filtro Armas avulsas, a nota considera a habilidade da arma equipada.";
   }
-  if (controlesFc) controlesFc.hidden = modoAtual !== "fc";
-  if (filtroArmas) filtroArmas.hidden = modoAtual === "fc";
+  if (controlesFc) controlesFc.hidden = modoAtual === "utilidade";
+  if (filtroArmas) filtroArmas.hidden = modoAtual !== "utilidade";
 
   if (!visiveis.length) {
     containerTabela.innerHTML = `<p class="note" role="status">Nenhum item para esta combinação de filtros.</p>`;
@@ -513,7 +516,7 @@ function renderizarTabela() {
   }
 
   const linhasMeta = [
-    { key: "S+", classe: "tl-tier-splus", sub: modoAtual === "fc" ? "Topo FC" : "Meta" },
+    { key: "S+", classe: "tl-tier-splus", sub: modoAtual === "dps" ? "Topo DPS" : modoAtual === "fc" ? "Topo FC" : "Meta" },
     { key: "S", classe: "tl-tier-s", sub: "Excelente" },
     { key: "A", classe: "tl-tier-a", sub: "Forte" },
     { key: "B", classe: "tl-tier-b", sub: "Situacional" },
@@ -529,8 +532,8 @@ function renderizarTabela() {
             .map((item) => {
               const clsRar = ({ 3: "epico", 4: "lendario", 6: "imortal", 7: "arcano", 8: "celestial" })[item.raridade] || "";
               const clsSel = item.id === itemSelecionadoId ? "selecionado" : "";
-              const badgeTag = modoAtual === "fc"
-                ? `${item.conjuntoReferencia || item.curvaEstimada ? "≈ " : ""}${formatarNumeroCompacto(item.referenciaFc.fc)} FC`
+              const badgeTag = modoAtual !== "utilidade"
+                ? `${item.conjuntoReferencia || item.curvaEstimada ? "≈ " : ""}${modoAtual === "dps" ? `${formatarNumeroCompacto(item.referenciaFc.dps)}/s` : `${formatarNumeroCompacto(item.referenciaFc.fc)} FC`}`
                 : item.tagUtilidade;
               const seloNovo = item.novo ? "Novo" : "";
               const pecaEncontrada = termo && item.nomesPecas?.find((nome) => normalizarBusca(nome).includes(termo));
@@ -581,7 +584,7 @@ buscaItem?.addEventListener("input", renderizarTabela);
 document.querySelectorAll("[data-tl-modo]").forEach((btn) => {
   btn.addEventListener("click", () => {
     modoAtual = btn.dataset.tlModo;
-    if (modoAtual === "fc" && categoriaAtual === "weapon") {
+    if (modoAtual !== "utilidade" && categoriaAtual === "weapon") {
       categoriaAtual = "todos";
       document.querySelectorAll("[data-tl-cat]").forEach((b) => b.classList.toggle("ativa", b.dataset.tlCat === categoriaAtual));
     }
@@ -624,7 +627,7 @@ document.querySelector("#tierlist-restaurar-fc")?.addEventListener("click", () =
 
 containerDetalhe?.addEventListener("click", (event) => {
   const botao = event.target.closest("button");
-  if (!botao || modoAtual !== "fc") return;
+  if (!botao || modoAtual === "utilidade") return;
   const acao = botao.getAttributeNames().find((nome) => nome.startsWith("data-tl-"));
   if (!acao) return;
   const valor = botao.getAttribute(acao);
@@ -672,7 +675,7 @@ containerDetalhe?.addEventListener("click", (event) => {
 
 containerDetalhe?.addEventListener("change", (event) => {
   const seletor = event.target.closest("select[data-tl-sigilo]");
-  if (!seletor || modoAtual !== "fc") return;
+  if (!seletor || modoAtual === "utilidade") return;
   const id = Number(seletor.value) || 0;
   sigiloSelecionadoId = catalogoSigilos.some((sigilo) => sigilo.id === id) ? id : 0;
   renderizarDetalhe();
