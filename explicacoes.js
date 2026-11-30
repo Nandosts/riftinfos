@@ -289,6 +289,12 @@
       detalhes: "1) Reciclar: cada item destruído (menos equipados, favoritos, com gemas, cosméticos/auras, consumíveis e itens Evento/Imortal/Arcano) vira 1 fragmento daquele tipo e raridade + EXP de Alquimia. 2) Criar: com 5 fragmentos iguais (conforme wiki, sujeito à configuração do servidor), você cria 1 peça nova sem roleta e sem custo em ouro, até Lendário. 3) Níveis: Nv. 1 (0–24), Nv. 2 (25–49), Nv. 3 (50–79), Nv. 4 (80–110) e Nv. 5 (111–150, liberado em 20/11).",
       categoria: "forjas"
     },
+    sigilo: {
+      termo: "Sigilo Celestial (Passiva de Arma)",
+      curto: "Consumível do Dojo Sakura que encaixa no engaste de passiva de uma arma Celestial (14 passivas: 9 universais, 2 de Arqueiro, 1 de Guerreiro e 2 de Clérigo).",
+      detalhes: "Só armas Celestiais têm engaste de passiva. Não altera o FC exibido na ficha, mas adiciona efeitos fortes em combate como Salva Celestial (2º projétil de 85% no Arqueiro), Bênção Dupla/Luz Persistente no Clérigo, Onda de Choque no Guerreiro, ou Sede de Sangue (3% roubo de vida), Eco Lunar, Fenda, Executor, Véu Celeste e Barreira do Alvorecer em qualquer classe.",
+      categoria: "equipamentos"
+    },
     aprimorar: {
       termo: "Aprimorar Item (Gastar Itens para Subir Nível)",
       curto: "Usa até 30 itens sobrando do mesmo tipo para subir o nível e os atributos de um equipamento principal.",

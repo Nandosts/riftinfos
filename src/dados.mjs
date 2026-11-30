@@ -1608,6 +1608,23 @@ const catalogoTemasZona = [
   },
 ];
 
+const catalogoSigilos = [
+  { id: 1, nome: "Sede de Sangue", descricao: "Cura 3% do dano causado.", slot: "weapon", classe: null },
+  { id: 2, nome: "Pulso Vital", descricao: "Cada acerto cura 0,4% da vida máxima.", slot: "weapon", classe: null },
+  { id: 3, nome: "Executor", descricao: "+40% de dano contra inimigos com menos de 25% de vida.", slot: "weapon", classe: null },
+  { id: 4, nome: "Eco Lunar", descricao: "12% de chance de repetir o ataque com 60% do dano.", slot: "weapon", classe: null },
+  { id: 5, nome: "Fenda", descricao: "Ignora 15% da defesa do inimigo.", slot: "weapon", classe: null },
+  { id: 6, nome: "Pele de Estrela", descricao: "Reflete 10% do dano recebido ao atacante.", slot: "weapon", classe: null },
+  { id: 7, nome: "Véu Celeste", descricao: "1 vez por onda, sobrevive a um golpe fatal com 1 de vida.", slot: "weapon", classe: null },
+  { id: 8, nome: "Barreira do Alvorecer", descricao: "Começa cada onda com um escudo de 20% da vida máxima.", slot: "weapon", classe: null },
+  { id: 9, nome: "Passo Lunar", descricao: "8% de chance de desviar de um golpe.", slot: "weapon", classe: null },
+  { id: 10, nome: "Salva Celestial", descricao: "Cada disparo vira 2 projéteis; o segundo causa 85% do dano.", slot: "weapon", classe: "archer" },
+  { id: 11, nome: "Chuva de Estrelas", descricao: "A cada 6º disparo, 4 projéteis extras em leque (60% do dano cada).", slot: "weapon", classe: "archer" },
+  { id: 12, nome: "Onda de Choque", descricao: "A cada 5º golpe, 50% do dano atinge também os inimigos próximos.", slot: "weapon", classe: "warrior" },
+  { id: 13, nome: "Bênção Dupla", descricao: "Cada cura também atinge o 2º aliado mais ferido com 50% do valor.", slot: "weapon", classe: "cleric" },
+  { id: 14, nome: "Luz Persistente", descricao: "Cada cura dá ao alvo um escudo de 10% do valor curado.", slot: "weapon", classe: "cleric" },
+];
+
 export {
   catalogoAneis,
   catalogoArmas,
@@ -1615,6 +1632,7 @@ export {
   curvasReferenciaPecas,
   catalogoEscalasPecas,
   catalogoGemas,
+  catalogoSigilos,
   catalogoTemasZona,
   chavesRaridadePity,
   coresGemas,
