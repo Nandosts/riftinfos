@@ -1,4 +1,4 @@
-import { PECAS_ALQUIMIA, RARIDADES_ALQUIMIA } from "./alquimia.mjs";
+import { RARIDADES_ALQUIMIA } from "./alquimia.mjs";
 import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade } from "./dados.mjs";
 
 const armasAvulsas = {
@@ -101,14 +101,13 @@ export function montarCatalogoWiki(kinds = {}) {
     nome: gema.nome + " " + rotulo,
     detalhe: indice >= 4 ? "Concede dois atributos. Os bônus dependem do engaste e da rolagem." : "Concede um atributo. O bônus depende do engaste e da rolagem.",
   })));
-  const fragmentos = PECAS_ALQUIMIA.flatMap((peca) => RARIDADES_ALQUIMIA.map((raridade) => ({
-    id: `fragmento-${peca.chave}-${raridade.id}`,
+  const fragmentos = RARIDADES_ALQUIMIA.map((raridade) => ({
+    id: `fragmento-${raridade.id}`,
     slot: "fragment",
-    peca: peca.chave,
     rarity: raridade.id,
-    nome: `Fragmento de ${raridade.metal} · ${peca.rotulo}`,
-    detalhe: "Material de Alquimia separado por tipo de equipamento e raridade.",
-  })));
+    nome: `Fragmento de ${raridade.metal}`,
+    detalhe: "Material de Alquimia compartilhado entre os tipos de equipamento da mesma raridade.",
+  }));
   const kindsConsumiveis = new Set([...consumiveis.map(({ kind }) => kind), "sigil"]);
   const cosmeticos = Object.entries(kinds)
     .filter(([kind]) => !equipamentos.has(kind) && !kindsConsumiveis.has(kind))

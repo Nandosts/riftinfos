@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { prepararPagina, verificarSemOverflowHorizontal } from "./helpers/ambiente.mjs";
 
 test.describe("Página de Alquimia (alquimia.html)", () => {
-  test("carrega atalho Simular meus itens no topo, guia, 5 fragmentos e faixas datadas no patch de 20/11", async ({ page }) => {
+  test("carrega atalho Simular meus itens no topo, guia, 5 fragmentos e faixas até o nível 7", async ({ page }) => {
     const { erros, controleApi } = await prepararPagina(page, "/alquimia.html");
 
     await expect(page.locator("h1")).toContainText("Alquimia");
@@ -13,10 +13,10 @@ test.describe("Página de Alquimia (alquimia.html)", () => {
     await expect(atalhoSimular).toContainText("Simular meus itens");
     await expect(atalhoSimular).toHaveAttribute("href", "#secao-calculadora-alquimia");
 
-    // 5 fragmentos em SVG pixel-art (Ferro, Cobre, Prata, Mithril, Ouro Rúnico)
+    // Seis raridades de fragmentos.
     const cardsFragmentos = page.locator("#galeria-fragmentos .card-fragmento");
-    await expect(cardsFragmentos).toHaveCount(5);
-    await expect(page.locator("#galeria-fragmentos svg.svg-fragmento")).toHaveCount(5);
+    await expect(cardsFragmentos).toHaveCount(6);
+    await expect(page.locator("#galeria-fragmentos svg.svg-fragmento")).toHaveCount(6);
     await expect(page.locator("#galeria-fragmentos")).toContainText("Ferro");
     await expect(page.locator("#galeria-fragmentos")).toContainText("Mithril");
     await expect(page.locator("#galeria-fragmentos")).toContainText("Ouro Rúnico");
@@ -32,15 +32,16 @@ test.describe("Página de Alquimia (alquimia.html)", () => {
     await expect(page.locator(".bloco-regra-protecao")).toContainText("gemas engastadas");
     await expect(page.locator(".bloco-regra-protecao")).toContainText("Evento");
 
-    // As cinco faixas estão disponíveis.
     const linhasFaixas = page.locator("#corpo-tabela-faixas tr");
-    await expect(linhasFaixas).toHaveCount(5);
-    await expect(linhasFaixas.nth(0)).toContainText("Nv. 0–24");
-    await expect(linhasFaixas.nth(0)).toContainText("Disponível no patch de 20/11");
-    await expect(linhasFaixas.nth(3)).toContainText("Nv. 80–110");
-    await expect(linhasFaixas.nth(3)).toContainText("Disponível no patch de 20/11");
-    await expect(linhasFaixas.nth(4)).toContainText("Nv. 111–150");
-    await expect(linhasFaixas.nth(4)).toContainText("Disponível no patch de 20/11");
+    await expect(linhasFaixas).toHaveCount(7);
+    await expect(linhasFaixas.nth(0)).toContainText("Nv. 25–49");
+    await expect(linhasFaixas.nth(6)).toContainText("Nv. 250–330");
+    await expect(page.locator("#galeria-fragmentos")).toContainText("Rubi Infernal");
+    await page.click('label[for="radio-raridade-6"]');
+    await page.click('label[for="radio-nivel-1"]');
+    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 100–100");
+    await page.click('label[for="radio-nivel-7"]');
+    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 250–330");
 
     expect(controleApi.rotasInesperadas).toEqual([]);
     expect(erros).toEqual([]);
@@ -60,9 +61,10 @@ test.describe("Página de Alquimia (alquimia.html)", () => {
     await expect(page.locator('[data-valor="criacoes-reciclando"]')).toContainText("2 criações");
     await expect(page.locator('[data-valor="sobra-guardando-ultimo"]')).toHaveText("0");
     await expect(page.locator('[data-valor="sobra-reciclando"]')).toHaveText("1");
-    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 80–110");
+    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 111–150");
+    await page.click('label[for="radio-nivel-3"]');
 
-    // Informar nível médio 150 com Alquimia Nv. 4 (80–110) destaca que a saída fica abaixo da média
+    // Informar nível médio 150 com Alquimia Nv. 3 (80–110) destaca que a saída fica abaixo da média
     await page.fill("#input-alquimia-nivel-medio", "150");
     await expect(page.locator(".comparativo-nivel-entrada")).toHaveAttribute("data-relacao-nivel", "abaixo");
     await expect(page.locator('[data-valor="nivel-entrada"]')).toContainText("Média Nv. 150");
@@ -86,9 +88,9 @@ test.describe("Página de Alquimia (alquimia.html)", () => {
     await expect(page.locator("#input-alquimia-nivel-medio")).not.toHaveAttribute("aria-invalid", "true");
     await expect(page.locator('[data-valor="nivel-entrada"]')).toContainText("Média Nv. 150");
 
-    // Selecionar Nv. 5 exibe a faixa 111–150.
+    // Selecionar Nv. 5 exibe a faixa 151–185.
     await page.click('label[for="radio-nivel-5"]');
-    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 111–150");
+    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 151–185");
     await expect(page.locator(".aviso-inline-wiki")).toHaveCount(0);
 
     // EXP de criação marcado como estimativa

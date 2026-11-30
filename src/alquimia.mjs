@@ -5,13 +5,12 @@ const doc = typeof document !== "undefined" ? document : null;
 const formatadorDecimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
 export const CONFIG_ALQUIMIA_SERVIDOR = Object.freeze({
-  // Valores documentados na wiki oficial e no patch de 20/11/2026.
+  // Valores documentados na wiki do cliente oficial.
   // O servidor controla estes limites em GET /api/me/alchemy; podem mudar em atualizações.
   fragNeed: 5,
-  maxRarityLiberada: 4, // 0=Comum .. 4=Lendário (Evento=5, Imortal=6 e Arcano=7 ficam fora)
-  maxLevelLiberado: 5,
-  maxLevelWiki: 5,
-  patchReferencia: "20/11",
+  maxRarityLiberada: 6,
+  maxLevelLiberado: 7,
+  maxLevelWiki: 7,
   loteDestruirTodos: 100,
   // Parâmetros de EXP controlados pelo servidor em /api/me/alchemy (null quando não validados pela sessão).
   destroyXp: null,
@@ -84,44 +83,24 @@ export const RARIDADES_ALQUIMIA = Object.freeze([
     paleta: ["#ffd24a", "#fff2a8", "#a87a12"],
     proximaRaridadeForja: { id: 6, rotulo: "Imortal", cor: "#ff2d3d" },
   },
+  {
+    id: 6,
+    rotulo: "Imortal",
+    metal: "Rubi Infernal",
+    corTexto: "#ff2d3d",
+    paleta: ["#ff2d3d", "#ff9aa3", "#7a0a18"],
+    proximaRaridadeForja: { id: 7, rotulo: "Arcano", cor: "#eb34b1" },
+  },
 ]);
 
 export const FAIXAS_NIVEL_ALQUIMIA = Object.freeze([
-  {
-    nivel: 1,
-    ilvlLo: 0,
-    ilvlHi: 24,
-    status: "liberado",
-    observacaoMarcos: "Parte da faixa fica abaixo do Nv. 20 (sem engastes de gemas); conjuntos Raro/Épico começam no Nv. 20+ e conjuntos Lendários no Nv. 30+.",
-  },
-  {
-    nivel: 2,
-    ilvlLo: 25,
-    ilvlHi: 49,
-    status: "liberado",
-    observacaoMarcos: "Toda a faixa já aceita engastes de gemas (Nv. 20+); itens a partir do Nv. 30 entram na faixa de nível de conjuntos Lendários.",
-  },
-  {
-    nivel: 3,
-    ilvlLo: 50,
-    ilvlHi: 79,
-    status: "liberado",
-    observacaoMarcos: "Toda a faixa aceita engastes (Nv. 20+) e fica acima do piso de nível 30 dos conjuntos Lendários.",
-  },
-  {
-    nivel: 4,
-    ilvlLo: 80,
-    ilvlHi: 110,
-    status: "liberado",
-    observacaoMarcos: "Gera itens de nível 80 a 110.",
-  },
-  {
-    nivel: 5,
-    ilvlLo: 111,
-    ilvlHi: 150,
-    status: "liberado",
-    observacaoMarcos: "Nova faixa do patch de 20/11, com itens de nível 111 a 150.",
-  },
+  { nivel: 1, ilvlLo: 25, ilvlHi: 49, observacaoMarcos: "Imortais saem no Nv. 100." },
+  { nivel: 2, ilvlLo: 50, ilvlHi: 79, observacaoMarcos: "Imortais saem no Nv. 100." },
+  { nivel: 3, ilvlLo: 80, ilvlHi: 110, observacaoMarcos: "Imortais começam no Nv. 100 nesta faixa." },
+  { nivel: 4, ilvlLo: 111, ilvlHi: 150, observacaoMarcos: "Todas as raridades elegíveis usam esta faixa." },
+  { nivel: 5, ilvlLo: 151, ilvlHi: 185, observacaoMarcos: "Todas as raridades elegíveis usam esta faixa." },
+  { nivel: 6, ilvlLo: 186, ilvlHi: 249, observacaoMarcos: "Todas as raridades elegíveis usam esta faixa." },
+  { nivel: 7, ilvlLo: 250, ilvlHi: 330, observacaoMarcos: "Todas as raridades elegíveis usam esta faixa." },
 ]);
 
 const FATORES_OURO_FORJA = Object.freeze([1, 1.35, 1.8, 2.5, 4, 3, 7, 11]);
@@ -189,23 +168,24 @@ export function obterPecaAlquimia(chave) {
 }
 
 export function obterRaridadeAlquimia(idRaridade) {
-  const indice = Math.max(0, Math.min(RARIDADES_ALQUIMIA.length - 1, Math.trunc(Number(idRaridade) || 0)));
-  return RARIDADES_ALQUIMIA[indice];
+  return RARIDADES_ALQUIMIA.find((raridade) => raridade.id === Number(idRaridade)) || RARIDADES_ALQUIMIA[0];
 }
 
-export function obterFaixaNivelAlquimia(nivelAlquimia, config = CONFIG_ALQUIMIA_SERVIDOR) {
+export function obterFaixaNivelAlquimia(nivelAlquimia, config = CONFIG_ALQUIMIA_SERVIDOR, raridade = 0) {
   const nivelNormalizado = Math.max(1, Math.min(FAIXAS_NIVEL_ALQUIMIA.length, Math.trunc(Number(nivelAlquimia) || 1)));
   const faixaBase = FAIXAS_NIVEL_ALQUIMIA.find((f) => f.nivel === nivelNormalizado) || FAIXAS_NIVEL_ALQUIMIA[0];
   const liberado = faixaBase.nivel <= (config.maxLevelLiberado ?? CONFIG_ALQUIMIA_SERVIDOR.maxLevelLiberado);
-  const patchRef = config.patchReferencia || CONFIG_ALQUIMIA_SERVIDOR.patchReferencia;
+  const piso = raridade === 6 ? 100 : 0;
   const rotuloStatus = liberado
-    ? (config.sessaoValidadaEm ? `Confirmado em ${config.sessaoValidadaEm}` : `Disponível no patch de ${patchRef}`)
+    ? (config.sessaoValidadaEm ? `Confirmado em ${config.sessaoValidadaEm}` : "Disponível")
     : "Documentado na wiki";
   const seloCurto = liberado
-    ? (config.sessaoValidadaEm ? "Confirmado" : `Patch ${patchRef}`)
+    ? (config.sessaoValidadaEm ? "Confirmado" : "Disponível")
     : "Wiki";
   return {
     ...faixaBase,
+    ilvlLo: Math.max(piso, faixaBase.ilvlLo),
+    ilvlHi: Math.max(piso, faixaBase.ilvlHi),
     liberado,
     rotuloStatus,
     seloCurto,
@@ -331,7 +311,7 @@ export function calcularEstimativaExpCriacao(idRaridade, nivelAlquimia, config =
     return null;
   }
   const raridade = obterRaridadeAlquimia(idRaridade);
-  const faixa = obterFaixaNivelAlquimia(nivelAlquimia, config);
+  const faixa = obterFaixaNivelAlquimia(nivelAlquimia, config, raridade.id);
   const xpBase = Number(config.destroyXp[raridade.id] ?? 0);
   const divisor = Math.max(1, Number(config.xpIlvlDiv));
   const mediaFaixa = (faixa.ilvlLo + faixa.ilvlHi) / 2;
@@ -355,7 +335,7 @@ export function calcularAlquimiaFragmentos({
 } = {}) {
   const pecaInfo = obterPecaAlquimia(peca);
   const raridadeInfo = obterRaridadeAlquimia(raridade);
-  const faixa = obterFaixaNivelAlquimia(nivelAlquimia, config);
+  const faixa = obterFaixaNivelAlquimia(nivelAlquimia, config, raridadeInfo.id);
   const custoFragmentos = Math.max(1, Math.trunc(Number(config?.fragNeed) || 5));
 
   const itensValidos = Math.max(0, Math.min(99999, Math.trunc(Number(quantidadeItens) || 0)));
@@ -556,7 +536,7 @@ function renderizarTabelaFaixas() {
   if (!tbody) return;
 
   tbody.innerHTML = FAIXAS_NIVEL_ALQUIMIA.map((faixaBase) => {
-    const faixa = obterFaixaNivelAlquimia(faixaBase.nivel, CONFIG_ALQUIMIA_SERVIDOR);
+    const faixa = obterFaixaNivelAlquimia(faixaBase.nivel);
     const badgeStatus = faixa.liberado
       ? `<span class="badge-alx badge-liberado">✓ ${escaparHtml(faixa.rotuloStatus)}</span>`
       : `<span class="badge-alx badge-wiki">📖 ${escaparHtml(faixa.rotuloStatus)}</span>`;
@@ -613,7 +593,7 @@ function renderizarIconesRadiosCalculadora() {
 
   if (containerNiveis) {
     containerNiveis.innerHTML = FAIXAS_NIVEL_ALQUIMIA.map((faixaBase) => {
-      const faixa = obterFaixaNivelAlquimia(faixaBase.nivel, CONFIG_ALQUIMIA_SERVIDOR);
+      const faixa = obterFaixaNivelAlquimia(faixaBase.nivel, CONFIG_ALQUIMIA_SERVIDOR, estadoPagina.raridade);
       const id = `radio-nivel-${faixa.nivel}`;
       const checado = estadoPagina.nivelAlquimia === faixa.nivel ? "checked" : "";
       return `
@@ -769,7 +749,7 @@ function renderizarResultadosCalculadora() {
       <div class="resumo-entrada-icone">${svgSelecionado}</div>
       <div class="resumo-entrada-texto">
         <p>${resumoEntrada}</p>
-        <p class="small muted">Receita documentada na wiki: ${alquimia.custoFragmentos} fragmentos iguais → 1 ${escaparHtml(alquimia.peca.rotulo)} <strong style="color:${alquimia.raridade.corTexto};">${escaparHtml(alquimia.raridade.rotulo)}</strong> (sujeito à configuração do servidor)${detalheLotesDestruicao}</p>
+        <p class="small muted">Receita documentada na wiki: ${alquimia.custoFragmentos} fragmentos da mesma raridade → 1 ${escaparHtml(alquimia.peca.rotulo)} <strong style="color:${alquimia.raridade.corTexto};">${escaparHtml(alquimia.raridade.rotulo)}</strong> (sujeito à configuração do servidor)${detalheLotesDestruicao}</p>
       </div>
     </div>
 
@@ -1011,7 +991,7 @@ function renderizarResultadosCalculadora() {
             </tr>
             <tr>
               <th scope="row">O que entra / fica fora</th>
-              <td>Arma, Elmo, Armadura e Anel até Lendário (e usa fragmentos já guardados). Bloqueia Evento, Imortal, Arcano, cosméticos/auras, consumíveis, equipados, favoritos e itens com gemas.</td>
+              <td>Arma, Elmo, Armadura e Anel de qualquer tipo, até Imortal (e usa fragmentos já guardados da mesma raridade). Bloqueia Evento, Arcano, Celestial, cosméticos/auras, consumíveis, equipados, favoritos e itens com gemas.</td>
               <td>Somente equipamentos da mesma raridade e tipo (fragmentos guardados não entram); aceita itens de Evento junto com Épicos e Auras elegíveis. Bloqueia equipados, favoritos, consumíveis e itens com gemas.</td>
               <td>Somente equipamentos do mesmo tipo de peça (independente da raridade; fragmentos guardados não entram). Bloqueia equipados, favoritos e itens com gemas; a peça alvo mantém suas gemas.</td>
             </tr>
@@ -1056,6 +1036,11 @@ function vincularEventos() {
       renderizarResultadosCalculadora();
     } else if (alvo.name === "raridade") {
       estadoPagina.raridade = Number(alvo.value);
+      for (const faixaBase of FAIXAS_NIVEL_ALQUIMIA) {
+        const faixa = obterFaixaNivelAlquimia(faixaBase.nivel, CONFIG_ALQUIMIA_SERVIDOR, estadoPagina.raridade);
+        const rotulo = doc.querySelector(`label[for="radio-nivel-${faixa.nivel}"] .radio-subtitulo`);
+        if (rotulo) rotulo.textContent = `Itens ${faixa.ilvlLo}–${faixa.ilvlHi}`;
+      }
       atualizarIconesRadiosPorSelecao();
       renderizarResultadosCalculadora();
     } else if (alvo.name === "nivel_alquimia") {

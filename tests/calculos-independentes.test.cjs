@@ -445,17 +445,17 @@ test("alquimia: fragmentos guardando vs reciclando, distinção liberado/wiki e 
   } = await import("../src/alquimia.mjs");
 
   // 1. Faixas do patch de 20/11
-  assert.equal(obterFaixaNivelAlquimia(1).ilvlLo, 0);
-  assert.equal(obterFaixaNivelAlquimia(1).ilvlHi, 24);
-  assert.equal(obterFaixaNivelAlquimia(1).liberado, true);
-  assert.equal(obterFaixaNivelAlquimia(4).ilvlLo, 80);
-  assert.equal(obterFaixaNivelAlquimia(4).ilvlHi, 110);
-  assert.equal(obterFaixaNivelAlquimia(4).liberado, true);
-  assert.equal(obterFaixaNivelAlquimia(4).rotuloStatus, "Disponível no patch de 20/11");
-  assert.equal(obterFaixaNivelAlquimia(5).ilvlLo, 111);
-  assert.equal(obterFaixaNivelAlquimia(5).ilvlHi, 150);
-  assert.equal(obterFaixaNivelAlquimia(5).liberado, true);
-  assert.equal(obterFaixaNivelAlquimia(5).rotuloStatus, "Disponível no patch de 20/11");
+  assert.deepEqual(Array.from({ length: 7 }, (_, i) => {
+    const faixa = obterFaixaNivelAlquimia(i + 1);
+    assert.equal(faixa.liberado, true);
+    return [faixa.ilvlLo, faixa.ilvlHi];
+  }), [[25, 49], [50, 79], [80, 110], [111, 150], [151, 185], [186, 249], [250, 330]]);
+  const imortal = calcularComparacaoDestinos({ raridade: 6, nivelAlquimia: 1, quantidadeItens: 5 });
+  assert.equal(imortal.alquimia.raridade.metal, "Rubi Infernal");
+  assert.equal(imortal.alquimia.faixa.ilvlLo, 100);
+  assert.equal(imortal.alquimia.faixa.ilvlHi, 100);
+  assert.equal(imortal.alquimia.guardandoResultados.criacoes, 1);
+  assert.equal(imortal.forja.destinoRaridade.id, 7);
 
   // 2. Caso prático de 9 fragmentos (guardar 1 + 4 frags vs reciclar a 1ª peça para tentar a 2ª)
   const r9 = calcularAlquimiaFragmentos({ peca: "weapon", raridade: 4, nivelAlquimia: 4, quantidadeItens: 9 });
@@ -515,7 +515,7 @@ test("alquimia: fragmentos guardando vs reciclando, distinção liberado/wiki e 
   assert.equal(validarNivelMedioReferencia("1500").estado, "invalido");
   assert.equal(validarNivelMedioReferencia("0").estado, "invalido");
 
-  const faixa4 = obterFaixaNivelAlquimia(4); // 80..110
+  const faixa4 = obterFaixaNivelAlquimia(3); // 80..110
   assert.equal(compararNivelEntradaSaida(null, faixa4), null);
   assert.equal(compararNivelEntradaSaida(150, faixa4).relacao, "abaixo");
   assert.equal(compararNivelEntradaSaida(40, faixa4).relacao, "acima");
@@ -523,7 +523,7 @@ test("alquimia: fragmentos guardando vs reciclando, distinção liberado/wiki e 
 
   // 4. Estimativa de EXP de criação: null quando servidor não foi calibrado; fórmula exata do cliente quando fornecido
   assert.equal(calcularEstimativaExpCriacao(4, 4, CONFIG_ALQUIMIA_SERVIDOR), null);
-  const expSimulado = calcularEstimativaExpCriacao(4, 4, {
+  const expSimulado = calcularEstimativaExpCriacao(4, 3, {
     ...CONFIG_ALQUIMIA_SERVIDOR,
     destroyXp: [10, 20, 40, 80, 160],
     xpIlvlDiv: 100,
