@@ -34,12 +34,18 @@ let engasteSelecionado = 0;
 let anelReferencia = 0;
 
 const UTILIDADE_CONJUNTOS = {
-  royalclock: { novo: true, tier: "S+", prioridade: 29, tag: "Revive + recarga do grupo", motivo: "O pulso de 14s revive um aliado com 45% de vida e logo cura 14% da vida máxima de cada herói, inclusive do revivido, que fica com cerca de 59%. O pulso também deixa em no máximo 0,5s a recarga restante das habilidades de classe do grupo.", limite: "Levanta um aliado por pulso. As passivas periódicas de armas e anéis têm recarga própria." },
-  steamknight: { novo: true, tier: "S", prioridade: 158, tag: "Escudo pessoal + três golpes", motivo: "Ataca o inimigo com mais vida atual e se protege com escudo de 6% da vida máxima por 6s a cada 12s.", limite: "A proteção é pessoal e os três golpes da passiva não acionam o eco do Eclipse Arcano." },
-  tesladuel: { novo: true, tier: "S", prioridade: 146, tag: "Quatro golpes + atordoamento", motivo: "A cada 10s concentra quatro golpes no inimigo com mais vida atual. O último pulso atordoa os inimigos visíveis.", limite: "O atordoamento do chefe dura só 0,2s e a arma não oferece escudo nem cura." },
-  etheralch: { novo: true, tier: "A", prioridade: 215, tag: "Dano em área + cura reativa", motivo: "A cada 13s acerta os inimigos visíveis e cura o aliado mais ferido em 4% da vida máxima por alvo, até cinco curas.", limite: "Contra um chefe isolado vem apenas uma cura de 4%. Sem escudo ou revive." },
-  aeronaut: { novo: true, tier: "S", prioridade: 137, tag: "Cinco bombas (10s)", motivo: "As cinco bombas podem somar 7,5× ATK por ciclo contra um chefe isolado, além do dano em área quando há inimigos próximos.", limite: "As bombas escolhem alvos aleatórios e podem dispersar o dano. Não oferece sustentação." },
-  madtinker: { novo: true, tier: "S", prioridade: 149, tag: "Seis disparos + controle", motivo: "A cada 9s dispara seis tiros de 0,9× ATK. Cada tiro pode atordoar, somando dano e pequenas interrupções.", limite: "Os tiros escolhem alvos aleatórios, o atordoamento dura 0,2s em chefes e não há proteção ao grupo." },
+  dojowar: { novo: true, tier: "S+", prioridade: 14, tag: "Cortes cruzados + escudo 8%", motivo: "Celestial (6 engastes). A cada 9s dá dois cortes de 2,0× no inimigo mais forte, lua crescente (1,2×) em até 4 vizinhos e escudo pessoal de 8% da vida máxima por 6s.", limite: "Só cai dos chefes do Dojo Sakura e os atributos base ainda usam estimativa." },
+  dojowar2: { novo: true, tier: "S+", prioridade: 16, tag: "Explosão 3,8× + sangramento", motivo: "Celestial (6 engastes). A cada 10s concentra dois golpes (1,2× e 2,6×) no inimigo mais forte, atinge 2 vizinhos (1,0×) e aplica sangramento que ignora defesa.", limite: "Sem escudo ou revive na passiva; só cai dos chefes do Dojo Sakura." },
+  dojocle: { novo: true, tier: "S+", prioridade: 12, tag: "Revive 50% + cura 18% + escudo 8%", motivo: "Celestial (6 engastes). Pulso mais completo do Clérigo: a cada 12s levanta um aliado caído com 50% HP, cura todos em 18% da vida máxima e aplica escudo de 8% por 6s.", limite: "Levanta um aliado por pulso; só cai dos chefes do Dojo Sakura." },
+  dojocle2: { novo: true, tier: "S", prioridade: 120, tag: "Dano + stun 5 alvos (15s)", motivo: "Celestial (6 engastes). A cada 15s aplica talismã nos 5 inimigos mais próximos com 0,8× de dano e atordoamento de 1s (0,3s em chefes).", limite: "Sem cura ou escudo na passiva (imunidade de 4s após stun); só cai no Dojo Sakura." },
+  dojoarc: { novo: true, tier: "S+", prioridade: 18, tag: "12 lâminas (8s) + stun", motivo: "Celestial (6 engastes). A cada 8s faz chover 12 kunais/shurikens de 0,9× (10,8× total contra chefe isolado), cada um com 20% de chance de atordoar.", limite: "Os alvos são sorteados entre inimigos visíveis e não oferece escudo ou cura." },
+  dojoarc2: { novo: true, tier: "S+", prioridade: 22, tag: "Flecha na faixa (3,0× no foco)", motivo: "Celestial (6 engastes). A cada 9s atravessa a faixa do inimigo mais forte causando 2,0× em todos nela e +1,0× extra no alvo principal, com bônus máximo de ATK e Crítico.", limite: "Sem sustentação própria; só cai dos chefes do Dojo Sakura." },
+  royalclock: { tier: "S+", prioridade: 29, tag: "Revive + recarga do grupo", motivo: "O pulso de 14s revive um aliado com 45% de vida e logo cura 14% da vida máxima de cada herói, inclusive do revivido, que fica com cerca de 59%. O pulso também deixa em no máximo 0,5s a recarga restante das habilidades de classe do grupo.", limite: "Levanta um aliado por pulso. As passivas periódicas de armas e anéis têm recarga própria." },
+  steamknight: { tier: "S", prioridade: 158, tag: "Escudo pessoal + três golpes", motivo: "Ataca o inimigo com mais vida atual e se protege com escudo de 6% da vida máxima por 6s a cada 12s.", limite: "A proteção é pessoal e os três golpes da passiva não acionam o eco do Eclipse Arcano." },
+  tesladuel: { tier: "S", prioridade: 146, tag: "Quatro golpes + atordoamento", motivo: "A cada 10s concentra quatro golpes no inimigo com mais vida atual. O último pulso atordoa os inimigos visíveis.", limite: "O atordoamento do chefe dura só 0,2s e a arma não oferece escudo nem cura." },
+  etheralch: { tier: "A", prioridade: 215, tag: "Dano em área + cura reativa", motivo: "A cada 13s acerta os inimigos visíveis e cura o aliado mais ferido em 4% da vida máxima por alvo, até cinco curas.", limite: "Contra um chefe isolado vem apenas uma cura de 4%. Sem escudo ou revive." },
+  aeronaut: { tier: "S", prioridade: 137, tag: "Cinco bombas (10s)", motivo: "As cinco bombas podem somar 7,5× ATK por ciclo contra um chefe isolado, além do dano em área quando há inimigos próximos.", limite: "As bombas escolhem alvos aleatórios e podem dispersar o dano. Não oferece sustentação." },
+  madtinker: { tier: "S", prioridade: 149, tag: "Seis disparos + controle", motivo: "A cada 9s dispara seis tiros de 0,9× ATK. Cada tiro pode atordoar, somando dano e pequenas interrupções.", limite: "Os tiros escolhem alvos aleatórios, o atordoamento dura 0,2s em chefes e não há proteção ao grupo." },
   singular: { tier: "S+", prioridade: 20, tag: "Dano %HP em chefes", motivo: "A implosão tira 4% da vida máxima do chefe a cada 13s ignorando defesa. Com Eclipse Arcano sobe para 4,8% em média, e com Sanguessuga recupera muita vida de uma vez.", limite: "Tem 1,4s de atraso no pulso e usa atributos base e 5 engastes de Imortal." },
   strongman: { tier: "S", prioridade: 105, tag: "Tanque + controle", motivo: "Maior vida e defesa do jogo na linha de frente (segura mais sangramento entre curas), somando alto ataque na marreta e atordoamento em área a cada 12s.", limite: "A onda só alcança 140 px (não pega assassinos na retaguarda), o stun dura 0,5s em chefes e só cai no Circo." },
   tamer: { tier: "S", prioridade: 115, tag: "DPS contínuo + sangramento", motivo: "Combina +34% VEL nas peças e boa vida, além de aplicar sangramento que ignora defesa em todos os inimigos a cada 11s.", limite: "Não traz atordoamento, escudo ou revive para segurar picos na Raid e só cai no Circo dos Horrores." },
@@ -108,6 +114,10 @@ const UTILIDADE_ARMAS = {
 };
 
 const UTILIDADE_ANEIS = {
+  23: { novo: true, tier: "S+", prioridade: 8, tag: "+30% dano ao grupo (10s)", motivo: "Celestial (6 engastes). A cada 10s dobra o tempo e dá +30% de dano a todo o grupo por 5s, com alta velocidade, vida e defesa.", limite: "Atributos ainda estimados; drop raríssimo dos chefes do Dojo Sakura." },
+  20: { novo: true, tier: "S+", prioridade: 15, tag: "Crítico explode 120% (4 alvos)", motivo: "Celestial (6 engastes). Maior crítico do jogo e todo crítico explode atingindo até 4 inimigos próximos com 120% do dano.", limite: "Sem escudo ou revive; atributos ainda estimados." },
+  21: { novo: true, tier: "S+", prioridade: 19, tag: "20% raio 160% (4 alvos)", motivo: "Celestial (6 engastes). Muita velocidade de ataque e 20% dos golpes invocam raio de 160% no alvo e em mais 3 inimigos próximos.", limite: "Sem proteção defensiva; atributos ainda estimados." },
+  22: { novo: true, tier: "S+", prioridade: 24, tag: "Até +90% dano + 9% roubo", motivo: "Celestial (6 engastes). Muita vida e defesa, escala até +90% de dano conforme a vida perdida e recupera 9% do dano abaixo de 50% HP.", limite: "O roubo de vida só ativa abaixo de 50% HP; atributos ainda estimados." },
   17: { tier: "S+", prioridade: 10, tag: "Purifica + escudo (10s)", motivo: "Melhor utilidade de grupo: a cada 10s limpa sangramento, silêncio e stun de todos, dá 3s de imunidade, escudo em grupo (12% do HP do portador) e cura 8% no mais ferido.", limite: "O escudo dura 4s e fica bem mais forte se o portador tiver muita vida (Guerreiro ou Clérigo tanque)." },
   15: { tier: "S+", prioridade: 55, tag: "Auto-revive 70% + escudo", motivo: "Segunda vida essencial na Raid: renasce na hora com 70% HP + 40% de escudo por 5s (evitando cair de novo no mesmo instante), somando alta vida e defesa.", limite: "A ressurreição funciona uma vez por jornada ou Raid." },
   14: { tier: "S+", prioridade: 60, tag: "Eco sem recarga", motivo: "Atua em todos os golpes e skills elegíveis sem tempo de espera: ricocheteia 60% em 2 alvos e tem 20% de chance de repetir 100% do dano (inclusive Singularidade).", limite: "O eco de 20% é probabilístico e não oferece defesa nem ressurreição." },
@@ -124,7 +134,7 @@ function calcularFcReferencia(classe, pecas) {
   const itens = pecas.map((peca) => {
     const item = { ...peca };
     item.itemLevel = NIVEL_ITEM_REFERENCIA;
-    item.sockets = ({ 3: 3, 4: 4, 6: 5, 7: 6 })[item.rarity];
+    item.sockets = ({ 3: 3, 4: 4, 6: 5, 7: 6, 8: 6 })[item.rarity];
     const engastes = Array.from({ length: item.sockets }, (_, index) => gemasPorSlot.get(`${item.slot}:${index}`) || {});
     item.tiersEngastes = engastes.map(({ tier }) => limitarTierGema(tier, item.rarity));
     aplicarAtributosPadraoNoItem(item);
@@ -237,7 +247,9 @@ function construirCatalogoItens() {
       detalhes: [
         ...bonusConjunto,
         ...(conjuntoReferencia ? [
-          "Onde conseguir: drop raríssimo dos chefes da Cidade Mecânica. A partir da zona 18 no ciclo normal, cai uma peça da classe do jogador que recebeu o drop.",
+          rarity === 8
+            ? "Onde conseguir: drop raríssimo dos chefes do Dojo Sakura (Celestial)."
+            : "Onde conseguir: drop raríssimo dos chefes da Cidade Mecânica. A partir da zona 18 no ciclo normal, cai uma peça da classe do jogador que recebeu o drop.",
           `No ranking Por FC, as peças sem amostra usam estimativas a partir do conjunto ${conjuntoReferencia}.`,
         ] : []),
         `Arma (${setInfo.armaNome}): ${arma?.efeito?.texto || arma?.notaSkill || "Habilidade padrão da classe."}`,
@@ -276,7 +288,7 @@ function construirCatalogoItens() {
     });
   }
 
-  for (let look = 10; look <= 19; look++) {
+  for (let look = 10; look <= 23; look++) {
     const anel = catalogoAneis[look];
     if (!anel) continue;
     const rar = anel.raridadeMin;
@@ -290,9 +302,10 @@ function construirCatalogoItens() {
       categoria: "ring",
       categoriaLabel: "Anel",
       nome: anel.nome,
+      novo: util?.novo,
       subnome: anel.foco || "",
       raridade: rar,
-      raridadeNome: rar === 7 ? "Arcano" : "Imortal",
+      raridadeNome: nomesRaridade[rar] || "Imortal",
       slotSprite: "ring",
       kindSprite: "ring",
       lookSprite: look,

@@ -184,12 +184,14 @@ function auditarBundleContraLocal(bundle) {
   if (recargasAlteradas.length) alertas.push(`Recargas periódicas divergentes: ${recargasAlteradas.join(", ")}`);
   resumo.passivasArmas = { jogo: Object.keys(passivasJogo).length, novas: novasPassivas, divergentes: recargasAlteradas };
 
-  // 5. Anéis Imortais e Arcanos
+  // 5. Anéis Imortais, Arcanos e Celestiais
   const matchSb = exigirRegex(bundle, /=\[\{look:10,name:/, "lista de anéis Imortais");
   const aneisImo = avaliarExpressaoSegura(extrairBlocoBalanceado(bundle, matchSb.index + 1, "[", "]"));
   const matchQ0 = exigirRegex(bundle, /=\[\{look:14,name:/, "lista de anéis Arcanos");
   const aneisArc = avaliarExpressaoSegura(extrairBlocoBalanceado(bundle, matchQ0.index + 1, "[", "]"));
-  const todosAneis = [...aneisImo, ...aneisArc];
+  const matchCel = bundle.match(/=\[\{look:20,name:/);
+  const aneisCel = matchCel ? avaliarExpressaoSegura(extrairBlocoBalanceado(bundle, matchCel.index + 1, "[", "]")) : [];
+  const todosAneis = [...aneisImo, ...aneisArc, ...aneisCel];
   const novosAneis = [];
   for (const anel of todosAneis) {
     if (!catalogoAneis[anel.look]) {

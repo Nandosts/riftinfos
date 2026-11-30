@@ -21,8 +21,8 @@ const escalaGemasUz = [1, 1.6, 2.4, 3.5, 5, 7.5];
 const escalaGemasXz = [1, 2, 3.5, 6, 9, 14];
 const fatoresGemasHz = { atk: 1.5, crit: 0.8, spd: 0.8 };
 
-const engastesPorRaridade = [0, 1, 2, 3, 4, 3, 5, 6];
-const multiplicadoresRaridadeItem = [0.35, 0.45, 0.55, 0.68, 0.78, 0.84, 0.92, 1.0];
+const engastesPorRaridade = [0, 1, 2, 3, 4, 3, 5, 6, 6];
+const multiplicadoresRaridadeItem = [0.35, 0.45, 0.55, 0.68, 0.78, 0.84, 0.92, 1.0, 1.12];
 
 const simulacao = {
   simuladorEditadoManual: false,
@@ -164,7 +164,7 @@ function resolverKindEfetivoItem(item) {
 }
 
 function calcularAtributosPadraoPeca(slot, classe, raridade = 7, itemLevel = 250, look = 0, kind = "") {
-  const idxRaridade = Math.min(7, Math.max(0, Number(raridade) || 0));
+  const idxRaridade = Math.min(multiplicadoresRaridadeItem.length - 1, Math.max(0, Number(raridade) || 0));
   const multRar = multiplicadoresRaridadeItem[idxRaridade] ?? 1.0;
   const nv = Math.max(1, Number(itemLevel) || 1);
 

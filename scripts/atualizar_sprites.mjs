@@ -24,6 +24,7 @@ const NOMES_TEMAS_EXPORT = {
   10: "t10_circo",
   11: "t11_raid_vexxaris",
   12: "t12_cidade_mecanica",
+  13: "t13_dojo_sakura",
 };
 
 const ARQUIVOS_CACHE_BUST = ["index.html", "tierlist.html"];
@@ -360,21 +361,21 @@ function extrairBlocosDoBundle(bundle) {
     fnSpriteHeroi: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e=\{\}\)\{const\s+[A-Za-z_$][A-Za-z0-9_$]*=`h\|/, "função de sprite do herói")[1],
     fnSpriteInimigo: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a=0\)\{if\(e===/, "função de sprite de inimigos")[1],
     fnCorFagulha: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t\)\{return\s+t<\.2\?"#fff3a0"/, "função de cor de fagulha")[1],
-    fnAuraAnel: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a,s,r=2\)\{/, "função de aura de anel")[1],
-    fnAuraLendario: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a,s,r,n\)\{e=Math\.round\(e\);const\s+[A-Za-z_$][A-Za-z0-9_$]*=r\.join\(","\)/, "função de aura lendária")[1],
-    fnAuraImortal: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a,s,r,n\)\{e=Math\.round\(e\);const\s+[A-Za-z_$][A-Za-z0-9_$]*=r\.rgb\.join\(","\)/, "função de aura imortal/arcana")[1],
-    fnChamaInferno: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a,s,r,n,l\)\{const\s+[A-Za-z_$][A-Za-z0-9_$]*=Math\.max\(2,Math\.round\(s\*\(1-r\*\.55\)\)\)/, "função de chama inferno")[1],
+    fnAuraAnel: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\([A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*=2\)\{/, "função de aura de anel")[1],
+    fnAuraLendario: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,([A-Za-z_$][\w$]*),[A-Za-z_$][\w$]*\)\{\3=Math\.round\(\3\);const\s+[A-Za-z_$][\w$]*=\4\.join\(","\)/, "função de aura lendária")[1],
+    fnAuraImortal: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,([A-Za-z_$][\w$]*),[A-Za-z_$][\w$]*\)\{\3=Math\.round\(\3\);const\s+[A-Za-z_$][\w$]*=\4\.rgb\.join\(","\)/, "função de aura imortal/arcana")[1],
+    fnChamaInferno: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\([A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*\)\{const\s+[A-Za-z_$][\w$]*=Math\.max\(2,Math\.round\(\2\*\(1-\3\*\.55\)\)\)/, "função de chama inferno")[1],
     setEfeitosEspeciais: exigirRegex(blocoSheetsAuras, /const\s+([A-Za-z_$][A-Za-z0-9_$]*)=new\s+Set\(\["storm"/, "conjunto de efeitos especiais")[1],
-    fnEfeitoEspecial: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a,s,r,n,l=0\)\{/, "função de efeito especial")[1],
+    fnEfeitoEspecial: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\([A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*=0\)\{/, "função de efeito especial")[1],
     fnTemShader: exigirRegex(blocoSheetsAuras, /([A-Za-z_$][A-Za-z0-9_$]*)=t=>!!t&&t\s+in\s+[A-Za-z_$][A-Za-z0-9_$]*/, "verificador de shader animado")[1],
-    fnDesenharComShader: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a,s,r,n,l,i,f,h,m\)\{/, "função de desenho com shader")[1],
+    fnDesenharComShader: exigirRegex(blocoSheetsAuras, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\((?:[A-Za-z_$][\w$]*,){10}[A-Za-z_$][\w$]*\)\{/, "função de desenho com shader")[1],
     fnMontarAparencia: exigirRegex(blocoCatalogos, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t\)\{if\(!t\)return;const\s+[A-Za-z_$][A-Za-z0-9_$]*=\{\};t\.weaponSkill&&/, "função de montagem de aparência")[1],
     fnExtrairVisual: exigirRegex(blocoCatalogos, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t\)\{const\s+[A-Za-z_$][A-Za-z0-9_$]*=[A-Za-z_$][A-Za-z0-9_$]*=>t\.find\(/, "função de extração de visual dos itens")[1],
     mapaKindsOficial: exigirRegex(blocoCatalogos, /const\s+([A-Za-z_$][A-Za-z0-9_$]*)=\{\.\.\.Object\.fromEntries\(Object\.entries\(/, "mapa oficial de kinds")[1],
     listaAneisImortais: exigirRegex(blocoCatalogos, /([A-Za-z_$][A-Za-z0-9_$]*)=\[\{look:10,/, "lista oficial de anéis imortais")[1],
     listaAneisArcanos: exigirRegex(blocoCatalogos, /([A-Za-z_$][A-Za-z0-9_$]*)=\[\{look:14,/, "lista oficial de anéis arcanos")[1],
     mapaConjuntosOficial: exigirRegex(blocoCatalogos, /([A-Za-z_$][A-Za-z0-9_$]*)=\{berserker:\{name:"Fúria do Berserker"/, "mapa oficial de conjuntos")[1],
-    fnIconeItem: exigirRegex(blocoIcones, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e,a,s=5810431,r="",n=0\)\{switch\(r\)\{case"axe":/, "função de ícone 16x16 de item")[1],
+    fnIconeItem: exigirRegex(blocoIcones, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\([A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*,[A-Za-z_$][\w$]*=5810431,([A-Za-z_$][\w$]*)=["']["'],[A-Za-z_$][\w$]*=0\)\{switch\(\2\)\{case"axe":/, "função de ícone 16x16 de item")[1],
     fnIconeGema: exigirRegex(blocoGemas, /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\(t,e\)\{const\s+[A-Za-z_$][A-Za-z0-9_$]*=Math\.max\(1,Math\.min\(6,e\)\)/, "função de ícone de gema")[1],
   };
 
@@ -394,7 +395,7 @@ function extrairBlocosDoBundle(bundle) {
 function montarCodigoSpritesJs(extraido) {
   const s = extraido.simbolos;
   const wrapper = `
-  const CORES_RARIDADE = ["#9aa0b8","#6be07b","#58a8ff","#c77dff","#ffae34","#ff4a5a","#00e5ff","#eb34b1"];
+  const CORES_RARIDADE = ["#9aa0b8","#6be07b","#58a8ff","#c77dff","#ffae34","#ff4a5a","#00e5ff","#eb34b1","#8fd3ff"];
   const cacheIconeItem = new Map();
   const cacheIconeGema = new Map();
   const cacheHeroiAnim = new Map();

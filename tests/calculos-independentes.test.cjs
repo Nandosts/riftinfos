@@ -609,9 +609,13 @@ test("alquimia: fragmentos guardando vs reciclando, distinção liberado/wiki e 
 
 test("catálogo de zonas: Mestre de Cerimônias (Anel de Fogo), chefes alternativos 50/50 e lacaios oficiais", async () => {
   const { catalogoTemasZona } = await importarModulo("src/dados.mjs");
-  assert.equal(catalogoTemasZona.length, 9);
+  assert.equal(catalogoTemasZona.length, 10);
 
-  const [ruinas, cavernas, cripta, fornalha, pantano, recife, galaxia, circo, cidade] = catalogoTemasZona;
+  const [ruinas, cavernas, cripta, fornalha, pantano, recife, galaxia, circo, cidade, dojo] = catalogoTemasZona;
+  assert.equal(dojo.nome, "Dojo Sakura");
+  assert.equal(dojo.boss, "Oni Imperador Kurogane");
+  assert.equal(dojo.varianteAlternativa.boss, "Daimyō Fantasma Akechi");
+  assert.equal(dojo.lacaios.length, 8);
 
   // Circo dos Horrores (Z8, Z17, Z26...) — Mestre de Cerimônias com os 6 efeitos da Roleta incluindo ANEL DE FOGO
   assert.equal(circo.boss, "Mestre de Cerimônias");

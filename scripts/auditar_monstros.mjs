@@ -164,11 +164,13 @@ function auditarSpawnESteam(bundle) {
   const spawn = extrairMetodo(bundle, /spawnEnemy\([^)]*\)\{/, "spawnEnemy");
   const steam = extrairMetodo(bundle, /steamSetup\([^)]*\)\{/, "steamSetup");
   const train = extrairMetodo(bundle, /trainCast\([^)]*\)\{/, "trainCast");
+  const dojo = extrairMetodo(bundle, /dojoSetup\([^)]*\)\{/, "dojoSetup");
+  const emperor = extrairMetodo(bundle, /emperorCast\([^)]*\)\{/, "emperorCast");
 
-  for (const res of [spawn, steam, train]) {
+  for (const res of [spawn, steam, train, dojo, emperor]) {
     if (res.erroParser) errosParser.push(res.erroParser);
   }
-  if (!spawn.corpo || !steam.corpo || !train.corpo) {
+  if (!spawn.corpo || !steam.corpo || !train.corpo || !dojo.corpo || !emperor.corpo) {
     return { errosParser, divergencias, regrasVerificadas };
   }
 
@@ -247,6 +249,19 @@ function auditarSpawnESteam(bundle) {
   });
   checar(8, "Autômato do Apito", train.corpo, new RegExp(`"whistle"[\\s\\S]{0,120}pet:!0,hp:(${NUM}),atk:(${NUM})`), ([hp], t) => {
     const m = t.lacaiosInvocados?.find((x) => x.nome === "Autômato do Apito")?.escalaOnda;
+    return m?.multHp === hp && m?.ondaMinima === 10 ? null : `local=${m?.multHp} vs jogo=${hp}`;
+  });
+  checar(9, "Oni Imperador Kurogane / Daimyō Fantasma Akechi", dojo.corpo, new RegExp(`${ID}==="boss"\\?${ID}\\.sub===1\\?\\(${hpMul},${spdMul}\\):\\(${hpMul},${defMul}`), ([hpAlt, , hpPrin, defPrin], t) => {
+    return t.multHp === hpPrin && t.multDef === defPrin && t.varianteAlternativa?.multHp === hpAlt
+      ? null
+      : `local=(${t.multHp}/${t.multDef}, alt=${t.varianteAlternativa?.multHp}) vs jogo=(${hpPrin}/${defPrin}, alt=${hpAlt})`;
+  });
+  checar(9, "Monge Guerreiro", dojo.corpo, new RegExp(`${ID}==="skeleton"\\?${ID}\\.sub===1\\?\\(${hpMul},${defMul},${atkMul}`), ([hp, def], t) => {
+    const m = t.lacaios.find((x) => x.nome === "Monge Guerreiro")?.escalaOnda;
+    return m?.multHp === hp && m?.multDef === def ? null : `local=(${m?.multHp}/${m?.multDef}) vs jogo=(${hp}/${def})`;
+  });
+  checar(9, "Ashigaru Convocado", emperor.corpo, new RegExp(`"summon"[\\s\\S]{0,160}pet:!0,hp:(${NUM}),atk:(${NUM})`), ([hp], t) => {
+    const m = t.lacaiosInvocados?.find((x) => x.nome === "Ashigaru Convocado")?.escalaOnda;
     return m?.multHp === hp && m?.ondaMinima === 10 ? null : `local=${m?.multHp} vs jogo=${hp}`;
   });
 

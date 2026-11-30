@@ -404,6 +404,7 @@ function calcularMetricasCombate(classe, nivel, status, listaItens, {
   if (arma?.kind === "ankh") revives.push("Cetro da Vida (skill revive 55% HP)");
   if (arma?.kind === "worldstaff") revives.push("Árvore-Mundo (revive 50% a cada 15s)");
   if (arma?.kind === "clockscepter") revives.push("Relojoeiro Real (revive 45% a cada 14s)");
+  if (arma?.kind === "dojostaff") revives.push("Sōhei Celestial (revive 50% a cada 12s)");
   if (anelAtivo && anel.look === 13) revives.push("Anel Fênix Rubra (40% HP + 20% escudo)");
   if (anelAtivo && anel.look === 15) revives.push("Anel Coração do Vazio (70% HP + 40% escudo)");
 

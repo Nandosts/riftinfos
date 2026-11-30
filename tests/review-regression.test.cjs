@@ -151,7 +151,7 @@ test('Tier List keeps the Eclipse interaction visible and uses class-specific FC
   const primeirosSPlus = () => [...window.document.querySelectorAll('.tl-tier-splus [data-tl-card]')]
     .slice(0, 3)
     .map(card => card.dataset.tlCard);
-  assert.deepEqual(primeirosSPlus(), ['ring_17', 'set_singular', 'set_royalclock']);
+  assert.deepEqual(primeirosSPlus(), ['ring_23', 'ring_17', 'set_dojocle']);
   const painel = window.document.querySelector('#tierlist-detalhe');
   const rolagens = [];
   painel.scrollIntoView = ({ behavior }) => rolagens.push(behavior);
@@ -175,7 +175,7 @@ test('Tier List keeps the Eclipse interaction visible and uses class-specific FC
   click('[data-tl-card="set_echo"]');
   assert.match(detalhe(), /Tier de utilidade C/);
   click('[data-tl-cat="warrior"]');
-  assert.deepEqual(primeirosSPlus(), ['set_singular', 'ring_14', 'ring_17']);
+  assert.deepEqual(primeirosSPlus(), ['ring_23', 'set_dojowar', 'ring_20']);
   click('[data-tl-modo="fc"]');
   click('[data-tl-card="set_strongman"]');
   const slots = () => [...painel.querySelectorAll('[data-tl-slot]')].map(peca => peca.dataset.tlSlot);
