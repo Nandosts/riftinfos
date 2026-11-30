@@ -65,6 +65,8 @@ let rankingsCarregando = true;
 let ultimosDadosPanorama = {
   melhorZonaTwitch: null,
   melhorZonaKick: null,
+  zonasConsultadas: 0,
+  zonasTotal: 0,
   estadoMaiorZona: "carregando",
   maiorLive: null,
   liveMaisNova: null,
@@ -270,7 +272,7 @@ function vincularEventosGradePanorama() {
 
 function renderizarGradePanorama() {
   if (!gradeRecordesGlobais) return;
-  const { melhorZonaTwitch, melhorZonaKick, estadoMaiorZona, maiorLive, liveMaisNova, estadoCanalNovo, patch, estadoLives, atualizadoEm } = ultimosDadosPanorama;
+  const { melhorZonaTwitch, melhorZonaKick, zonasConsultadas, zonasTotal, estadoMaiorZona, maiorLive, liveMaisNova, estadoCanalNovo, patch, estadoLives, atualizadoEm } = ultimosDadosPanorama;
   const acaoEmFoco = gradeRecordesGlobais.contains(document.activeElement)
     ? document.activeElement.dataset.panoramaAcao
     : null;
@@ -288,6 +290,7 @@ function renderizarGradePanorama() {
       ? `${escaparHtml(live.nome)} (${formatadorInteiro.format(live.playersNow || 0)} jogando agora${live.potentialWaves > 0 ? ` · Pot. ${formatarZonaOndaDeOndas(live.potentialWaves)}` : ""})`
       : estadoLives === "carregando" ? "Sincronizando lives…" : "",
   });
+  const progressoZona = estadoMaiorZona !== "completo" && zonasTotal > 0 ? ` · ${zonasConsultadas}/${zonasTotal} lives consultadas` : "";
   const zonaTwitch = montarZona(melhorZonaTwitch);
   const zonaKick = montarZona(melhorZonaKick);
 
@@ -311,12 +314,12 @@ function renderizarGradePanorama() {
     <button type="button" class="tile-panorama clicavel" data-panorama-acao="live-melhor-zona-twitch" ${melhorZonaTwitch ? "" : "disabled"} title="Clique para assistir à transmissão ou simular esta Zona (Twitch / Kick)">
       <span style="color:var(--cyan);">🔥 ${tituloZona} · Twitch</span>
       <strong>${zonaTwitch.label}</strong>
-      <small>${zonaTwitch.desc}</small>
+      <small>${zonaTwitch.desc}${zonaTwitch.desc ? progressoZona : ""}</small>
     </button>
     <button type="button" class="tile-panorama clicavel" data-panorama-acao="live-melhor-zona-kick" ${melhorZonaKick ? "" : "disabled"} title="Clique para assistir à transmissão ou simular esta Zona (Twitch / Kick)">
       <span style="color:var(--cyan);">🔥 ${tituloZona} · Kick</span>
       <strong>${zonaKick.label}</strong>
-      <small>${zonaKick.desc}</small>
+      <small>${zonaKick.desc}${zonaKick.desc ? progressoZona : ""}</small>
     </button>
     <button type="button" class="tile-panorama clicavel" data-panorama-acao="live-maior" ${maiorLive ? "" : "disabled"} title="Clique para assistir à transmissão ou inspecionar no Radar (Twitch / Kick)">
       <span>👥 Maior Live Agora</span>
@@ -378,7 +381,9 @@ function selecionarMelhorZonaLive(lista, campoLogin) {
   }, null);
 }
 
-function atualizarMelhoresZonas(detalhes) {
+function atualizarMelhoresZonas(detalhes, total) {
+  ultimosDadosPanorama.zonasConsultadas = detalhes.length;
+  ultimosDadosPanorama.zonasTotal = total;
   ultimosDadosPanorama.melhorZonaTwitch = selecionarMelhorZonaLive(detalhes, "twitchLogin");
   ultimosDadosPanorama.melhorZonaKick = selecionarMelhorZonaLive(detalhes, "kickLogin");
 }
@@ -418,7 +423,7 @@ async function refinarDetalhesLivesPanorama(livesOnline, listaCompleta, sinal) {
   await Promise.all(amostra.map(consultarCanal));
   if (sinal.aborted) return;
 
-  atualizarMelhoresZonas([...detalhesPorCanal.values()]);
+  atualizarMelhoresZonas([...detalhesPorCanal.values()], livesOnline.length);
   if (detalhesPorCanal.size === livesOnline.length) {
     ultimosDadosPanorama.estadoMaiorZona = listaCompleta ? "completo" : "parcial";
   }
@@ -462,10 +467,19 @@ async function refinarDetalhesLivesPanorama(livesOnline, listaCompleta, sinal) {
   const restantesZona = livesOnline.filter((live) => !detalhesPorCanal.has(live.login));
   for (let i = 0; i < restantesZona.length && !sinal.aborted; i += CONCORRENCIA_DATAS_CANAIS) {
     await Promise.all(restantesZona.slice(i, i + CONCORRENCIA_DATAS_CANAIS).map(consultarCanal));
+    if (sinal.aborted) return;
+    atualizarMelhoresZonas([...detalhesPorCanal.values()], livesOnline.length);
+    renderizarGradePanorama();
+  }
+  for (let tentativa = 0; tentativa < 2 && !sinal.aborted; tentativa++) {
+    const faltantes = livesOnline.filter((live) => !detalhesPorCanal.has(live.login));
+    for (let i = 0; i < faltantes.length && !sinal.aborted; i += CONCORRENCIA_DATAS_CANAIS) {
+      await Promise.all(faltantes.slice(i, i + CONCORRENCIA_DATAS_CANAIS).map(consultarCanal));
+    }
   }
   if (sinal.aborted) return;
 
-  atualizarMelhoresZonas([...detalhesPorCanal.values()]);
+  atualizarMelhoresZonas([...detalhesPorCanal.values()], livesOnline.length);
   ultimosDadosPanorama.estadoMaiorZona = listaCompleta && detalhesPorCanal.size === livesOnline.length ? "completo" : "parcial";
   renderizarGradePanorama();
 }
