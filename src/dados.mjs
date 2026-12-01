@@ -569,6 +569,20 @@ const catalogoAneis = {
     estimado: true,
     efeito: "Tempo Dobrado: a cada 10s o tempo se dobra e todo o grupo causa +30% de dano por 5s. Velocidade alta, vida e defesa boas.",
   },
+  24: {
+    nome: "Anel do Olho de Hórus",
+    raridadeMin: 7,
+    foco: "Dano crítico",
+    obtencao: "Recompensa exclusiva da Raid Tumba do Faraó Eterno.",
+    efeito: "Multiplica por 1,4 o dano dos acertos críticos contra inimigos.",
+  },
+  25: {
+    nome: "Anel do Ankh de Ísis",
+    raridadeMin: 7,
+    foco: "Cura individual e escudo próprio",
+    obtencao: "Recompensa exclusiva da Raid Tumba do Faraó Eterno.",
+    efeito: "Em combate, cura o aliado mais ferido em 12% da vida máxima dele e dá ao portador escudo de 10% da própria vida máxima por 4 s. A primeira ativação ocorre após 4 s e as próximas a cada 9 s.",
+  },
 };
 
 const catalogoEscalasPecas = {

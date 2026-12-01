@@ -2,6 +2,31 @@ import { test, expect } from "@playwright/test";
 import { prepararPagina, verificarCanvasComSprite, verificarSemOverflowHorizontal } from "./helpers/ambiente.mjs";
 
 test.describe("Tier List (funcional completo)", () => {
+  test("recompensas e chave da Tumba no catálogo", async ({ page }) => {
+    await prepararPagina(page, "/wiki/index.html");
+    for (const [id, nome] of [
+      ["anel-24", "Anel do Olho de Hórus"],
+      ["anel-25", "Anel do Ankh de Ísis"],
+      ["sandaura", "Aura Areias do Tempo"],
+      ["raidcall_tomb", "Escaravelho de Ouro de Neferkhet"],
+    ]) {
+      const item = page.locator(`[data-wiki-id="${id}"]`);
+      await expect(item).toContainText(nome);
+      await item.locator("summary").click();
+      await expect(item.locator(".wiki-detalhe")).toContainText("Tumba do Faraó Eterno");
+      if (id !== "sandaura") await verificarCanvasComSprite(page, `[data-wiki-id="${id}"] canvas`);
+    }
+
+    await page.goto("/tierlist.html");
+    await page.click('[data-tl-cat="ring"]');
+    await expect(page.locator('[data-tl-card="ring_24"]')).toBeVisible();
+    await expect(page.locator('[data-tl-card="ring_25"]')).toBeVisible();
+    for (const modo of ["fc", "dps"]) {
+      await page.click(`[data-tl-modo="${modo}"]`);
+      await expect(page.locator('[data-tl-card="ring_24"], [data-tl-card="ring_25"]')).toHaveCount(0);
+    }
+  });
+
   test("encontra uma peça pelo nome e preserva o tier do conjunto", async ({ page }) => {
     await prepararPagina(page, "/tierlist.html");
     const busca = page.getByRole("searchbox", { name: "Buscar item" });

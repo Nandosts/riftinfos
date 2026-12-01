@@ -19,6 +19,7 @@ function normalizar(valor) {
 }
 
 function renderizarIcone(item, tier = 3) {
+  if (item.semIcone) return "";
   if (item.imagem) return `<img src="${item.imagem}" width="40" height="40" alt="" loading="lazy">`;
   if (item.slot === "fragment") {
     return gerarSvgFragmento(item.peca, item.rarity, { tamanho: 40 });

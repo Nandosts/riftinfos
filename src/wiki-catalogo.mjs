@@ -23,6 +23,7 @@ const consumiveis = [
   { id: "bigscroll", nome: "Grande Pergaminho de Sorte", kind: "luckscroll", look: 1, rarity: 6, detalhe: "Versão Imortal do Pergaminho de Sorte." },
   { id: "arcanescroll", nome: "Pergaminho Supremo de Sorte", kind: "luckscroll", look: 2, rarity: 7, detalhe: "Versão Arcana do Pergaminho de Sorte." },
   { id: "raidcall", nome: "Casulo de Vexxaris", kind: "raidcall", imagem: "/exports/itens/casulo-de-vexxaris.png", detalhe: "Abre o lobby da Raid do Covil de Vexxaris." },
+  { id: "raidcall_tomb", nome: "Escaravelho de Ouro de Neferkhet", kind: "raidcall_tomb", detalhe: "Abre o lobby da Raid Tumba do Faraó Eterno. Entre com $raid CÓDIGO no chat da live.", obtencao: "Drop raro de chefes de zona." },
 ];
 const tiersGema = ["Lasca", "Comum", "Lapidada", "Perfeita", "Suprema", "Prismática"];
 
@@ -110,7 +111,7 @@ export function montarCatalogoWiki(kinds = {}) {
   }));
   const kindsConsumiveis = new Set([...consumiveis.map(({ kind }) => kind), "sigil"]);
   const cosmeticos = Object.entries(kinds)
-    .filter(([kind]) => !equipamentos.has(kind) && !kindsConsumiveis.has(kind))
+    .filter(([kind]) => !equipamentos.has(kind) && !kindsConsumiveis.has(kind) && kind !== "sandaura")
     .map(([kind, info]) => {
       const nomeRaridade = info.effect?.split(",")[0]?.trim().toLowerCase();
       const rarity = nomesRaridade.findIndex((nome) =>
@@ -125,6 +126,8 @@ export function montarCatalogoWiki(kinds = {}) {
 
   return [
     ...equipamentos.values(), ...aneis, ...sigilos, ...basicos, ...cosmeticos,
+    { id: "sandaura", slot: "cosmetic", kind: "sandaura", nome: "Aura Areias do Tempo", rarity: 7, semIcone: true,
+      detalhe: "Areia dourada gira em volta do herói.", obtencao: "Recompensa cosmética raríssima da Raid Tumba do Faraó Eterno." },
     ...gemas, ...fragmentos, ...consumiveis.map((item) => ({ ...item, slot: "consumable" })),
   ].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }

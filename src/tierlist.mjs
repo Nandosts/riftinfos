@@ -116,6 +116,8 @@ const UTILIDADE_ARMAS = {
 };
 
 const UTILIDADE_ANEIS = {
+  24: { novo: true, tier: "S", prioridade: 166, tag: "+40% dano nos críticos", motivo: "Aumenta o dano de acertos críticos contra inimigos. Ajuda em chefes quando a build já tem alta chance de crítico.", limite: "Depende dos críticos e não oferece cura nem escudo. Ainda falta uma curva de atributos para comparar FC e DPS." },
+  25: { novo: true, tier: "A", prioridade: 212, tag: "Cura no mais ferido + escudo próprio", motivo: "Cura 12% da vida máxima do aliado mais ferido e protege o portador com escudo de 10% da própria vida.", limite: "A cura é individual e o escudo é só para o portador. Ainda falta uma curva de atributos para comparar FC e DPS." },
   23: { novo: true, tier: "S+", prioridade: 8, tag: "+30% dano ao grupo (10s)", motivo: "Celestial (6 engastes). A cada 10s dobra o tempo e dá +30% de dano a todo o grupo por 5s, com alta velocidade, vida e defesa.", limite: "Atributos ainda estimados; drop raríssimo dos chefes do Dojo Sakura." },
   20: { novo: true, tier: "S+", prioridade: 15, tag: "Crítico explode 120% (4 alvos)", motivo: "Celestial (6 engastes). Maior crítico do jogo e todo crítico explode atingindo até 4 inimigos próximos com 120% do dano.", limite: "Sem escudo ou revive; atributos ainda estimados." },
   21: { novo: true, tier: "S+", prioridade: 19, tag: "20% raio 160% (4 alvos)", motivo: "Celestial (6 engastes). Muita velocidade de ataque e 20% dos golpes invocam raio de 160% no alvo e em mais 3 inimigos próximos.", limite: "Sem proteção defensiva; atributos ainda estimados." },
@@ -291,15 +293,15 @@ function construirCatalogoItens() {
     });
   }
 
-  for (let look = 10; look <= 23; look++) {
-    const anel = catalogoAneis[look];
-    if (!anel) continue;
+  for (const [lookTexto, anel] of Object.entries(catalogoAneis)) {
+    const look = Number(lookTexto);
+    if (look < 10) continue;
     const rar = anel.raridadeMin;
     const util = UTILIDADE_ANEIS[look] || { tier: "B", tag: "Anel", motivo: "" };
     const peca = { slot: "ring", kind: "ring", name: anel.nome, rarity: rar, look };
-    const referenciaPorClasse = Object.fromEntries(
+    const referenciaPorClasse = anel.escalaPorNivel ? Object.fromEntries(
       Object.keys(nomesClasses).map((classe) => [classe, calcularFcReferencia(classe, [peca])])
-    );
+    ) : {};
     lista.push({
       id: `ring_${look}`,
       categoria: "ring",
@@ -608,6 +610,7 @@ function atualizarCenarioFc() {
 
 if (selectAnelReferencia) {
   for (const look of Object.keys(UTILIDADE_ANEIS)) {
+    if (!catalogoAneis[look].escalaPorNivel) continue;
     selectAnelReferencia.add(new window.Option(catalogoAneis[look].nome, look));
   }
   selectAnelReferencia.value = String(anelReferencia);
