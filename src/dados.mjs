@@ -537,7 +537,7 @@ const catalogoAneis = {
     nome: "Anel da Supernova",
     raridadeMin: 8,
     foco: "Crítico máximo + Explosão em área",
-    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (Celestial).",
+    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
     escalaPorNivel: { atk: 4.15, def: 1.40, hp: 6.80, crit: 0.72, spd: 16 },
     estimado: true,
     efeito: "Supernova: todo golpe crítico explode e atinge até 4 inimigos próximos com 120% do dano. O anel de mais crítico do jogo.",
@@ -546,7 +546,7 @@ const catalogoAneis = {
     nome: "Anel da Tempestade Perene",
     raridadeMin: 8,
     foco: "Velocidade alta + Raios em cadeia",
-    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (Celestial).",
+    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
     escalaPorNivel: { atk: 3.95, def: 1.55, hp: 7.40, crit: 0.52, spd: 20 },
     estimado: true,
     efeito: "Tempestade Perene: 20% dos golpes invocam um raio que fulmina o alvo e mais 3 inimigos próximos com 160% do dano. Muita velocidade de ataque.",
@@ -555,7 +555,7 @@ const catalogoAneis = {
     nome: "Anel da Brasa Dracônica",
     raridadeMin: 8,
     foco: "Tanque + Fúria proporcional à vida perdida + Roubo de vida",
-    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (Celestial).",
+    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
     escalaPorNivel: { atk: 2.85, def: 3.05, hp: 16.60, crit: 0.34, spd: 14 },
     estimado: true,
     efeito: "Fúria do Dragão: quanto menos vida você tem, mais forte bate (até +90% de dano), e abaixo de 50% de vida cada golpe devolve 9% do dano em vida. Muita vida e defesa.",
@@ -564,7 +564,7 @@ const catalogoAneis = {
     nome: "Anel do Tempo Dobrado",
     raridadeMin: 8,
     foco: "Buff de dano em grupo (+30%) + Velocidade e defesa",
-    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (Celestial).",
+    obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
     escalaPorNivel: { atk: 3.10, def: 2.55, hp: 14.20, crit: 0.38, spd: 18 },
     estimado: true,
     efeito: "Tempo Dobrado: a cada 10s o tempo se dobra e todo o grupo causa +30% de dano por 5s. Velocidade alta, vida e defesa boas.",
@@ -785,19 +785,21 @@ const tiposForja = [
   { chave: "epic", rotulo: "Lendário (4 Épicos)", chanceBase: 0.5 },
   { chave: "imm", rotulo: "Imortal (4 Lendários)", chanceBase: 0.35 },
   { chave: "arc", rotulo: "Arcano (4 Imortais)", chanceBase: 0.25 },
+  { chave: "cel", rotulo: "Anel Celestial (4 anéis Arcanos)", chanceBase: 0.2 },
 ];
 
 const chavesRaridadePity = [
   { raridade: 4, rotulo: "Lendário", chanceBase: 50 },
   { raridade: 6, rotulo: "Imortal", chanceBase: 35 },
   { raridade: 7, rotulo: "Arcano", chanceBase: 25 },
+  { raridade: 8, rotulo: "Celestial", chanceBase: 20 },
 ];
 
 const indicesPecaPity = [
   { idx: 1, slot: "weapon", rotulo: "Arma" },
   { idx: 2, slot: "helmet", rotulo: "Elmo" },
   { idx: 3, slot: "armor", rotulo: "Armadura" },
-  { idx: 0, slot: "ring", rotulo: "Anel" },
+  { idx: 0, slot: "ring", rotulo: "Anel", maxRaridade: 8 },
   { idx: 4, slot: "cosmetic", rotulo: "Aura", maxRaridade: 6 },
 ];
 
@@ -1394,6 +1396,8 @@ const catalogoTemasZona = [
   },
   {
     nome: "Cidade Mecânica",
+    multHpZona: 0.9,
+    multAtkZona: 0.92,
     melee: "Autômato Relojoeiro / Caldeireiro / Autômato Bipartido / Gendarme Tesla",
     ranged: "Atirador a Vapor / Zepelim Bombardeiro / Engenheiro Sucateiro / Lunetista",
     boss: "Maquinista Titã",

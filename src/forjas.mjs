@@ -21,7 +21,7 @@ const estadoPlanejador = {
   nivelMedioManual: null,
 };
 
-const fatoresOuroForja = [1, 1.35, 1.8, 2.5, 4, 3, 7, 11];
+const fatoresOuroForja = [1, 1.35, 1.8, 2.5, 4, 3, 7, 11, 16];
 const chavesSlotPlanejador = {
   weapon: "wpn",
   helmet: "helm",
@@ -31,7 +31,7 @@ const chavesSlotPlanejador = {
 };
 
 function calcularPrevisaoForja(idRarity, nivelMedioItens, ehAura = false, nivelPersonagem = 1) {
-  const pisoNivel = idRarity === 7 ? 130 : idRarity === 6 ? 100 : 0;
+  const pisoNivel = idRarity === 8 ? 140 : idRarity === 7 ? 130 : idRarity === 6 ? 100 : 0;
   const fatorOuro = fatoresOuroForja[idRarity] ?? 4;
   if (ehAura) {
     const nivelReferencia = Math.max(1, Math.min(9999, Math.round(Number(nivelPersonagem) || 1)));
@@ -79,6 +79,10 @@ function mapearSlotsPity() {
   }));
 }
 
+function indiceContadorForja(raridade, idx) {
+  return raridade === 8 ? 3 : idx;
+}
+
 function renderizarResumoGeloFogoTopo(perfil) {
   if (!resumoGeloFogoTopo || !perfil) return;
   const counters = perfil.counters || {};
@@ -87,12 +91,13 @@ function renderizarResumoGeloFogoTopo(perfil) {
   let maxGelo = { slot: "Arma", raridade: "Arcano", valor: 0, slotChave: "wpn", raridadeChave: "arc" };
   for (const s of slotsPity) {
     for (const r of [
+      { chave: "cel", id: 8, rotulo: "Celestial" },
       { chave: "arc", id: 7, rotulo: "Arcano" },
       { chave: "imm", id: 6, rotulo: "Imortal" },
       { chave: "epic", id: 4, rotulo: "Lendário" },
     ]) {
       if (r.id > s.maxRaridade) continue;
-      const g = Number(counters[`fz_f_${r.id}_${s.idx}`] || 0);
+      const g = Number(counters[`fz_f_${r.id}_${indiceContadorForja(r.id, s.idx)}`] || 0);
       if (g > maxGelo.valor) {
         maxGelo = { slot: s.rotulo, raridade: r.rotulo, valor: g, slotChave: s.chave, raridadeChave: r.chave };
       }
@@ -135,6 +140,7 @@ function renderizarPlanejadorForjas(perfil) {
 
   const raridades = [
     { chave: "arc", rotulo: "Arcano", base: 25, idRarity: 7 },
+    { chave: "cel", rotulo: "Celestial", base: 20, idRarity: 8 },
     { chave: "imm", rotulo: "Imortal", base: 35, idRarity: 6 },
     { chave: "epic", rotulo: "Lendário", base: 50, idRarity: 4 },
   ];
@@ -145,7 +151,7 @@ function renderizarPlanejadorForjas(perfil) {
   estadoPlanejador.slot = cfgSlot.chave;
   const ehAura = cfgSlot.slot === "cosmetic";
 
-  const geloPerfil = Number(counters[`fz_f_${cfgRaridade.idRarity}_${cfgSlot.idx}`] || 0);
+  const geloPerfil = Number(counters[`fz_f_${cfgRaridade.idRarity}_${indiceContadorForja(cfgRaridade.idRarity, cfgSlot.idx)}`] || 0);
   const geloAtual = estadoPlanejador.geloManual !== null ? estadoPlanejador.geloManual : geloPerfil;
   const geloNivel = Math.min(5, Math.max(0, geloAtual));
   const bonusGeloPP = geloNivel * 2;
@@ -166,7 +172,7 @@ function renderizarPlanejadorForjas(perfil) {
 
   const nivelBaseDefault = ehAura
     ? Math.max(1, Number(perfil?.level) || 200)
-    : obterNivelMedioEquipado(perfil);
+    : cfgRaridade.chave === "cel" ? 200 : obterNivelMedioEquipado(perfil);
   const nivelReferenciaInput =
     estadoPlanejador.nivelMedioManual !== null
       ? Math.max(1, Math.min(ehAura ? 9999 : 999, Number(estadoPlanejador.nivelMedioManual) || 1))
@@ -257,7 +263,7 @@ function renderizarPlanejadorForjas(perfil) {
         </div>
         <div class="item-comparacao-fc">
           <span class="muted small">Orçamento Estimado (${N} tentativa${N > 1 ? "s" : ""}) ${badgeEst}</span>
-          <strong>${materiaisTotal} ${ehAura ? "auras" : "equipamentos"} compatíveis · ~${formatadorInteiro.format(ouroTotal)} ouro</strong>
+          <strong>${materiaisTotal} ${ehAura ? "auras" : cfgRaridade.chave === "cel" ? "anéis Arcanos" : "equipamentos"} compatíveis · ~${formatadorInteiro.format(ouroTotal)} ouro</strong>
           <span class="muted small">~${formatadorInteiro.format(previsao.ouroPorTentativa)} ouro por tentativa</span>
         </div>
       </div>
@@ -305,11 +311,11 @@ function renderizarMatrizGeloEFogo(perfil) {
 
   const linhasHtml = chavesRaridadePity.map(({ raridade, rotulo, chanceBase }) => {
     const celulas = indicesPecaPity.map(({ idx, rotulo: rotuloPeca, maxRaridade }) => {
-      if (maxRaridade && raridade > maxRaridade) {
+      if (raridade > (maxRaridade ?? 7)) {
         return `<td><div class="celula-gelo"><span class="muted small">Não forjável</span></div></td>`;
       }
-      const geloBruto = Number(counters[`fz_f_${raridade}_${idx}`] || 0);
-      const fogoBruto = Number(counters[`fz_w_${raridade}_${idx}`] || 0);
+      const geloBruto = Number(counters[`fz_f_${raridade}_${indiceContadorForja(raridade, idx)}`] || 0);
+      const fogoBruto = Number(counters[`fz_w_${raridade}_${indiceContadorForja(raridade, idx)}`] || 0);
       const geloNivel = Math.min(5, geloBruto);
       const bonusGelo = geloNivel * 2;
       const chanceEfetiva = chanceBase + bonusGelo;

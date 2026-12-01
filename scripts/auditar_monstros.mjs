@@ -187,6 +187,17 @@ function auditarSpawnESteam(bundle) {
     }
   }
 
+  regrasVerificadas++;
+  const escalaSteam = steam.corpo.match(new RegExp(`^\\{if\\(${ID}\\.hp\\*=((?:${ID}|${NUM})),${ID}\\.atk\\*=((?:${ID}|${NUM})),`));
+  const hpSteam = escalaSteam && resolverValorNumerico(bundle, escalaSteam[1]);
+  const atkSteam = escalaSteam && resolverValorNumerico(bundle, escalaSteam[2]);
+  const cidadeMecanica = catalogoTemasZona.find(({ nome }) => nome === "Cidade Mecânica");
+  if (hpSteam == null || atkSteam == null) {
+    errosParser.push("[Cidade Mecânica] Parser não reconheceu os multiplicadores globais de HP e ATK");
+  } else if (hpSteam !== cidadeMecanica.multHpZona || atkSteam !== cidadeMecanica.multAtkZona) {
+    divergencias.push(`[Cidade Mecânica] Escala global: local=${cidadeMecanica.multHpZona}/${cidadeMecanica.multAtkZona} vs jogo=${hpSteam}/${atkSteam}`);
+  }
+
   // Regexes independentes dos nomes minificados das variáveis (ID)
   const hpMul = `${ID}\\.hp\\*=(${NUM})`;
   const defMul = `${ID}\\.def\\*=(${NUM})`;

@@ -41,6 +41,7 @@ function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos) {
 
   const tp = (x) => Math.pow(1.105, x - 1);
   const ap = (x) => Math.pow(1.075, x - 1);
+  const infoTema = catalogoTemasZona[(z - 1) % catalogoTemasZona.length];
   const iw = (x) => (x <= 70 ? tp(x) : tp(70) * Math.pow(1.085, x - 70)) * (x >= 100 ? 0.8 : 1);
   const bw = (x) => (x <= 70 ? ap(x) : ap(70) * Math.pow(1.055, x - 70)) * (x >= 100 ? 0.85 : 1);
 
@@ -61,8 +62,8 @@ function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos) {
     const gold = Math.round((2 + n) * xpGoldMult * (1 + Math.min(Math.max(0, n - 1), 99) / 99));
 
     return {
-      hp: base.hp * o * multHpInimigos,
-      atk: base.atk * l,
+      hp: base.hp * o * multHpInimigos * (infoTema.multHpZona ?? 1),
+      atk: base.atk * l * (infoTema.multAtkZona ?? 1),
       def: base.def * defMult,
       aspd: base.aspd,
       exp,
@@ -73,7 +74,6 @@ function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos) {
   const fatorHorda = 0.55 + 0.45 * Math.pow(party, 0.72);
   const qtdBase = Math.min(40, Math.max(2, Math.round((1.6 + n * 0.5) * fatorHorda)));
   const qtdMinions = w === 10 ? Math.max(2, Math.round(qtdBase * 0.5)) : qtdBase;
-  const infoTema = catalogoTemasZona[(z - 1) % catalogoTemasZona.length];
 
   return {
     zona: z,

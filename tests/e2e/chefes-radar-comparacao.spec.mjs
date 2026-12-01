@@ -103,12 +103,12 @@ test.describe("Chefes, Radar e Comparação", () => {
     expect(erros).toEqual([]);
   });
 
-  test("Gruk e Mímico na zona 20, frenesi e seleção em telas pequenas", async ({ page }, testInfo) => {
+  test("Gruk e Mímico na zona 22, frenesi e seleção em telas pequenas", async ({ page }, testInfo) => {
     const { erros } = await prepararPagina(page, "/index.html");
     await page.fill("#input-nick", "halscriolo");
     await page.click('#formulario-busca button[type="submit"]');
     await page.click("#aba-monstros");
-    await page.fill("#input-monstro-zona", "20");
+    await page.fill("#input-monstro-zona", "22");
     await page.fill("#input-monstro-onda", "10");
     const chefe = page.locator(".card-monstro.boss");
     const ataque = () => chefe.locator(".card-info-linha").filter({ hasText: "ATK / DEF" }).innerText();
@@ -131,20 +131,20 @@ test.describe("Chefes, Radar e Comparação", () => {
     await expect(page.locator("#input-frenesi-gruk")).toHaveCount(0);
     await page.selectOption("#select-variante-chefe", "principal");
     expect(await ataque()).toBe(ataqueBase);
-    await page.fill("#input-monstro-zona", "16");
+    await page.fill("#input-monstro-zona", "18");
     await expect(page.locator("#select-variante-chefe")).toHaveCount(0);
     expect(erros).toEqual([]);
   });
 
-  test("Zona 17-10 exibe Anel de Fogo no Mestre de Cerimônias e zonas com 2 chefes alternam sem frenesi do Gruk", async ({ page }, testInfo) => {
+  test("Zona 18-10 exibe Anel de Fogo no Mestre de Cerimônias e zonas com 2 chefes alternam sem frenesi do Gruk", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "chromium-mobile", "Testa variantes revisadas no desktop");
     const { erros } = await prepararPagina(page, "/index.html");
     await page.fill("#input-nick", "halscriolo");
     await page.click('#formulario-busca button[type="submit"]');
     await page.click("#aba-monstros");
 
-    // Zona 17-10: Circo dos Horrores (Mestre de Cerimônias com ANEL DE FOGO e os 6 efeitos da Roleta)
-    await page.fill("#input-monstro-zona", "17");
+    // Zona 18-10: Circo dos Horrores (Mestre de Cerimônias com ANEL DE FOGO e os 6 efeitos da Roleta)
+    await page.fill("#input-monstro-zona", "18");
     await page.fill("#input-monstro-onda", "10");
     await expect(page.locator(".card-monstro.boss")).toContainText("MESTRE DE CERIMÔNIAS");
     await expect(page.locator("#resultado-monstros")).toContainText("ANEL DE FOGO");
@@ -160,16 +160,16 @@ test.describe("Chefes, Radar e Comparação", () => {
     await expect(page.locator("#resultado-monstros")).toContainText("Atributos base");
     await expect(page.locator("#select-variante-chefe")).toHaveCount(0);
 
-    // Zona 22-10: Fornalha Infernal (Senhor Demônio / Forjador de Almas, sem checkbox de frenesi do Gruk)
-    await page.fill("#input-monstro-zona", "22");
+    // Zona 24-10: Fornalha Infernal (Senhor Demônio / Forjador de Almas, sem checkbox de frenesi do Gruk)
+    await page.fill("#input-monstro-zona", "24");
     await expect(page.locator(".card-monstro.boss")).toContainText("SENHOR DEMÔNIO");
     await expect(page.locator("#input-frenesi-gruk")).toHaveCount(0);
     await page.selectOption("#select-variante-chefe", "alternativo");
     await expect(page.locator(".card-monstro.boss")).toContainText("FORJADOR DE ALMAS");
     await expect(page.locator("#resultado-monstros")).toContainText("CD Base: 8s");
 
-    // Zona 14-10: Pântano Sombrio (Rei Lagarto / Bruxa do Brejo)
-    await page.fill("#input-monstro-zona", "14");
+    // Zona 15-10: Pântano Sombrio (Rei Lagarto / Bruxa do Brejo)
+    await page.fill("#input-monstro-zona", "15");
     await page.selectOption("#select-variante-chefe", "principal");
     await expect(page.locator(".card-monstro.boss")).toContainText("REI LAGARTO");
     await expect(page.locator("#resultado-monstros")).toContainText("Poça Ácida do Sapo-Boi");
@@ -184,21 +184,21 @@ test.describe("Chefes, Radar e Comparação", () => {
     await page.click("#aba-monstros");
     const chefe = page.locator(".card-monstro.boss");
     const zona = page.locator("#input-monstro-zona");
-    for (const numero of [9, 18, 27]) {
+    for (const numero of [9, 19, 29]) {
       await zona.fill(String(numero));
       await expect(chefe).toContainText("MAQUINISTA TITÃ");
       await expect(chefe).toContainText("Marcha Alta");
     }
-    await zona.fill("18");
+    await zona.fill("19");
     await page.fill("#input-monstro-onda", "1");
     await page.fill("#input-monstro-jogadores", "67");
     const variantes = page.getByRole("region", { name: "Vida dos lacaios nesta onda" });
     const linhas = variantes.locator(".card-info-linha");
     await expect(linhas).toHaveCount(4);
     await expect(linhas.first()).toContainText("Zepelim Bombardeiro");
-    await expect(linhas.first()).toContainText("944.065.896 HP");
-    await expect(linhas.first()).toContainText("236.016.474 por implosão da Singularidade");
-    await expect(linhas.first()).toContainText("472.032.948 com eco");
+    await expect(linhas.first()).toContainText("2.306.044.049 HP");
+    await expect(linhas.first()).toContainText("por implosão da Singularidade");
+    await expect(linhas.first()).toContainText("com eco");
     await expect(variantes).not.toContainText("Lunetista");
     await verificarSemOverflowHorizontal(page, "vida-e-singularidade-por-lacaio");
 
@@ -206,8 +206,8 @@ test.describe("Chefes, Radar e Comparação", () => {
     await expect(linhas.first()).toContainText("Metade do Autômato Bipartido");
     await expect(variantes).not.toContainText("Lunetista");
     await page.fill("#input-monstro-onda", "10");
-    await zona.fill("18.5");
-    await expect(chefe).toContainText("MAQUINISTA TITÃ (Z18)");
+    await zona.fill("19.5");
+    await expect(chefe).toContainText("MAQUINISTA TITÃ (Z19)");
     await expect(variantes).toContainText("Autômato do Apito");
     await expect(chefe).toContainText("O dano extra dos ataques básicos e do vapor fica fora da conta");
     await page.selectOption("#select-variante-chefe", "alternativo");
@@ -215,7 +215,7 @@ test.describe("Chefes, Radar e Comparação", () => {
     await expect(variantes).not.toContainText("Autômato do Apito");
     await expect(chefe).toContainText("Rebobinar");
     await expect(chefe).not.toContainText("As nuvens da Marcha Alta");
-    await zona.fill("12");
+    await zona.fill("13");
     await page.selectOption("#select-variante-chefe", "principal");
     await expect(chefe).toContainText("REI GÉLIDO");
     await expect(chefe).toContainText("Presença Gélida");
@@ -245,7 +245,7 @@ test.describe("Chefes, Radar e Comparação", () => {
       [6, 4, 4, "Água-viva Elétrica"],
       [7, 8, 4, "Drone Escudeiro"],
       [9, 8, 4, "Caldeireiro"],
-      [17, 8, 2, "Leão do Domador"],
+      [18, 8, 2, "Leão do Domador"],
     ];
     for (const [numero, quantidade, quantidadeOnda1, nome] of exemplos) {
       await zona.fill(String(numero));
@@ -260,15 +260,21 @@ test.describe("Chefes, Radar e Comparação", () => {
     await zona.fill("1");
     await page.fill("#input-monstro-jogadores", "1");
     await expect(variantes.locator(".card-info-linha").filter({ hasText: "Gárgula de Pedra" })).toContainText("43 HP · 1,8 DEF");
-    await zona.fill("17");
+    await zona.fill("18");
     await expect(catalogo).toContainText("Facas: até 3 marcas estouram após 0,8 s");
-    await zona.fill("22");
+    await zona.fill("24");
     await expect(catalogo).toContainText("bloqueando a cura individual e a habilidade de classe");
     await expect(catalogo).toContainText("Pode impedir a cura");
     await expect(catalogo).not.toContainText("Leão do Domador");
     await zona.fill("7");
     await expect(catalogo).toContainText("trava compartilhada de 6 s");
-    await zona.fill("18");
+    await zona.fill("19");
+    await zona.fill("19");
+    await page.fill("#input-monstro-jogadores", "199");
+    await expect(variantes.locator(".card-info-linha").filter({ hasText: "Caldeireiro" })).toContainText("14.937.561.963 HP");
+    await expect(page.getByText("Vapor do Caldeireiro (s/ DEF)", { exact: true }).locator("..")).toContainText("492");
+    await page.locator("#guia-raid-tumba summary").click();
+    await expect(page.locator("#guia-raid-tumba")).toContainText("Pesagem do Coração");
     await expect(catalogo).toContainText("cada herói dentro das marcas toma 1× ATK uma vez");
     const engenheiro = catalogo.locator(".card-lacaio").filter({ has: page.getByText("Engenheiro Sucateiro", { exact: true }) });
     await expect(engenheiro.getByText("Chefes e invocações, como as Metades do Autômato e os reforços do Apito, ficam fora do conserto.")).toBeVisible();

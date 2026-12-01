@@ -15,6 +15,26 @@ test.describe("Forjas e Equipamentos", () => {
     await expect(page.locator('#linhas-forjas tr[data-forge="arc"]')).toContainText("Dados inconsistentes");
   });
 
+  test("planeja e exibe o histórico da forja de anéis Celestiais", async ({ page }) => {
+    await prepararPagina(page, "/index.html");
+    await page.getByText("Ver a receita Celestial e as novidades da raid").click();
+    await expect(page.getByText(/4 anéis Arcanos do mesmo tipo/)).toBeVisible();
+    await page.fill("#input-nick", "halscriolo");
+    await page.click('#formulario-busca button[type="submit"]');
+    await page.click("#aba-forjas");
+
+    await expect(page.locator('[data-forge="cel"]')).toContainText("1 sucessos em 2 tentativas");
+    await page.selectOption("#select-planejador-raridade", "cel");
+    await expect(page.locator("#select-planejador-slot option")).toHaveText(["Anel"]);
+    await expect(page.locator("#input-planejador-gelo")).toHaveValue("1");
+    await page.fill("#input-planejador-nivel-itens", "100");
+    const planejador = page.locator("#planejador-proxima-forja");
+    await expect(planejador).toContainText("22.0%");
+    await expect(planejador).toContainText("Nv. 140 a 140");
+    await expect(planejador).toContainText("4 anéis Arcanos compatíveis");
+    await expect(planejador).toContainText("9.120 ouro");
+  });
+
   test("Gelo/Fogo, atalho do maior Gelo, planejador (bases, pergaminhos, evento, 10x, teto 100%) e VIP", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "chromium-mobile", "Testa planejador completo no desktop");
     const { erros } = await prepararPagina(page, "/index.html");
@@ -46,7 +66,7 @@ test.describe("Forjas e Equipamentos", () => {
     await expect(page.locator("#planejador-proxima-forja")).toContainText("1 tentativa");
 
     // Testa nota de recalibração, forja de Aura até Imortal (bloqueada em Arcano) e previsão de nível/ouro
-    await expect(page.locator("aside.aviso-recalibracao")).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Novidades do patch de 30/11" })).toBeVisible();
     await expect(page.locator("#matriz-gelo-fogo")).toContainText("Não forjável");
     await page.selectOption("#select-planejador-raridade", "imm");
     await page.selectOption("#select-planejador-slot", "aura");
