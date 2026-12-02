@@ -538,8 +538,9 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Crítico máximo + Explosão em área",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 4.15, def: 1.40, hp: 6.80, crit: 0.72, spd: 16 },
-    estimado: true,
+    escalaPorNivel: { atk: 5.59, def: 1.968, hp: 8.579, crit: 1.079, spd: 18 },
+    amostrasCurva: 3,
+    estimado: false,
     efeito: "Supernova: todo golpe crítico explode e atinge até 4 inimigos próximos com 120% do dano. O anel de mais crítico do jogo.",
   },
   21: {
@@ -547,7 +548,8 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Velocidade alta + Raios em cadeia",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 3.95, def: 1.55, hp: 7.40, crit: 0.52, spd: 20 },
+    escalaPorNivel: { atk: 5.26, def: 1.974, hp: 9.952, crit: 0.695, spd: 26 },
+    amostrasCurva: 1,
     estimado: true,
     efeito: "Tempestade Perene: 20% dos golpes invocam um raio que fulmina o alvo e mais 3 inimigos próximos com 160% do dano. Muita velocidade de ataque.",
   },
@@ -556,7 +558,8 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Tanque + Fúria proporcional à vida perdida + Roubo de vida",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 2.85, def: 3.05, hp: 16.60, crit: 0.34, spd: 14 },
+    escalaPorNivel: { atk: 4.939, def: 3.977, hp: 23.936, crit: 0.538, spd: 16 },
+    amostrasCurva: 1,
     estimado: true,
     efeito: "Fúria do Dragão: quanto menos vida você tem, mais forte bate (até +90% de dano), e abaixo de 50% de vida cada golpe devolve 9% do dano em vida. Muita vida e defesa.",
   },
@@ -565,7 +568,8 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Buff de dano em grupo (+30%) + Velocidade e defesa",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 3.10, def: 2.55, hp: 14.20, crit: 0.38, spd: 18 },
+    escalaPorNivel: { atk: 4.267, def: 3.286, hp: 17.218, crit: 0.457, spd: 26 },
+    amostrasCurva: 2,
     estimado: true,
     efeito: "Tempo Dobrado: a cada 10s o tempo se dobra e todo o grupo causa +30% de dano por 5s. Velocidade alta, vida e defesa boas.",
   },
@@ -586,6 +590,8 @@ const catalogoAneis = {
 };
 
 const catalogoEscalasPecas = {
+  dojooni: { raridadeBase: 8, nivelAmostra: 227, atk: 9.789, def: 6.123, hp: 18.498, crit: 0.247, spd: 8 },
+  dojoyoroi: { raridadeBase: 8, nivelAmostra: 258, atk: 6.112, def: 10.996, hp: 28.163, crit: 0.702, spd: 8 },
   etherhood: { raridadeBase: 7, nivelAmostra: 442, atk: 2012 / 442, def: 1403 / 442, hp: 6855 / 442, crit: 205 / 442, spd: 8 },
   etherrobe: { raridadeBase: 7, nivelAmostra: 370, atk: 1688 / 370, def: 1341 / 370, hp: 7778 / 370, crit: 174 / 370, spd: 8 },
   steamhammer: { raridadeBase: 7, nivelAmostra: 191, atk: 12.921, def: 2.749, hp: 8.372, crit: 0.492, spd: 8 },
@@ -816,6 +822,18 @@ const indicesPecaPity = [
   { idx: 0, slot: "ring", rotulo: "Anel", maxRaridade: 8 },
   { idx: 4, slot: "cosmetic", rotulo: "Aura", maxRaridade: 6 },
 ];
+
+const fatorHpChefePos70 = 1.05;
+const intervaloVaporPorHeroi = 0.4;
+const furiaLacaios = {
+  waveFuryDelay: 45,
+  waveFuryInterval: 10,
+  waveFuryMax: 40,
+  waveFuryAtk: 1.08,
+  waveFuryAspd: 1.03,
+  waveFuryHp: 0.97,
+  waveFuryDef: 0.96,
+};
 
 const catalogoTemasZona = [
   {
@@ -1410,8 +1428,8 @@ const catalogoTemasZona = [
   },
   {
     nome: "Cidade Mecânica",
-    multHpZona: 0.9,
-    multAtkZona: 0.92,
+    multHpZona: 0.65,
+    multAtkZona: 0.7,
     melee: "Autômato Relojoeiro / Caldeireiro / Autômato Bipartido / Gendarme Tesla",
     ranged: "Atirador a Vapor / Zepelim Bombardeiro / Engenheiro Sucateiro / Lunetista",
     boss: "Maquinista Titã",
@@ -1450,7 +1468,7 @@ const catalogoTemasZona = [
         tipo: "Corpo a corpo",
         destaque: "Vapor ignora DEF e teto 60%",
         descricao: "É resistente e solta uma nuvem de vapor por 4,5 s. Quem fica dentro sofre lentidão e 25% do ATK dele a cada 0,5 s, ignorando DEF.",
-        pontos: ["Tanque lento (+45% HP, +20% DEF, −5% ATK); na onda 2 representa 3 de cada 8 melees.", "Solta nuvem de vapor a cada 9 s (raio 26 px, dura 4,5 s; nuvens se somam)."],
+        pontos: ["Tanque lento (+45% HP, +20% DEF, −5% ATK); na onda 2 representa 3 de cada 8 melees.", `Solta nuvem de vapor a cada 9 s (raio 26 px, dura 4,5 s; intervalo mínimo de ${String(intervaloVaporPorHeroi).replace(".", ",")} s de dano por herói).`],
         efeito: "Lentidão + dano contínuo verdadeiro (25% ATK a cada 0,5 s — ignora DEF e o teto de 60% HP).",
         tipoEfeito: "perigo",
       },
@@ -1524,6 +1542,9 @@ const catalogoTemasZona = [
   },
   {
     nome: "Dojo Sakura",
+    multHpZona: 0.75,
+    multDefZona: 0.85,
+    multAtkZona: 1.15,
     melee: "Ashigaru Espectral / Monge Guerreiro / Ninja das Sombras / Oni Brutamontes",
     ranged: "Arqueiro Yumi / Kunoichi / Onmyōji / Kitsune",
     boss: "Oni Imperador Kurogane",
@@ -1652,6 +1673,9 @@ export {
   catalogoGemas,
   catalogoSigilos,
   catalogoTemasZona,
+  fatorHpChefePos70,
+  intervaloVaporPorHeroi,
+  furiaLacaios,
   chavesRaridadePity,
   coresGemas,
   coresRaridade,

@@ -68,18 +68,23 @@ async function buscarJson(caminho, timeoutMs = 8000) {
 
 async function coletarAlvos(paginas, maxPerfis) {
   const alvos = new Map();
-  for (let p = 1; p <= paginas; p++) {
-    const dados = await buscarJson(`/api/ranking/characters?page=${p}&size=50&secondary=true`);
-    const lista = dados?.items || [];
-    for (const item of lista) {
+  let principalAtivo = true;
+  let secundarioAtivo = true;
+  for (let p = 1; p <= paginas && (principalAtivo || secundarioAtivo); p++) {
+    const [principal, secundario] = await Promise.all([
+      principalAtivo ? buscarJson(`/api/ranking/characters?page=${p}&size=50`) : null,
+      secundarioAtivo ? buscarJson(`/api/ranking/characters?page=${p}&size=50&secondary=true`) : null,
+    ]);
+    principalAtivo = (principal?.items?.length ?? 0) > 0;
+    secundarioAtivo = (secundario?.items?.length ?? 0) > 0;
+    for (const item of [...(principal?.items ?? []), ...(secundario?.items ?? [])]) {
       const login = item?.login || item?.user || item?.name;
       if (!login) continue;
       const cls = item?.cls || "";
       const chave = `${login}::${cls}`;
       if (!alvos.has(chave)) alvos.set(chave, { login: String(login), cls });
-      if (alvos.size >= maxPerfis) break;
+      if (alvos.size >= maxPerfis) return [...alvos.values()];
     }
-    if (alvos.size >= maxPerfis || lista.length === 0) break;
   }
   return [...alvos.values()];
 }
@@ -119,7 +124,7 @@ function obterAlvosPendentes() {
   }
   const looks = new Set();
   for (const [look, cfg] of Object.entries(catalogoAneis)) {
-    if (cfg.estimado) looks.add(Number(look));
+    if (cfg.estimado || !cfg.escalaPorNivel) looks.add(Number(look));
   }
   return { kinds, looks };
 }
@@ -172,6 +177,7 @@ async function main() {
   const amostrasPorPeca = new Map();
   const amostrasPorAnel = new Map();
   let perfisValidos = 0;
+  const idsMedidos = new Set();
 
   await executarComConcorrencia(alvos, opcoes.concorrencia, async ({ login, cls }) => {
     const qs = cls ? `?cls=${encodeURIComponent(cls)}` : "";
@@ -180,6 +186,9 @@ async function main() {
     perfisValidos++;
     for (const item of perfil.equipped) {
       if (!item || item.slot === "cosmetic" || !(item.itemLevel > 0) || !Number.isFinite(item.rarity)) continue;
+      const id = item.id ? `${login}::${item.id}` : null;
+      if (id && idsMedidos.has(id)) continue;
+      if (id) idsMedidos.add(id);
       if (item.slot === "ring" && Number.isFinite(item.look)) {
         const chave = `${item.look}::${item.rarity}`;
         const lista = amostrasPorAnel.get(chave) || [];

@@ -9,6 +9,7 @@ import {
   catalogoAneis,
   catalogoArmas,
   catalogoConjuntos,
+  catalogoEscalasPecas,
   curvasReferenciaPecas,
   catalogoGemas,
   nomesClasses,
@@ -413,12 +414,12 @@ function renderizarSimulador() {
     containerSimulador.prepend(aviso);
   }
 
-  if (simulacao.estadoSimulador.itens.some(({ kind }) => curvasReferenciaPecas.has(kind))) {
+  if (simulacao.estadoSimulador.itens.some(({ kind }) => curvasReferenciaPecas.has(kind) && !catalogoEscalasPecas[kind])) {
     const aviso = document.createElement("p");
     aviso.className = "note-compacto";
-    const temCelestial = simulacao.estadoSimulador.itens.some(({ kind, rarity }) => curvasReferenciaPecas.has(kind) && Number(rarity) === 8);
+    const temCelestial = simulacao.estadoSimulador.itens.some(({ kind, rarity }) => curvasReferenciaPecas.has(kind) && !catalogoEscalasPecas[kind] && Number(rarity) === 8);
     aviso.textContent = temCelestial
-      ? "Os conjuntos Celestiais do Dojo Sakura têm bônus e passivas do jogo. Os atributos gerados automaticamente para essas peças usam Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça."
+      ? "Os conjuntos Celestiais do Dojo Sakura têm bônus e passivas do jogo. Peças sem amostra usam atributos de Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça."
       : "Os novos conjuntos da Cidade Mecânica têm bônus e passivas do jogo. Os atributos gerados automaticamente para essas peças usam outros Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça.";
     containerSimulador.prepend(aviso);
   }

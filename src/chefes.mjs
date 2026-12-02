@@ -8,7 +8,7 @@ import {
   calcularMetricasCombate,
   calcularStatusSimulados,
 } from "./combate.mjs";
-import { catalogoTemasZona, nomesClasses } from "./dados.mjs";
+import { catalogoTemasZona, fatorHpChefePos70, furiaLacaios, nomesClasses } from "./dados.mjs";
 import {
   escaparHtml,
   formatadorDecimal1,
@@ -24,6 +24,7 @@ const inputMonstroZona = document.querySelector("#input-monstro-zona");
 const inputMonstroOnda = document.querySelector("#input-monstro-onda");
 const inputMonstroJogadores = document.querySelector("#input-monstro-jogadores");
 const inputMonstroHp = document.querySelector("#input-monstro-hp");
+const inputTempoOnda = document.querySelector("#input-monstro-tempo");
 const inputMonstroDanoHeroi = document.querySelector("#input-monstro-dano-heroi");
 const inputTetoDanoInimigos = document.querySelector("#input-teto-dano-inimigos");
 const selectMonstroOrigem = document.querySelector("#select-monstro-origem");
@@ -33,7 +34,7 @@ let ultimaLiveSincronizada = null;
 let varianteChefe = "principal";
 let simularFrenesiGruk = false;
 
-function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos) {
+function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos, tempoOnda) {
   const z = Math.max(1, Math.min(100, Math.trunc(Number(zona)) || 1));
   const w = Math.max(1, Math.min(10, Math.trunc(Number(onda)) || 1));
   const party = Math.max(1, Math.min(500, Math.trunc(Number(numJogadores)) || 1));
@@ -42,7 +43,7 @@ function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos) {
   const tp = (x) => Math.pow(1.105, x - 1);
   const ap = (x) => Math.pow(1.075, x - 1);
   const infoTema = catalogoTemasZona[(z - 1) % catalogoTemasZona.length];
-  const iw = (x) => (x <= 70 ? tp(x) : tp(70) * Math.pow(1.085, x - 70)) * (x >= 100 ? 0.8 : 1);
+  const iw = (x) => (x <= 70 ? tp(x) : tp(70) * Math.pow(fatorHpChefePos70, x - 70)) * (x >= 100 ? 0.8 : 1);
   const bw = (x) => (x <= 70 ? ap(x) : ap(70) * Math.pow(1.055, x - 70)) * (x >= 100 ? 0.85 : 1);
 
   const multParty = 1 + 0.025 * party;
@@ -51,7 +52,11 @@ function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos) {
   function statsInimigo(kind) {
     const o = (kind === "boss" ? iw(n) : tp(n)) * multParty;
     const l = kind === "boss" ? bw(n) : ap(n);
+  const furia = Math.min(furiaLacaios.waveFuryMax,
+    Math.floor(Math.max(0, tempoOnda - furiaLacaios.waveFuryDelay) / furiaLacaios.waveFuryInterval));
+
     const base = kind === "skeleton"
+    const nivelFuria = kind === "boss" ? 0 : furia;
       ? { hp: 30, atk: 5, def: 1, aspd: 0.8 }
       : kind === "goblin"
         ? { hp: 20, atk: 4.5, def: 0.5, aspd: 0.7 }
@@ -62,10 +67,10 @@ function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos) {
     const gold = Math.round((2 + n) * xpGoldMult * (1 + Math.min(Math.max(0, n - 1), 99) / 99));
 
     return {
-      hp: base.hp * o * multHpInimigos * (infoTema.multHpZona ?? 1),
-      atk: base.atk * l * (infoTema.multAtkZona ?? 1),
-      def: base.def * defMult,
-      aspd: base.aspd,
+      hp: base.hp * o * multHpInimigos * (infoTema.multHpZona ?? 1) * Math.pow(furiaLacaios.waveFuryHp, nivelFuria),
+      atk: base.atk * l * (infoTema.multAtkZona ?? 1) * Math.pow(furiaLacaios.waveFuryAtk, nivelFuria),
+      def: base.def * defMult * (infoTema.multDefZona ?? 1) * Math.pow(furiaLacaios.waveFuryDef, nivelFuria),
+      aspd: base.aspd * Math.pow(furiaLacaios.waveFuryAspd, nivelFuria),
       exp,
       gold,
     };
@@ -128,7 +133,7 @@ function renderizarSimuladorMonstros() {
   const temTetoDanoInimigos = tetoDanoInimigos < 1;
   const multHpInimigos = Math.max(1, Number(inputMonstroHp?.value || 100)) / 100;
   const multDanoHeroi = Math.min(1000, Math.max(10, Number(inputMonstroDanoHeroi?.value || 100))) / 100;
-  const esc = calcularEscalaOnda(zona, onda, jogadores, multHpInimigos);
+  const esc = calcularEscalaOnda(zona, onda, jogadores, multHpInimigos, Number(inputTempoOnda?.value) || 0);
   const heroi = obterHeroiBaseParaDuelo();
   const temaBase = esc.infoTema;
   const tema = temaBase.varianteAlternativa && varianteChefe === "alternativo"
@@ -676,7 +681,8 @@ export function configurarChefes(parametros = new URLSearchParams(window.locatio
       url.hash = "";
       url.searchParams.set("aba", "monstros");
       for (const [chave, campo] of Object.entries(camposCenario)) {
-        url.searchParams.set(chave, campo.value || campo.defaultValue);
+        if (campo === inputTempoOnda && Number(campo.value) === 0) url.searchParams.delete(chave);
+        else url.searchParams.set(chave, campo.value || campo.defaultValue);
       }
       url.searchParams.set("chefe", varianteChefe);
       url.searchParams.set("frenesi", simularFrenesiGruk ? "1" : "0");
@@ -746,3 +752,4 @@ export {
   selectMonstroLiveSync,
   selectMonstroOrigem,
 };
+    tempoOnda: inputTempoOnda,

@@ -196,7 +196,7 @@ test.describe("Chefes, Radar e Comparação", () => {
     const linhas = variantes.locator(".card-info-linha");
     await expect(linhas).toHaveCount(4);
     await expect(linhas.first()).toContainText("Zepelim Bombardeiro");
-    await expect(linhas.first()).toContainText("2.306.044.049 HP");
+    await expect(linhas.first()).toContainText("1.665.476.257 HP");
     await expect(linhas.first()).toContainText("por implosão da Singularidade");
     await expect(linhas.first()).toContainText("com eco");
     await expect(variantes).not.toContainText("Lunetista");
@@ -271,8 +271,15 @@ test.describe("Chefes, Radar e Comparação", () => {
     await zona.fill("19");
     await zona.fill("19");
     await page.fill("#input-monstro-jogadores", "199");
-    await expect(variantes.locator(".card-info-linha").filter({ hasText: "Caldeireiro" })).toContainText("14.937.561.963 HP");
-    await expect(page.getByText("Vapor do Caldeireiro (s/ DEF)", { exact: true }).locator("..")).toContainText("492");
+    await expect(variantes.locator(".card-info-linha").filter({ hasText: "Caldeireiro" })).toContainText("10.788.239.196 HP");
+    await expect(page.getByText("Vapor do Caldeireiro (s/ DEF)", { exact: true }).locator("..")).toContainText("374");
+    const tempo = page.locator("#input-monstro-tempo");
+    const caldeireiro = variantes.locator(".card-info-linha").filter({ hasText: "Caldeireiro" });
+    await tempo.fill("54");
+    await expect(caldeireiro).toContainText("10.788.239.196 HP");
+    await tempo.fill("55");
+    await expect(caldeireiro).toContainText("10.464.592.020 HP");
+    await tempo.fill("0");
     await page.locator("#guia-raid-tumba summary").click();
     await expect(page.locator("#guia-raid-tumba")).toContainText("Pesagem do Coração");
     await expect(catalogo).toContainText("cada herói dentro das marcas toma 1× ATK uma vez");

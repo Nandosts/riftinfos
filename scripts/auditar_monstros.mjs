@@ -1,4 +1,4 @@
-import { catalogoTemasZona } from "../src/dados.mjs";
+import { catalogoTemasZona, fatorHpChefePos70, furiaLacaios, intervaloVaporPorHeroi } from "../src/dados.mjs";
 import { extrairBlocoBalanceado, obterBundleOficial } from "./lib/bundle_jogo.mjs";
 
 const ID = "[A-Za-z_$][\\w$]*";
@@ -143,7 +143,7 @@ function auditarFormulaOnda(bundle) {
     errosParser.push("Não foi possível identificar funções de curva de HP (normal/chefe) em f0.");
   } else {
     auditarCurvaBase("curva base HP/onda", matchFnHp[2], 1.105);
-    auditarCurvaChefe("curva chefe HP", matchFnHp[1], 1.085, 0.8);
+    auditarCurvaChefe("curva chefe HP", matchFnHp[1], fatorHpChefePos70, 0.8);
   }
 
   if (!matchFnAtk) {
@@ -196,6 +196,34 @@ function auditarSpawnESteam(bundle) {
     errosParser.push("[Cidade Mecânica] Parser não reconheceu os multiplicadores globais de HP e ATK");
   } else if (hpSteam !== cidadeMecanica.multHpZona || atkSteam !== cidadeMecanica.multAtkZona) {
     divergencias.push(`[Cidade Mecânica] Escala global: local=${cidadeMecanica.multHpZona}/${cidadeMecanica.multAtkZona} vs jogo=${hpSteam}/${atkSteam}`);
+  }
+
+  regrasVerificadas++;
+  const escalaDojo = dojo.corpo.match(new RegExp(`,${ID}\\.hp\\*=(${ID}|${NUM}),${ID}\\.def\\*=(${ID}|${NUM}),${ID}\\.atk\\*=(${ID}|${NUM})\\}$`));
+  const dojoSakura = catalogoTemasZona.find(({ nome }) => nome === "Dojo Sakura");
+  if (!escalaDojo) {
+    errosParser.push("[Dojo Sakura] Parser não reconheceu a escala global de HP, DEF e ATK");
+  } else {
+    const jogo = escalaDojo.slice(1).map((valor) => resolverValorNumerico(bundle, valor));
+    const local = [dojoSakura.multHpZona, dojoSakura.multDefZona, dojoSakura.multAtkZona];
+    if (local.some((valor, idx) => valor !== jogo[idx])) {
+      divergencias.push(`[Dojo Sakura] Escala global: local=${local.join("/")} vs jogo=${jogo.join("/")}`);
+    }
+  }
+
+  const hazard = extrairMetodo(bundle, /hazardTick\([^)]*\)\{/, "hazardTick");
+  regrasVerificadas++;
+  const vapor = hazard.corpo?.match(new RegExp(`this\\.time-\\(${ID}\\.steamT\\?\\?-9\\)>=(${NUM})`));
+  if (!vapor) errosParser.push("[Cidade Mecânica] Intervalo de dano do vapor por herói não identificado");
+  else if (Number(vapor[1]) !== intervaloVaporPorHeroi) {
+    divergencias.push(`[Cidade Mecânica] Intervalo de vapor: local=${intervaloVaporPorHeroi} vs jogo=${vapor[1]}`);
+  }
+
+  for (const [chave, local] of Object.entries(furiaLacaios)) {
+    regrasVerificadas++;
+    const jogo = bundle.match(new RegExp(`[,{}]${chave}:(${NUM})(?=[,}])`));
+    if (!jogo) errosParser.push(`Fúria de lacaios: configuração ${chave} não identificada`);
+    else if (local !== Number(jogo[1])) divergencias.push(`Fúria de lacaios (${chave}): local=${local} vs jogo=${jogo[1]}`);
   }
 
   // Regexes independentes dos nomes minificados das variáveis (ID)

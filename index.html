@@ -70,6 +70,9 @@
 
     <aside class="aviso-recalibracao" aria-label="Novidades da forja Celestial e da Tumba">
       <p class="aviso-recalibracao-resumo">
+        <strong>Balanceamento de 02/12:</strong> a Cidade Mecânica agora usa −35% de HP e −30% de ATK em relação à curva base. O Dojo Sakura recebeu −25% de HP, −15% de DEF e +15% de ATK. Após a onda acumulada 70, a vida dos chefes cresce 5% por onda. O vapor tem intervalo mínimo de 0,4 s por herói, mesmo com várias nuvens.
+      </p>
+      <p class="aviso-recalibracao-resumo">
         <strong>Atualização de 01/12 · Tumba do Faraó Eterno:</strong> a forja de <strong>anéis Celestiais</strong> chegou ao jogo. A receita já está no planejador da aba Forjas.
       </p>
       <details class="detalhes-recalibracao">
@@ -93,7 +96,7 @@
           <li><strong>Dojo Sakura e Raridade Celestial (6 engastes):</strong> adicionados os chefes <em>Oni Imperador Kurogane</em> e <em>Daimyō Fantasma Akechi</em>, 8 lacaios, os 6 conjuntos Celestiais e os 4 anéis Celestiais (<em>Supernova</em>, <em>Tempestade Perene</em>, <em>Brasa Dracônica</em> e <em>Tempo Dobrado</em>).</li>
           <li><strong>Lâmina da Singularidade (teto de 30× ATK):</strong> a implosão de 25% HP (mobs) / 4% HP (chefes) agora é limitada a no máximo <strong>30× o ATK</strong> do Guerreiro — builds sem investimento em ATK perdem teto em ondas muito altas.</li>
           <li><strong>Clérigo (−50% na autocura):</strong> toda cura que o Clérigo aplica <strong>em si mesmo</strong> passou a render metade (50%). A cura aplicada em aliados continua 100% normal.</li>
-          <li><strong>Cidade Mecânica (−10% HP e −8% ATK):</strong> todos os monstros e chefes da Cidade Mecânica receberam redução global de 10% na vida e 8% no ataque.</li>
+          <li><strong>Cidade Mecânica:</strong> recebeu uma primeira redução de HP e ATK, ampliada no balanceamento de 02/12.</li>
           <li><strong>Arqueiro sem nerf direto:</strong> status base, teto de velocidade e habilidades anteriores seguem iguais; ganhou os conjuntos Celestiais (<em>Shinobi</em> e <em>Yabusame</em>) e os novos Sigilos de arma.</li>
         </ul>
       </details>
@@ -476,6 +479,11 @@
           <div class="campo">
             <label for="input-monstro-jogadores">Heróis no início da onda</label>
             <input id="input-monstro-jogadores" type="number" min="1" max="500" value="25">
+          </div>
+          <div class="campo">
+            <label for="input-monstro-tempo">Tempo na onda (s)</label>
+            <input id="input-monstro-tempo" type="number" min="0" step="1" value="0" aria-describedby="nota-furia-lacaios">
+            <small id="nota-furia-lacaios" class="muted">A primeira fúria vem aos 55 s. Depois, a cada 10 s: +8% ATK, +3% VEL, −3% HP e −4% DEF. Vale para os lacaios; o chefe tem fúria própria.</small>
           </div>
           <div class="campo">
             <label for="select-monstro-origem">Base do Herói no Duelo</label>

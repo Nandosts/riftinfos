@@ -118,10 +118,10 @@ const UTILIDADE_ARMAS = {
 const UTILIDADE_ANEIS = {
   24: { novo: true, tier: "S", prioridade: 166, tag: "+40% dano nos críticos", motivo: "Aumenta o dano de acertos críticos contra inimigos. Ajuda em chefes quando a build já tem alta chance de crítico.", limite: "Depende dos críticos e não oferece cura nem escudo. Ainda falta uma curva de atributos para comparar FC e DPS." },
   25: { novo: true, tier: "A", prioridade: 212, tag: "Cura no mais ferido + escudo próprio", motivo: "Cura 12% da vida máxima do aliado mais ferido e protege o portador com escudo de 10% da própria vida.", limite: "A cura é individual e o escudo é só para o portador. Ainda falta uma curva de atributos para comparar FC e DPS." },
-  23: { novo: true, tier: "S+", prioridade: 8, tag: "+30% dano ao grupo (10s)", motivo: "Celestial (6 engastes). A cada 10s dobra o tempo e dá +30% de dano a todo o grupo por 5s, com alta velocidade, vida e defesa.", limite: "Atributos ainda estimados; drop raríssimo dos chefes do Dojo Sakura." },
-  20: { novo: true, tier: "S+", prioridade: 15, tag: "Crítico explode 120% (4 alvos)", motivo: "Celestial (6 engastes). Maior crítico do jogo e todo crítico explode atingindo até 4 inimigos próximos com 120% do dano.", limite: "Sem escudo ou revive; atributos ainda estimados." },
-  21: { novo: true, tier: "S+", prioridade: 19, tag: "20% raio 160% (4 alvos)", motivo: "Celestial (6 engastes). Muita velocidade de ataque e 20% dos golpes invocam raio de 160% no alvo e em mais 3 inimigos próximos.", limite: "Sem proteção defensiva; atributos ainda estimados." },
-  22: { novo: true, tier: "S+", prioridade: 24, tag: "Até +90% dano + 9% roubo", motivo: "Celestial (6 engastes). Muita vida e defesa, escala até +90% de dano conforme a vida perdida e recupera 9% do dano abaixo de 50% HP.", limite: "O roubo de vida só ativa abaixo de 50% HP; atributos ainda estimados." },
+  23: { novo: true, tier: "S+", prioridade: 8, tag: "+30% dano ao grupo (10s)", motivo: "Celestial (6 engastes). A cada 10s dobra o tempo e dá +30% de dano a todo o grupo por 5s, com alta velocidade, vida e defesa.", limite: "Curva provisória baseada em 2 anéis observados." },
+  20: { novo: true, tier: "S+", prioridade: 15, tag: "Crítico explode 120% (4 alvos)", motivo: "Celestial (6 engastes). Maior crítico do jogo e todo crítico explode atingindo até 4 inimigos próximos com 120% do dano.", limite: "A passiva acrescenta dano em área e depende de acertar críticos." },
+  21: { novo: true, tier: "S+", prioridade: 19, tag: "20% raio 160% (4 alvos)", motivo: "Celestial (6 engastes). Muita velocidade de ataque e 20% dos golpes invocam raio de 160% no alvo e em mais 3 inimigos próximos.", limite: "Curva provisória baseada em 1 anel observado. A passiva é ofensiva." },
+  22: { novo: true, tier: "S+", prioridade: 24, tag: "Até +90% dano + 9% roubo", motivo: "Celestial (6 engastes). Muita vida e defesa, escala até +90% de dano conforme a vida perdida e recupera 9% do dano abaixo de 50% HP.", limite: "O roubo de vida só ativa abaixo de 50% HP. Curva provisória baseada em 1 anel observado." },
   17: { tier: "S+", prioridade: 10, tag: "Purifica + escudo (10s)", motivo: "Melhor utilidade de grupo: a cada 10s limpa sangramento, silêncio e stun de todos, dá 3s de imunidade, escudo em grupo (12% do HP do portador) e cura 8% no mais ferido.", limite: "O escudo dura 4s e fica bem mais forte se o portador tiver muita vida (Guerreiro ou Clérigo tanque)." },
   15: { tier: "S+", prioridade: 55, tag: "Auto-revive 70% + escudo", motivo: "Segunda vida essencial na Raid: renasce na hora com 70% HP + 40% de escudo por 5s (evitando cair de novo no mesmo instante), somando alta vida e defesa.", limite: "A ressurreição funciona uma vez por jornada ou Raid." },
   14: { tier: "S+", prioridade: 60, tag: "Eco sem recarga", motivo: "Atua em todos os golpes e skills elegíveis sem tempo de espera: ricocheteia 60% em 2 alvos e tem 20% de chance de repetir 100% do dano (inclusive Singularidade).", limite: "O eco de 20% é probabilístico e não oferece defesa nem ressurreição." },
@@ -330,6 +330,7 @@ function construirCatalogoItens() {
       },
       detalhes: [
         `Foco: ${anel.foco || "Equilibrado"}`,
+        ...(anel.amostrasCurva ? [`Curva de atributos baseada em ${anel.amostrasCurva} ${anel.amostrasCurva === 1 ? "anel observado" : "anéis observados"}.`] : []),
         `Onde conseguir: ${anel.obtencao || "Chefes / Forja"}`,
         `Efeito: ${anel.efeito || "Atributos brutos por nível."}`,
       ],
