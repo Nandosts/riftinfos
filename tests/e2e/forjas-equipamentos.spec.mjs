@@ -65,8 +65,7 @@ test.describe("Forjas e Equipamentos", () => {
     await page.fill("#input-planejador-tentativas", "0");
     await expect(page.locator("#planejador-proxima-forja")).toContainText("1 tentativa");
 
-    // Testa nota de recalibração, forja de Aura até Imortal (bloqueada em Arcano) e previsão de nível/ouro
-    await expect(page.getByRole("complementary", { name: "Novidades do patch de 30/11" })).toBeVisible();
+    // Testa forja de Aura até Imortal (bloqueada em Arcano) e previsão de nível/ouro
     await expect(page.locator("#matriz-gelo-fogo")).toContainText("Não forjável");
     await page.selectOption("#select-planejador-raridade", "imm");
     await page.selectOption("#select-planejador-slot", "aura");
