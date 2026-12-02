@@ -39,24 +39,24 @@ function calcularEscalaOnda(zona, onda, numJogadores, multHpInimigos, tempoOnda)
   const w = Math.max(1, Math.min(10, Math.trunc(Number(onda)) || 1));
   const party = Math.max(1, Math.min(500, Math.trunc(Number(numJogadores)) || 1));
   const n = (z - 1) * 10 + w;
+  const infoTema = catalogoTemasZona[(z - 1) % catalogoTemasZona.length];
 
   const tp = (x) => Math.pow(1.105, x - 1);
   const ap = (x) => Math.pow(1.075, x - 1);
-  const infoTema = catalogoTemasZona[(z - 1) % catalogoTemasZona.length];
   const iw = (x) => (x <= 70 ? tp(x) : tp(70) * Math.pow(fatorHpChefePos70, x - 70)) * (x >= 100 ? 0.8 : 1);
   const bw = (x) => (x <= 70 ? ap(x) : ap(70) * Math.pow(1.055, x - 70)) * (x >= 100 ? 0.85 : 1);
 
   const multParty = 1 + 0.025 * party;
   const defMult = 1 + (n - 1) * 0.35;
 
-  function statsInimigo(kind) {
-    const o = (kind === "boss" ? iw(n) : tp(n)) * multParty;
-    const l = kind === "boss" ? bw(n) : ap(n);
   const furia = Math.min(furiaLacaios.waveFuryMax,
     Math.floor(Math.max(0, tempoOnda - furiaLacaios.waveFuryDelay) / furiaLacaios.waveFuryInterval));
 
-    const base = kind === "skeleton"
+  function statsInimigo(kind) {
     const nivelFuria = kind === "boss" ? 0 : furia;
+    const o = (kind === "boss" ? iw(n) : tp(n)) * multParty;
+    const l = kind === "boss" ? bw(n) : ap(n);
+    const base = kind === "skeleton"
       ? { hp: 30, atk: 5, def: 1, aspd: 0.8 }
       : kind === "goblin"
         ? { hp: 20, atk: 4.5, def: 0.5, aspd: 0.7 }
@@ -652,6 +652,7 @@ export function configurarChefes(parametros = new URLSearchParams(window.locatio
     herois: inputMonstroJogadores,
     cap: inputTetoDanoInimigos,
     hpInimigos: inputMonstroHp,
+    tempoOnda: inputTempoOnda,
     danoHeroi: inputMonstroDanoHeroi,
     origem: selectMonstroOrigem,
   };
@@ -752,4 +753,3 @@ export {
   selectMonstroLiveSync,
   selectMonstroOrigem,
 };
-    tempoOnda: inputTempoOnda,
