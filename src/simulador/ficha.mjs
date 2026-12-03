@@ -555,6 +555,8 @@ function construirModoFichaVisualHtml(
       ? `emprestada de ${infoSetAtivo ? catalogoConjuntos[infoSetAtivo.curvaReferencia]?.nome || "outra peça" : "outra peça"}`
     : escPecaAtiva?.nivelAmostra
       ? `estimativa com 1 peça observada no Nv. ${escPecaAtiva.nivelAmostra}`
+    : escPecaAtiva?.amostrasCurva
+      ? `estimativa com ${escPecaAtiva.amostrasCurva} peças observadas`
     : escPecaAtiva?.raridadeBase !== undefined
       ? `base ${nomesRaridade[escPecaAtiva.raridadeBase] || "medida"}`
       : "medida na API";

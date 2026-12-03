@@ -2,6 +2,7 @@ import {
   catalogoAneis,
   catalogoArmas,
   catalogoConjuntos,
+  catalogoEscalasPecas,
   catalogoGemas,
   catalogoSigilos,
   coresRaridade,
@@ -36,7 +37,7 @@ let anelReferencia = 0;
 let sigiloSelecionadoId = 0;
 
 const UTILIDADE_CONJUNTOS = {
-  dojowar: { novo: true, tier: "S+", prioridade: 14, tag: "Cortes cruzados + escudo 8%", motivo: "Celestial (6 engastes). A cada 9s dá dois cortes de 2,0× no inimigo mais forte, lua crescente (1,2×) em até 4 vizinhos e escudo pessoal de 8% da vida máxima por 6s.", limite: "Só cai dos chefes do Dojo Sakura e os atributos base ainda usam estimativa." },
+  dojowar: { novo: true, tier: "S+", prioridade: 14, tag: "Cortes cruzados + escudo 8%", motivo: "Celestial (6 engastes). A cada 9s dá dois cortes de 2,0× no inimigo mais forte, lua crescente (1,2×) em até 4 vizinhos e escudo pessoal de 8% da vida máxima por 6s.", limite: "O escudo é pessoal. Só cai dos chefes do Dojo Sakura." },
   dojowar2: { novo: true, tier: "S+", prioridade: 16, tag: "Explosão 3,8× + sangramento", motivo: "Celestial (6 engastes). A cada 10s concentra dois golpes (1,2× e 2,6×) no inimigo mais forte, atinge 2 vizinhos (1,0×) e aplica sangramento que ignora defesa.", limite: "Sem escudo ou revive na passiva; só cai dos chefes do Dojo Sakura." },
   dojocle: { novo: true, tier: "S+", prioridade: 12, tag: "Revive 50% + cura 18% + escudo 8%", motivo: "Celestial (6 engastes). Pulso mais completo do Clérigo: a cada 12s levanta um aliado caído com 50% HP, cura todos em 18% da vida máxima e aplica escudo de 8% por 6s.", limite: "Levanta um aliado por pulso; só cai dos chefes do Dojo Sakura." },
   dojocle2: { novo: true, tier: "S", prioridade: 120, tag: "Dano + stun 5 alvos (15s)", motivo: "Celestial (6 engastes). A cada 15s aplica talismã nos 5 inimigos mais próximos com 0,8× de dano e atordoamento de 1s (0,3s em chefes).", limite: "Sem cura ou escudo na passiva (imunidade de 4s após stun); só cai no Dojo Sakura." },
@@ -211,7 +212,10 @@ function construirCatalogoItens() {
     const util = UTILIDADE_CONJUNTOS[key];
     const arma = catalogoArmas[setInfo.armaKind];
     const rarity = setInfo.raridadePadrao;
-    const conjuntoReferencia = catalogoConjuntos[setInfo.curvaReferencia]?.nome;
+    const escalas = [setInfo.armaKind, setInfo.elmoKind, setInfo.armaduraKind].map((kind) => catalogoEscalasPecas[kind]);
+    const conjuntoReferencia = escalas.some((escala) => !escala)
+      ? catalogoConjuntos[setInfo.curvaReferencia]?.nome
+      : null;
     const visualGenerico = Boolean(catalogoSprites) &&
       [setInfo.armaKind, setInfo.elmoKind, setInfo.armaduraKind].some((kind) =>
         !Object.hasOwn(catalogoSprites, kind));
@@ -248,15 +252,15 @@ function construirCatalogoItens() {
       bonusConjunto,
       conjuntoReferencia,
       visualGenerico,
-      curvaEstimada: anel?.estimado,
+      curvaEstimada: anel?.estimado || escalas.some((escala) => escala?.nivelAmostra || (escala?.amostrasCurva && escala.amostrasCurva < 3)),
       detalhes: [
         ...bonusConjunto,
-        ...(conjuntoReferencia ? [
+        ...(setInfo.curvaReferencia ? [
           rarity === 8
             ? "Onde conseguir: drop raríssimo dos chefes do Dojo Sakura (Celestial)."
             : "Onde conseguir: drop raríssimo dos chefes da Cidade Mecânica. A partir da zona 18 no ciclo normal, cai uma peça da classe do jogador que recebeu o drop.",
-          `No ranking Por FC, as peças sem amostra usam estimativas a partir do conjunto ${conjuntoReferencia}.`,
         ] : []),
+        ...(conjuntoReferencia ? [`No ranking Por FC e Por Dano, as peças sem amostra usam estimativas a partir do conjunto ${conjuntoReferencia}.`] : []),
         `Arma (${setInfo.armaNome}): ${arma?.efeito?.texto || arma?.notaSkill || "Habilidade padrão da classe."}`,
       ],
     });

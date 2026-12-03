@@ -14,6 +14,21 @@ function listaAtributos(atributos) {
   `).join("")}</dl>`;
 }
 
+function notaCurvaPeca(kind) {
+  const escala = catalogoEscalasPecas[kind];
+  if (!escala && curvasReferenciaPecas.has(kind)) {
+    return '<p class="note small"><strong>Faltam dados desta peça.</strong> Os atributos são estimados pela curva de outro conjunto.</p>';
+  }
+  if (escala?.nivelAmostra) {
+    return `<p class="note small">Curva provisória baseada em 1 peça observada no Nv. ${escala.nivelAmostra}.</p>`;
+  }
+  if (escala?.amostrasCurva) {
+    const fonte = escala.amostrasCurva < 3 ? "Curva provisória" : "Curva";
+    return `<p class="note small">${fonte} baseada em ${escala.amostrasCurva} peças observadas.</p>`;
+  }
+  return "";
+}
+
 function construirBlocoSigilo(pecaAtiva, classe, sigiloId) {
   if (pecaAtiva.slot !== "weapon" || pecaAtiva.rarity !== 8) return "";
   const compativeis = catalogoSigilos.filter((sigilo) => !sigilo.classe || sigilo.classe === classe);
@@ -105,9 +120,7 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
                     <strong>${escaparHtml(peca.name)}</strong>
                   </div>
                 </div>
-                ${curvasReferenciaPecas.has(peca.kind) && !catalogoEscalasPecas[peca.kind]
-                  ? '<p class="note small"><strong>Faltam dados desta peça.</strong> Os atributos são estimados pela curva de outro conjunto.</p>'
-                  : ""}
+                ${notaCurvaPeca(peca.kind)}
                 ${listaAtributos([
                   ["ATK", peca.atk], ["HP", peca.hp], ["DEF", peca.def], ["Crítico", `+${peca.crit} p.p.`], ["VEL", `+${peca.spd}%`],
                 ])}
