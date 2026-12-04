@@ -216,11 +216,11 @@ test('Tier List keeps the Eclipse interaction visible and uses class-specific FC
   click('[data-tl-card="ring_19"]');
   assert.deepEqual(slots(), ['ring']);
   assert.match(detalhe(), /Guerreiro\s+NÍVEL 750\s+Apenas o anel equipado/);
-  assert.match(detalhe(), /1\.178\.966 FC/);
+  assert.match(detalhe(), /1\.180\.295 FC/);
   click('[data-tl-cat="cleric"]');
   assert.deepEqual(slots(), ['ring']);
   assert.match(detalhe(), /Clérigo\s+NÍVEL 750\s+Apenas o anel equipado/);
-  assert.match(detalhe(), /930\.392 FC/);
+  assert.match(detalhe(), /931\.228 FC/);
   const alterar = (selector, value) => {
     const select = window.document.querySelector(selector);
     select.value = value;

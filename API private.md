@@ -8,6 +8,7 @@ Sessão do jogador via `Authorization: Bearer <token>`.
 
 - `GET /api/me`
 - `GET /api/me/character`
+- `GET /api/me/links`
 - `GET /api/me/items/{id}/compare`
 - `GET /api/me/items/{id}/gem-preview`
 - `GET /api/me/items/fuse-streaks`
@@ -20,6 +21,10 @@ Sessão do jogador via `Authorization: Bearer <token>`.
 
 - `POST /api/me/character`
 - `POST /api/me/character/switch`
+- `POST /api/me/links/twitch`
+- `POST /api/me/links/kick`
+- `POST /api/me/links/swap`
+- `DELETE /api/me/links`
 - `POST /api/me/character/stats/{atributo}`
 - `POST /api/me/items/{id}/equip`
 - `POST /api/me/items/{id}/unequip`

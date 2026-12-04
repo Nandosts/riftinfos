@@ -7,6 +7,20 @@ async function importarModulo(relativo) {
   return import(pathToFileURL(path.resolve(__dirname, "..", relativo)).href);
 }
 
+test("Olho de Hórus multiplica apenas acertos críticos antes da mitigação", async () => {
+  const { calcularMetricasCombate } = await import("../src/combate.mjs");
+  const status = { atk: 1000, aspd: 2, crit: 60, critDmg: 0, def: 10, maxHp: 1000 };
+  const alvo = { hp: 1e6, def: 25 };
+  const base = calcularMetricasCombate("warrior", 1, status, [], { inimigo: alvo });
+  const horus = calcularMetricasCombate("warrior", 1, status, [
+    { slot: "ring", rarity: 7, look: 24 },
+  ], { inimigo: alvo });
+  assert.equal(horus.golpeNormalBruto, base.golpeNormalBruto);
+  assert.ok(Math.abs(horus.golpeCritBruto - 2450) < 1e-9);
+  assert.ok(Math.abs(horus.golpeMedioBruto - 1870) < 1e-9);
+  assert.ok(horus.dpsBasico > base.dpsBasico);
+});
+
 test("DPS no alvo aplica defesa, ajuste da live e teto a cada golpe", async () => {
   const { calcularMetricasCombate } = await importarModulo("src/combate.mjs");
   const stats = { atk: 1_000, aspd: 2, crit: 0, def: 0, maxHp: 1_000 };

@@ -1,7 +1,7 @@
 {
-  "atualizadoEm": "2026-11-30T11:54:04.330Z",
-  "asset": "/assets/index-CG8H1GhM.js",
-  "tamanhoBytes": 1562782,
+  "atualizadoEm": "2026-12-04T18:46:39.760Z",
+  "asset": "/assets/index-BfkvhjyU.js",
+  "tamanhoBytes": 1639496,
   "resumo": {
     "zonasCiclo": {
       "local": 10,
@@ -33,25 +33,18 @@
     },
     "calibracaoPendente": {
       "conjuntos": [
-        "steamknight (ref: obsidian)",
-        "tesladuel (ref: thunderlord)",
-        "royalclock (ref: seraphgold)",
-        "etheralch (ref: eclipsepriest)",
-        "aeronaut (ref: trapeze)",
-        "madtinker (ref: firework)",
-        "dojowar (ref: obsidian)",
-        "dojowar2 (ref: thunderlord)",
-        "dojocle (ref: seraphgold)",
-        "dojocle2 (ref: eclipsepriest)",
-        "dojoarc (ref: trapeze)",
-        "dojoarc2 (ref: firework)"
+        "dojowar (sem dados: dojokabuto; ref: obsidian)",
+        "dojowar2 (sem dados: dojohara; ref: thunderlord)",
+        "dojocle (sem dados: dojostaff, dojotokin, dojokimono; ref: seraphgold)",
+        "dojocle2 (sem dados: dojogohei, dojoeboshi; ref: eclipsepriest)",
+        "dojoarc (sem dados: dojoshinobi; ref: trapeze)",
+        "dojoarc2 (sem dados: dojojingasa, dojoyabusame; ref: firework)"
       ],
       "aneis": [
-        "look 19 (Anel da Teia Escarlate)",
-        "look 20 (Anel da Supernova)",
         "look 21 (Anel da Tempestade Perene)",
         "look 22 (Anel da Brasa Dracônica)",
-        "look 23 (Anel do Tempo Dobrado)"
+        "look 24 (Anel do Olho de Hórus)",
+        "look 25 (Anel do Ankh de Ísis)"
       ]
     }
   }

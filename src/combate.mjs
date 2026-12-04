@@ -256,7 +256,7 @@ function calcularMetricasCombate(classe, nivel, status, listaItens, {
   const cadenciaReal = Math.min(status.aspd, capAspd) / cdBasicoMult;
 
   const taxaCrit = Math.min(1, Math.max(0, (status.crit || 0) / 100));
-  const multCrit = 1.75 + (status.critDmg || 0);
+  const multCrit = (1.75 + (status.critDmg || 0)) * (anelAtivo?.multDanoCritico ?? 1);
   const fatorCritEsperado = (1 - taxaCrit) + taxaCrit * multCrit;
 
   const golpeNormalBruto = status.atk * speedBonus * multBasico;

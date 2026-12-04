@@ -8,6 +8,7 @@ import {
   coresRaridade,
   nomesClasses,
   nomesRaridade,
+  obtencaoEquipamentoCelestial,
 } from "./dados.mjs";
 import { calcularFc, calcularMetricasCombate, calcularStatusSimulados } from "./combate.mjs";
 import { aplicarAtributosPadraoNoItem, criarGemaPreset, limitarTierGema, sortearRolagemGema } from "./simulador/estado.mjs";
@@ -37,12 +38,12 @@ let anelReferencia = 0;
 let sigiloSelecionadoId = 0;
 
 const UTILIDADE_CONJUNTOS = {
-  dojowar: { novo: true, tier: "S+", prioridade: 14, tag: "Cortes cruzados + escudo 8%", motivo: "Celestial (6 engastes). A cada 9s dá dois cortes de 2,0× no inimigo mais forte, lua crescente (1,2×) em até 4 vizinhos e escudo pessoal de 8% da vida máxima por 6s.", limite: "O escudo é pessoal. Só cai dos chefes do Dojo Sakura." },
-  dojowar2: { novo: true, tier: "S+", prioridade: 16, tag: "Explosão 3,8× + sangramento", motivo: "Celestial (6 engastes). A cada 10s concentra dois golpes (1,2× e 2,6×) no inimigo mais forte, atinge 2 vizinhos (1,0×) e aplica sangramento que ignora defesa.", limite: "Sem escudo ou revive na passiva; só cai dos chefes do Dojo Sakura." },
-  dojocle: { novo: true, tier: "S+", prioridade: 12, tag: "Revive 50% + cura 18% + escudo 8%", motivo: "Celestial (6 engastes). Pulso mais completo do Clérigo: a cada 12s levanta um aliado caído com 50% HP, cura todos em 18% da vida máxima e aplica escudo de 8% por 6s.", limite: "Levanta um aliado por pulso; só cai dos chefes do Dojo Sakura." },
-  dojocle2: { novo: true, tier: "S", prioridade: 120, tag: "Dano + stun 5 alvos (15s)", motivo: "Celestial (6 engastes). A cada 15s aplica talismã nos 5 inimigos mais próximos com 0,8× de dano e atordoamento de 1s (0,3s em chefes).", limite: "Sem cura ou escudo na passiva (imunidade de 4s após stun); só cai no Dojo Sakura." },
+  dojowar: { novo: true, tier: "S+", prioridade: 14, tag: "Cortes cruzados + escudo 8%", motivo: "Celestial (6 engastes). A cada 9s dá dois cortes de 2,0× no inimigo mais forte, lua crescente (1,2×) em até 4 vizinhos e escudo pessoal de 8% da vida máxima por 6s.", limite: "O escudo é pessoal." },
+  dojowar2: { novo: true, tier: "S+", prioridade: 16, tag: "Explosão 3,8× + sangramento", motivo: "Celestial (6 engastes). A cada 10s concentra dois golpes (1,2× e 2,6×) no inimigo mais forte, atinge 2 vizinhos (1,0×) e aplica sangramento que ignora defesa.", limite: "Sem escudo ou revive na passiva." },
+  dojocle: { novo: true, tier: "S+", prioridade: 12, tag: "Revive 50% + cura 18% + escudo 8%", motivo: "Celestial (6 engastes). Pulso mais completo do Clérigo: a cada 12s levanta um aliado caído com 50% HP, cura todos em 18% da vida máxima e aplica escudo de 8% por 6s.", limite: "Levanta um aliado por pulso." },
+  dojocle2: { novo: true, tier: "S", prioridade: 120, tag: "Dano + stun 5 alvos (15s)", motivo: "Celestial (6 engastes). A cada 15s aplica talismã nos 5 inimigos mais próximos com 0,8× de dano e atordoamento de 1s (0,3s em chefes).", limite: "Sem cura ou escudo na passiva. O alvo tem 4s de imunidade após o atordoamento." },
   dojoarc: { novo: true, tier: "S+", prioridade: 18, tag: "12 lâminas (8s) + stun", motivo: "Celestial (6 engastes). A cada 8s faz chover 12 kunais/shurikens de 0,9× (10,8× total contra chefe isolado), cada um com 20% de chance de atordoar.", limite: "Os alvos são sorteados entre inimigos visíveis e não oferece escudo ou cura." },
-  dojoarc2: { novo: true, tier: "S+", prioridade: 22, tag: "Flecha na faixa (3,0× no foco)", motivo: "Celestial (6 engastes). A cada 9s atravessa a faixa do inimigo mais forte causando 2,0× em todos nela e +1,0× extra no alvo principal, com bônus máximo de ATK e Crítico.", limite: "Sem sustentação própria; só cai dos chefes do Dojo Sakura." },
+  dojoarc2: { novo: true, tier: "S+", prioridade: 22, tag: "Flecha na faixa (3,0× no foco)", motivo: "Celestial (6 engastes). A cada 9s atravessa a faixa do inimigo mais forte causando 2,0× em todos nela e +1,0× extra no alvo principal, com bônus máximo de ATK e Crítico.", limite: "Sem sustentação própria." },
   royalclock: { tier: "S+", prioridade: 29, tag: "Revive + recarga do grupo", motivo: "O pulso de 14s revive um aliado com 45% de vida e logo cura 14% da vida máxima de cada herói, inclusive do revivido, que fica com cerca de 59%. O pulso também deixa em no máximo 0,5s a recarga restante das habilidades de classe do grupo.", limite: "Levanta um aliado por pulso. As passivas periódicas de armas e anéis têm recarga própria." },
   steamknight: { tier: "S", prioridade: 158, tag: "Escudo pessoal + três golpes", motivo: "Ataca o inimigo com mais vida atual e se protege com escudo de 6% da vida máxima por 6s a cada 12s.", limite: "A proteção é pessoal e os três golpes da passiva não acionam o eco do Eclipse Arcano." },
   tesladuel: { tier: "S", prioridade: 146, tag: "Quatro golpes + atordoamento", motivo: "A cada 10s concentra quatro golpes no inimigo com mais vida atual. O último pulso atordoa os inimigos visíveis.", limite: "O atordoamento do chefe dura só 0,2s e a arma não oferece escudo nem cura." },
@@ -117,18 +118,18 @@ const UTILIDADE_ARMAS = {
 };
 
 const UTILIDADE_ANEIS = {
-  24: { novo: true, tier: "S", prioridade: 166, tag: "+40% dano nos críticos", motivo: "Aumenta o dano de acertos críticos contra inimigos. Ajuda em chefes quando a build já tem alta chance de crítico.", limite: "Depende dos críticos e não oferece cura nem escudo. Ainda falta uma curva de atributos para comparar FC e DPS." },
+  24: { novo: true, tier: "S", prioridade: 166, tag: "+40% dano nos críticos", motivo: "Aumenta o dano de acertos críticos contra inimigos. Ajuda em chefes quando a build já tem alta chance de crítico.", limite: "Depende dos críticos e não oferece cura nem escudo." },
   25: { novo: true, tier: "A", prioridade: 212, tag: "Cura no mais ferido + escudo próprio", motivo: "Cura 12% da vida máxima do aliado mais ferido e protege o portador com escudo de 10% da própria vida.", limite: "A cura é individual e o escudo é só para o portador. Ainda falta uma curva de atributos para comparar FC e DPS." },
-  23: { novo: true, tier: "S+", prioridade: 8, tag: "+30% dano ao grupo (10s)", motivo: "Celestial (6 engastes). A cada 10s dobra o tempo e dá +30% de dano a todo o grupo por 5s, com alta velocidade, vida e defesa.", limite: "Curva provisória baseada em 2 anéis observados." },
+  23: { novo: true, tier: "S+", prioridade: 8, tag: "+30% dano ao grupo (10s)", motivo: "Celestial (6 engastes). A cada 10s dobra o tempo e dá +30% de dano a todo o grupo por 5s, com alta velocidade, vida e defesa.", limite: "O bônus de dano dura 5s por ativação." },
   20: { novo: true, tier: "S+", prioridade: 15, tag: "Crítico explode 120% (4 alvos)", motivo: "Celestial (6 engastes). Maior crítico do jogo e todo crítico explode atingindo até 4 inimigos próximos com 120% do dano.", limite: "A passiva acrescenta dano em área e depende de acertar críticos." },
-  21: { novo: true, tier: "S+", prioridade: 19, tag: "20% raio 160% (4 alvos)", motivo: "Celestial (6 engastes). Muita velocidade de ataque e 20% dos golpes invocam raio de 160% no alvo e em mais 3 inimigos próximos.", limite: "Curva provisória baseada em 1 anel observado. A passiva é ofensiva." },
-  22: { novo: true, tier: "S+", prioridade: 24, tag: "Até +90% dano + 9% roubo", motivo: "Celestial (6 engastes). Muita vida e defesa, escala até +90% de dano conforme a vida perdida e recupera 9% do dano abaixo de 50% HP.", limite: "O roubo de vida só ativa abaixo de 50% HP. Curva provisória baseada em 1 anel observado." },
+  21: { novo: true, tier: "S+", prioridade: 19, tag: "20% raio 160% (4 alvos)", motivo: "Celestial (6 engastes). Muita velocidade de ataque e 20% dos golpes invocam raio de 160% no alvo e em mais 3 inimigos próximos.", limite: "Cada raio depende da chance de ativação." },
+  22: { novo: true, tier: "S+", prioridade: 24, tag: "Até +90% dano + 9% roubo", motivo: "Celestial (6 engastes). Muita vida e defesa, escala até +90% de dano conforme a vida perdida e recupera 9% do dano abaixo de 50% HP.", limite: "O roubo de vida só ativa abaixo de 50% HP." },
   17: { tier: "S+", prioridade: 10, tag: "Purifica + escudo (10s)", motivo: "Melhor utilidade de grupo: a cada 10s limpa sangramento, silêncio e stun de todos, dá 3s de imunidade, escudo em grupo (12% do HP do portador) e cura 8% no mais ferido.", limite: "O escudo dura 4s e fica bem mais forte se o portador tiver muita vida (Guerreiro ou Clérigo tanque)." },
   15: { tier: "S+", prioridade: 55, tag: "Auto-revive 70% + escudo", motivo: "Segunda vida essencial na Raid: renasce na hora com 70% HP + 40% de escudo por 5s (evitando cair de novo no mesmo instante), somando alta vida e defesa.", limite: "A ressurreição funciona uma vez por jornada ou Raid." },
   14: { tier: "S+", prioridade: 60, tag: "Eco sem recarga", motivo: "Atua em todos os golpes e skills elegíveis sem tempo de espera: ricocheteia 60% em 2 alvos e tem 20% de chance de repetir 100% do dano (inclusive Singularidade).", limite: "O eco de 20% é probabilístico e não oferece defesa nem ressurreição." },
   11: { tier: "S", prioridade: 160, tag: "Roubo de vida contínuo", motivo: "Recupera 8% de todo dano direto em cada acerto sem depender da recarga do Clérigo, curando muito em conjunto com Singularidade ou alta cadência.", limite: "Exige continuar batendo vivo e não impede morte caso falte vida/escudo entre dois golpes." },
   13: { tier: "S", prioridade: 168, tag: "Auto-revive na Raid", motivo: "Garante uma ressurreição imediata (40% HP + 20% escudo) na Raid onde não há revive por tempo, podendo somar com a Brasa Eterna.", limite: "Atributos base de Imortal e volta com menos vida/escudo que o Coração do Vazio." },
-  19: { tier: "S", prioridade: 175, tag: "Escudo pessoal + lentidão", motivo: "Após 3s em combate e depois a cada 8s, ganha escudo de 15% da vida por 4s e desacelera os inimigos visíveis por 3s.", limite: "O escudo é pessoal. Curva medida em 1 amostra real (Nv. 225); pode variar ligeiramente com mais amostras." },
+  19: { tier: "S", prioridade: 175, tag: "Escudo pessoal + lentidão", motivo: "Após 3s em combate e depois a cada 8s, ganha escudo de 15% da vida por 4s e desacelera os inimigos visíveis por 3s.", limite: "O escudo protege apenas o portador." },
   18: { tier: "S", prioridade: 182, tag: "Veneno + dano condicional", motivo: "Críticos envenenam por 4s (50% do ATK por segundo). Seus golpes causam 20% a mais de dano contra alvos que já sofrem veneno ou sangramento.", limite: "Compartilha o efeito de sangramento e não oferece escudo nem revive." },
   16: { tier: "A", prioridade: 230, tag: "Depende de abates", motivo: "Acumula até +40% ATK e dispara ceifa em área a cada 10 inimigos abatidos na live.", limite: "Contra chefes isolados ou sem lacaios constantes, a passiva quase não roda." },
   10: { tier: "A", prioridade: 295, tag: "Sangramento (2,5s)", motivo: "Aplica sangramento contínuo (25% ATK/s por 2,5s) que ignora defesa em chefes muito resistentes.", limite: "Precisa bater sem parar para renovar os 2,5s e tem atributos baixos de Imortal." },
@@ -255,9 +256,9 @@ function construirCatalogoItens() {
       curvaEstimada: anel?.estimado || escalas.some((escala) => escala?.nivelAmostra || (escala?.amostrasCurva && escala.amostrasCurva < 3)),
       detalhes: [
         ...bonusConjunto,
-        ...(setInfo.curvaReferencia ? [
+        ...(rarity === 8 || setInfo.curvaReferencia ? [
           rarity === 8
-            ? "Onde conseguir: drop raríssimo dos chefes do Dojo Sakura (Celestial)."
+            ? obtencaoEquipamentoCelestial
             : "Onde conseguir: drop raríssimo dos chefes da Cidade Mecânica. A partir da zona 18 no ciclo normal, cai uma peça da classe do jogador que recebeu o drop.",
         ] : []),
         ...(conjuntoReferencia ? [`No ranking Por FC e Por Dano, as peças sem amostra usam estimativas a partir do conjunto ${conjuntoReferencia}.`] : []),
@@ -334,7 +335,7 @@ function construirCatalogoItens() {
       },
       detalhes: [
         `Foco: ${anel.foco || "Equilibrado"}`,
-        ...(anel.amostrasCurva ? [`Curva de atributos baseada em ${anel.amostrasCurva} ${anel.amostrasCurva === 1 ? "anel observado" : "anéis observados"}.`] : []),
+        ...(anel.amostrasCurva ? [`${anel.estimado ? "Curva provisória" : "Curva de atributos"} baseada em ${anel.amostrasCurva} ${anel.amostrasCurva === 1 ? "anel observado" : "anéis observados"}.`] : []),
         `Onde conseguir: ${anel.obtencao || "Chefes / Forja"}`,
         `Efeito: ${anel.efeito || "Atributos brutos por nível."}`,
       ],

@@ -4,6 +4,7 @@ import {
   catalogoAneis,
   catalogoArmas,
   catalogoConjuntos,
+  catalogoEscalasPecas,
   catalogoTemasZona,
   dadosClasses,
 } from "../src/dados.mjs";
@@ -202,11 +203,13 @@ function auditarBundleContraLocal(bundle) {
   resumo.aneisEspeciais = { jogo: todosAneis.length, novos: novosAneis };
 
   // 6. Calibração pendente
-  const pendentesCurva = Object.entries(catalogoConjuntos)
-    .filter(([, c]) => Boolean(c.curvaReferencia))
-    .map(([k, c]) => `${k} (ref: ${c.curvaReferencia})`);
+  const pendentesCurva = Object.entries(catalogoConjuntos).flatMap(([k, c]) => {
+    if (!c.curvaReferencia) return [];
+    const semCurva = [c.armaKind, c.elmoKind, c.armaduraKind].filter((kind) => !catalogoEscalasPecas[kind]);
+    return semCurva.length ? [`${k} (sem dados: ${semCurva.join(", ")}; ref: ${c.curvaReferencia})`] : [];
+  });
   const aneisEstimados = Object.entries(catalogoAneis)
-    .filter(([, a]) => Boolean(a.estimado))
+    .filter(([, a]) => a.estimado || !a.escalaPorNivel)
     .map(([look, a]) => `look ${look} (${a.nome})`);
   resumo.calibracaoPendente = { conjuntos: pendentesCurva, aneis: aneisEstimados };
 

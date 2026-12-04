@@ -68,7 +68,23 @@
       <p class="intro-descricao">Entenda seu personagem, planeje melhorias e acompanhe as lives.</p>
     </div>
 
-    <aside class="aviso-recalibracao" aria-label="Novidades da forja Celestial e da Tumba">
+    <aside class="aviso-recalibracao" aria-label="Atualizações recentes do RiftStream">
+      <p class="aviso-recalibracao-resumo">
+        <strong>Na atualização de 04/12</strong>, os inimigos da Tumba do Faraó ficaram com 10% menos vida e defesa e 5% mais ataque. O jogo também adicionou a opção de vincular contas Twitch e Kick.
+      </p>
+      <details class="detalhes-recalibracao">
+        <summary>Ver novidades de 04/12</summary>
+        <ul class="detalhes-recalibracao-lista">
+          <li>Em <strong>Integrações</strong>, escolha qual conta será a principal. Seus personagens, itens, cristais e VIP ficam vinculados à conta que os possui. Entrar por qualquer uma das plataformas abre a conta principal. A outra fica guardada e volta a ser independente se você desvincular. O nick usado no <code>$jogar</code> aparece no overlay e nos avisos do bot. Contas de streamer ainda ficam fora do recurso.</li>
+          <li>Com a <strong>Fúria da onda</strong>, os inimigos ganham dano e velocidade e perdem vida e defesa conforme a onda se arrasta. O primeiro acúmulo vem aos 55s nas zonas normais e aos 50s nas raids.</li>
+          <li>Se o jogador sorteado estiver com o <strong>baú cheio</strong>, o item é sorteado novamente entre os jogadores do grupo com espaço. O chat anuncia quem recebeu.</li>
+          <li>A partir da <strong>zona 25</strong>, qualquer chefe de zona pode derrubar arma, elmo ou armadura Celestial da classe de quem recebe o drop. No Dojo Sakura, os chefes já podem derrubar essas peças a partir da zona 20.</li>
+          <li>Na tela do <strong>Personagem</strong>, o nome da raid em andamento aparece no lugar da zona e onda da live.</li>
+          <li>No <strong>Mercado</strong>, use o filtro <em>Itens de raid</em> para Casulos e Escaravelhos. O anúncio mostra o item específico. Arcano também está disponível no filtro de raridade.</li>
+          <li>Abra <strong>Gemas e Sigilos</strong> no inventário para consultar os sigilos guardados e equipados.</li>
+          <li>Nas configurações do <strong>overlay</strong>, dá para desligar as auras dos personagens e as partículas dos golpes para aliviar a renderização.</li>
+        </ul>
+      </details>
       <p class="aviso-recalibracao-resumo">
         <strong>Balanceamento de 02/12:</strong> a Cidade Mecânica agora usa −35% de HP e −30% de ATK em relação à curva base. O Dojo Sakura recebeu −25% de HP, −15% de DEF e +15% de ATK. Após a onda acumulada 70, a vida dos chefes cresce 5% por onda. O vapor tem intervalo mínimo de 0,4 s por herói, mesmo com várias nuvens.
       </p>
@@ -79,7 +95,6 @@
         <summary>Ver a receita Celestial e as novidades da raid</summary>
         <ul class="detalhes-recalibracao-lista">
           <li><strong>Anel Celestial:</strong> a tentativa usa 4 anéis Arcanos do mesmo tipo, tem 20% de chance base e pode receber bônus de Gelo e pergaminho. O resultado tem nível mínimo 140. Se falhar, os anéis e o ouro são perdidos.</li>
-          <li><strong>Armas, elmos e armaduras Celestiais:</strong> continuam vindo dos chefes do Dojo Sakura a partir da zona 20.</li>
           <li><strong>Tumba do Faraó Eterno:</strong> o Escaravelho de Ouro de Neferkhet cai raramente de chefes e abre o lobby. Entre com <code>$raid CÓDIGO</code> no chat. São 5 ondas, com Neferkhet em 3 formas no final.</li>
           <li><strong>Prêmios da Tumba:</strong> Anel do Olho de Hórus, Anel do Ankh de Ísis e Aura Areias do Tempo.</li>
         </ul>
@@ -428,6 +443,7 @@
               <li><strong>Como todo mundo entra (<code>$raid CÓDIGO</code>):</strong> quando o Casulo é usado, aparece uma fogueira e um <strong>código na tela da live</strong>. Todo mundo que quiser lutar — até quem já estava na live com <code>$jogar</code> — precisa digitar <code>$raid CÓDIGO</code> no chat antes do tempo acabar. Se não juntar o mínimo de jogadores, a Raid é cancelada e o Casulo volta para quem usou.</li>
               <li><strong>Quem não entra continua lutando? Por que parece que "desconectou todo mundo"?</strong> Ninguém é desconectado! Enquanto a Raid rola, <strong>a fase normal da live fica pausada</strong> e a tela mostra <strong>só quem digitou <code>$raid CÓDIGO</code></strong>. Quem estava ausente (AFK) fica escondido só durante as 4 ondas da Raid; assim que ela acaba, a live volta exatamente para a mesma Zona e Onda de antes e todo mundo reaparece.</li>
               <li><strong>Ondas e revives:</strong> são 4 ondas, com a Rainha Ixtharra na última. Entre ondas, os vivos recuperam até 30% da vida máxima. Quem cai precisa de uma habilidade ou item de revive.</li>
+              <li>Na configuração padrão, os lacaios ganham o primeiro acúmulo de <strong>Fúria da Onda</strong> após 50 s e outro a cada 10 s. Cada acúmulo multiplica ATK por 1,08, velocidade de ataque por 1,03, vida máxima por 0,97 e defesa por 0,96. Chefes seguem as próprias mecânicas.</li>
               <li><strong>Dificuldade e participantes:</strong> o patch de 20/11 aproximou a dificuldade entre lives de potenciais diferentes. O servidor envia o nível da Raid ao overlay. Esse nível afeta HP, ATK e DEF dos inimigos.</li>
               <li><strong>Efeito do tamanho do grupo:</strong> a contagem é fixada no início da primeira onda. No padrão do cliente, a vida usa a escala normal de grupo e um multiplicador extra de 8% por participante além do primeiro. Mais gente também pode trazer mais aranhas. Para o mesmo inimigo no mesmo nível, a quantidade de participantes só muda o HP, não o ATK ou a DEF. O servidor pode ajustar os multiplicadores.</li>
               <li><strong>Rainha e resultado:</strong> a Rainha pode iniciar a fuga ao chegar a 82%, 55% e 26% de vida. Durante a fuga fica fora da seleção de alvos e não recebe dano. Ao voltar pela esquerda, o impacto causa 1,6× ATK e pode atordoar por 1 s. No fim, o resumo da Raid destaca dano causado, dano recebido, cura e DPS.</li>
@@ -440,6 +456,8 @@
           <summary class="sumario-glossario-global">Como funciona a Raid Tumba do Faraó Eterno</summary>
           <div class="painel-glossario-interno">
             <p>Use o <strong>Escaravelho de Ouro de Neferkhet</strong>, drop raro de chefes de zona, para abrir o lobby. Entre com <code>$raid CÓDIGO</code> no chat da live.</p>
+            <p><strong>Balanceamento de 04/12.</strong> Para o mesmo nível de raid, grupo e configuração, lacaios e chefes têm 10% menos vida, 10% menos defesa e 5% mais ataque que no cliente anterior.</p>
+            <p><strong>Fúria da Onda.</strong> Na configuração padrão, os lacaios ganham o primeiro acúmulo aos 50 s e outro a cada 10 s. Por acúmulo, ganham 8% de ATK e 3% de velocidade de ataque e perdem 3% de vida máxima e 4% de defesa, de forma multiplicativa.</p>
             <ol>
               <li><strong>Antecâmara.</strong> Escaravelhos, múmias, cobras de emboscada e saqueadores à distância.</li>
               <li><strong>Salão das Colunas.</strong> Ushabtis seguram a frente, gatos de Bastet atacam a retaguarda e cada Sacerdote Necromante pode reviver uma múmia uma vez. O mini-chefe é o Escorpião de Serket.</li>

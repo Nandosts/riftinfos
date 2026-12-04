@@ -10,6 +10,7 @@ import {
   nomesClasses,
   nomesRaridade,
   nomesSlots,
+  obtencaoEquipamentoCelestial,
 } from "../dados.mjs";
 import {
   escaparHtml,
@@ -542,15 +543,20 @@ function construirModoFichaVisualHtml(
   const infoArmaAtiva = ehArma && kindAtivo ? catalogoArmas[kindAtivo] : null;
   const infoKindOficialAtivo = kindAtivo ? window.RiftSprites?.catalogoKindsOficial?.[kindAtivo] : null;
   const infoAnelAtivo = ehAnel && Number(itemAtivo.look) ? catalogoAneis[Number(itemAtivo.look)] : null;
+  const ehPecaConjuntoCelestial = infoSetAtivo?.raridadePadrao === 8;
+  const efeitoOficialAtivo = ehPecaConjuntoCelestial
+    ? infoKindOficialAtivo?.effect?.replace(/^Celestial \(Dojo Sakura, cai só dos chefes do Dojo, raríssimo\)\.\s*/u, "")
+    : infoKindOficialAtivo?.effect;
+  const textoObtencaoPecaAtiva = ehPecaConjuntoCelestial ? obtencaoEquipamentoCelestial : infoAnelAtivo?.obtencao;
   const textoPassivaPecaAtiva = ehAnel
     ? (infoAnelAtivo?.efeito || "Sem efeito passivo especial.")
-    : (infoArmaAtiva?.efeito?.texto || infoArmaAtiva?.notaSkill || infoKindOficialAtivo?.effect || "");
+    : (infoArmaAtiva?.efeito?.texto || infoArmaAtiva?.notaSkill || efeitoOficialAtivo || "");
   const kindReferencia = kindAtivo && !catalogoEscalasPecas[kindAtivo] ? curvasReferenciaPecas.get(kindAtivo) : null;
   const escPecaAtiva = ehAnel
     ? infoAnelAtivo?.escalaPorNivel
     : (kindAtivo ? catalogoEscalasPecas[kindReferencia || kindAtivo] : null);
-  const rotuloFonteCurva = ehAnel && infoAnelAtivo?.estimado
-    ? "perfil estimado da Raid"
+  const rotuloFonteCurva = ehAnel && infoAnelAtivo?.amostrasCurva
+    ? `${infoAnelAtivo.estimado ? "provisória com" : "baseada em"} ${infoAnelAtivo.amostrasCurva} ${infoAnelAtivo.amostrasCurva === 1 ? "anel observado" : "anéis observados"}`
     : kindReferencia
       ? `emprestada de ${infoSetAtivo ? catalogoConjuntos[infoSetAtivo.curvaReferencia]?.nome || "outra peça" : "outra peça"}`
     : escPecaAtiva?.nivelAmostra
@@ -581,7 +587,7 @@ function construirModoFichaVisualHtml(
           </div>
         ` : ""}
         ${textoPassivaPecaAtiva ? `<div class="rs-icard-lore-ef">★ ${escaparHtml(textoPassivaPecaAtiva)}</div>` : ""}
-        ${infoAnelAtivo?.obtencao ? `<div class="small muted" style="margin-top:4px;">📍 <strong>Como conseguir:</strong> ${escaparHtml(infoAnelAtivo.obtencao)}</div>` : ""}
+        ${textoObtencaoPecaAtiva ? `<div class="small muted" style="margin-top:4px;">📍 <strong>Como conseguir:</strong> ${escaparHtml(textoObtencaoPecaAtiva)}</div>` : ""}
         ${kindReferencia ? '<p class="note small"><strong>Faltam dados desta peça.</strong> Ao estimar os atributos, o simulador usa a curva de outro conjunto.</p>' : ""}
         ${textoCurvaPecaAtiva ? `<div class="small muted" style="margin-top:2px;">📊 ${escaparHtml(textoCurvaPecaAtiva)}</div>` : ""}
       </div>

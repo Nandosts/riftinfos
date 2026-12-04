@@ -1,5 +1,5 @@
 import { RARIDADES_ALQUIMIA } from "./alquimia.mjs";
-import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade } from "./dados.mjs";
+import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade, obtencaoEquipamentoCelestial } from "./dados.mjs";
 
 const armasAvulsas = {
   bombbow: "archer",
@@ -29,8 +29,8 @@ const tiersGema = ["Lasca", "Comum", "Lapidada", "Perfeita", "Suprema", "Prismá
 
 export function montarCatalogoWiki(kinds = {}) {
   const equipamentos = new Map();
-  const adicionar = (kind, slot, nome, classe, rarity, conjunto, detalhe) => {
-    equipamentos.set(kind, { id: kind, kind, slot, nome, classe, rarity, conjunto, detalhe });
+  const adicionar = (kind, slot, nome, classe, rarity, conjunto, detalhe, obtencao) => {
+    equipamentos.set(kind, { id: kind, kind, slot, nome, classe, rarity, conjunto, detalhe, obtencao });
   };
 
   for (const conjunto of Object.values(catalogoConjuntos)) {
@@ -38,7 +38,8 @@ export function montarCatalogoWiki(kinds = {}) {
       const kind = conjunto[chave + "Kind"];
       const arma = slot === "weapon" ? catalogoArmas[kind] : null;
       adicionar(kind, slot, kinds[kind]?.label || conjunto[chave + "Nome"], conjunto.classe, conjunto.raridadePadrao,
-        conjunto.nome, arma?.efeito?.texto || arma?.notaSkill);
+        conjunto.nome, arma?.efeito?.texto || arma?.notaSkill,
+        conjunto.raridadePadrao === 8 ? obtencaoEquipamentoCelestial : undefined);
     }
   }
   for (const [kind, arma] of Object.entries(catalogoArmas)) {
