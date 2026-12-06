@@ -17,6 +17,24 @@
   padding: 14px 16px;
 }
 
+.tl-aviso-curvas {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.tl-aviso-curvas h2 {
+  margin: 0 0 4px;
+  color: var(--gold);
+  font-size: 1.05rem;
+}
+
+.tl-aviso-curvas p {
+  margin: 0;
+}
+
 .tl-grupo-botoes {
   display: flex;
   flex-wrap: wrap;
