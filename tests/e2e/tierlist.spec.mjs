@@ -17,10 +17,10 @@ test.describe("Tier List (funcional completo)", () => {
     const ficha = page.locator("#tierlist-detalhe");
     const total = ficha.locator(".tl-ficha-total strong");
     const fcManual = await total.textContent();
-    await page.click('[data-tl-modo="fc-otimizado"]');
+    await page.getByRole("button", { name: 'FC com "melhores" gemas', exact: true }).click();
     await expect(avisoFc).toBeVisible();
     await expect(page.locator("#tierlist-descricao-modo")).toContainText("115%");
-    await expect(ficha).toContainText("FC COM MELHORES GEMAS");
+    await expect(ficha).toContainText('FC COM "MELHORES" GEMAS');
     await expect(ficha.locator('[data-tl-slot="weapon"]')).toContainText("Prismática");
     await expect(ficha.locator("[data-tl-gem-btn]")).toHaveCount(0);
     const fcT6 = await total.textContent();

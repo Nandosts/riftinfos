@@ -94,7 +94,7 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
           </div>
           <p class="note small">${rotuloEquipamento}</p>
           <div class="rs-htile fc tl-ficha-total">
-            <span>${modo === "dps" ? "DPS ESTIMADO" : otimizado ? "FC COM MELHORES GEMAS" : "FC SIMULADO"}</span>
+            <span>${modo === "dps" ? "DPS ESTIMADO" : otimizado ? 'FC COM "MELHORES" GEMAS' : "FC SIMULADO"}</span>
             <strong>${modo === "dps" ? `${inteiro(dps)} /s` : `${inteiro(fc)} FC`}</strong>
             ${modo === "dps" ? '<small>Alvo único sem defesa</small>' : `<small class="rs-fc-delta pos">+${inteiro(fc - fcBase)} sobre o personagem sem equipamento (${inteiro(fcBase)} FC)</small>`}
           </div>
