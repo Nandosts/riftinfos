@@ -1,4 +1,4 @@
-import { catalogoEscalasPecas, catalogoSigilos, curvasReferenciaPecas, dadosClasses, nomesClasses, nomesPecasConjunto, nomesSlots } from "./dados.mjs";
+import { catalogoArmas, catalogoEscalasPecas, catalogoSigilos, curvasReferenciaPecas, dadosClasses, nomesClasses, nomesPecasConjunto, nomesSlots } from "./dados.mjs";
 import { escaparHtml, formatadorDecimal1, formatadorDecimal2, formatadorInteiro } from "./formato.mjs";
 import { construirEditorEngastes } from "./simulador/engastes.mjs";
 
@@ -20,18 +20,29 @@ function resumirGemas(gemas) {
   return Array.from(quantidades, ([nome, total]) => `${total}× ${nome}`).join(" · ");
 }
 
+function descricaoArma({ slot, kind }) {
+  if (slot !== "weapon") return "";
+  const original = window.RiftSprites?.catalogoKindsOficial?.[kind]?.effect
+    ?.replace(/^(?:Celestial \([^)]*\)\.\s*)?(?:Conjunto [^.]+\.\s*)?/u, "").trim();
+  const arma = catalogoArmas[kind];
+  const descricao = original || arma?.efeito?.texto || arma?.notaSkill;
+  if (!descricao) return "";
+  return `<p class="small tl-peca-habilidade"><strong>${original ? "Descrição original da arma." : "Habilidade."}</strong> ${escaparHtml(descricao)}</p>`;
+}
+
 function notaCurvaPeca(kind) {
   const escala = catalogoEscalasPecas[kind];
   const referencia = nomesPecasConjunto.get(curvasReferenciaPecas.get(kind));
   if (!escala && referencia) {
-    return `<p class="note small"><strong>Faltam dados desta peça.</strong> Estimativa pela curva de ${escaparHtml(referencia)}.</p>`;
+    return `<p class="note small tl-peca-curva-provisoria"><strong>Faltam dados desta peça.</strong> Estimativa pela curva de ${escaparHtml(referencia)}.</p>`;
   }
   if (escala?.nivelAmostra) {
-    return `<p class="note small">Curva provisória baseada em 1 peça observada no Nv. ${escala.nivelAmostra}.</p>`;
+    return `<p class="note small tl-peca-curva-provisoria">Curva provisória baseada em 1 peça observada no Nv. ${escala.nivelAmostra}.</p>`;
   }
   if (escala?.amostrasCurva) {
-    const fonte = escala.amostrasCurva < 3 ? "Curva provisória" : "Curva";
-    return `<p class="note small">${fonte} baseada em ${escala.amostrasCurva} peças observadas.</p>`;
+    const provisoria = escala.amostrasCurva < 3;
+    const fonte = provisoria ? "Curva provisória" : "Curva";
+    return `<p class="note small${provisoria ? " tl-peca-curva-provisoria" : ""}">${fonte} baseada em ${escala.amostrasCurva} peças observadas.</p>`;
   }
   return "";
 }
@@ -127,6 +138,7 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
                     <strong>${escaparHtml(peca.name)}</strong>
                   </div>
                 </div>
+                ${descricaoArma(peca)}
                 ${notaCurvaPeca(peca.kind)}
                 ${otimizado ? `<p class="small"><strong>Gemas.</strong> ${escaparHtml(resumirGemas(peca.gems))}</p>` : ""}
                 ${listaAtributos([
@@ -141,7 +153,7 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
           ${construirEditorEngastes({
             item: pecaAtiva, chavePeca: slotAtivo, engaste: engasteAtivo, prefixo: "tl", rolagem: 1,
           })}`}
-          ${item.curvaEstimada && item.categoria === "ring" ? '<p class="note small">Atributos do anel estimados para o nível de referência.</p>' : ""}
+          ${item.curvaEstimada && item.categoria === "ring" ? '<p class="note small tl-peca-curva-provisoria">Atributos do anel estimados para o nível de referência.</p>' : ""}
         </section>
       </div>
     </div>

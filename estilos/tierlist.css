@@ -422,6 +422,14 @@
   overflow-wrap: anywhere;
 }
 
+.tl-ficha-fc .tl-peca-habilidade {
+  margin-block: 8px;
+}
+
+.tl-peca-curva-provisoria {
+  color: var(--gold);
+}
+
 .tl-ficha-atributos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));

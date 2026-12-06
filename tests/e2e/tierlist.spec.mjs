@@ -46,6 +46,12 @@ test.describe("Tier List (funcional completo)", () => {
     await expect(ficha.locator('[data-tl-slot="helmet"]')).toContainText("Menpō Onikiri");
     await page.click('[data-tl-card="set_dojocle"]');
     await expect(ficha.locator('[data-tl-slot="helmet"]')).toContainText("Menpō Onikiri");
+    await page.click('[data-tl-card="set_dojoarc"]');
+    const armaShinobi = ficha.locator('[data-tl-slot="weapon"]');
+    const habilidade = armaShinobi.locator(".tl-peca-habilidade");
+    await expect(habilidade).toContainText("a cada 8 s faz chover doze lâminas em inimigos sorteados");
+    await expect(habilidade).not.toContainText("cai só dos chefes");
+    await expect(armaShinobi.locator(".tl-peca-habilidade + .tl-peca-curva-provisoria")).toContainText("Curva provisória");
     await page.selectOption("#tierlist-anel-referencia", "0");
     await page.click('[data-tl-modo="fc"]');
     await page.click('[data-tl-card="set_seraphgold"]');
