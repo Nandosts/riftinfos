@@ -4,7 +4,12 @@ import { prepararPagina, verificarCanvasComSprite, verificarSemOverflowHorizonta
 test.describe("Tier List (funcional completo)", () => {
   test("FC com melhores gemas otimiza as peças por build e preserva o cenário manual", async ({ page }) => {
     await prepararPagina(page, "/tierlist.html");
+    const avisoFc = page.locator("#tierlist-aviso-fc");
+    await expect(avisoFc).toBeHidden();
+    await page.click('[data-tl-modo="dps"]');
+    await expect(avisoFc).toBeHidden();
     await page.click('[data-tl-modo="fc"]');
+    await expect(avisoFc).toBeVisible();
     await expect(page.locator("#tierlist-descricao-modo")).toContainText("Projeção de FC");
     await expect(page.locator("#tierlist-descricao-modo")).toContainText("100%");
     await expect(page.locator("#tierlist-controles-fc")).toContainText("140 em cada atributo");
@@ -13,6 +18,7 @@ test.describe("Tier List (funcional completo)", () => {
     const total = ficha.locator(".tl-ficha-total strong");
     const fcManual = await total.textContent();
     await page.click('[data-tl-modo="fc-otimizado"]');
+    await expect(avisoFc).toBeVisible();
     await expect(page.locator("#tierlist-descricao-modo")).toContainText("115%");
     await expect(ficha).toContainText("FC COM MELHORES GEMAS");
     await expect(ficha.locator('[data-tl-slot="weapon"]')).toContainText("Prismática");

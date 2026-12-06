@@ -20,6 +20,7 @@ import { otimizarGemasFc } from "./tierlist-gemas-fc.mjs";
 const containerTabela = document.querySelector("#tierlist-tabela");
 const containerDetalhe = document.querySelector("#tierlist-detalhe");
 const descricaoModo = document.querySelector("#tierlist-descricao-modo");
+const avisoFc = document.querySelector("#tierlist-aviso-fc");
 const controlesFc = document.querySelector("#tierlist-controles-fc");
 const filtroRaridade = document.querySelector("#tierlist-raridade");
 const buscaItem = document.querySelector("#tierlist-busca");
@@ -534,6 +535,7 @@ function renderizarTabela() {
       : "Tier List opinativa com foco em chefes e Raids. A ordem considera proteção, revive, controle e dano. No filtro Armas avulsas, a nota considera a habilidade da arma equipada.";
   }
   if (controlesFc) controlesFc.hidden = modoAtual === "utilidade";
+  if (avisoFc) avisoFc.hidden = modoAtual !== "fc" && modoAtual !== "fc-otimizado";
   if (controleTierOtimizado) controleTierOtimizado.hidden = modoAtual !== "fc-otimizado";
   if (filtroArmas) filtroArmas.hidden = modoAtual !== "utilidade";
 
