@@ -9,6 +9,7 @@ import {
   coresRaridade,
   nomesClasses,
   nomesRaridade,
+  nomesPecasConjunto,
   nomesSlots,
   obtencaoEquipamentoCelestial,
 } from "../dados.mjs";
@@ -558,7 +559,7 @@ function construirModoFichaVisualHtml(
   const rotuloFonteCurva = ehAnel && infoAnelAtivo?.amostrasCurva
     ? `${infoAnelAtivo.estimado ? "provisória com" : "baseada em"} ${infoAnelAtivo.amostrasCurva} ${infoAnelAtivo.amostrasCurva === 1 ? "anel observado" : "anéis observados"}`
     : kindReferencia
-      ? `emprestada de ${infoSetAtivo ? catalogoConjuntos[infoSetAtivo.curvaReferencia]?.nome || "outra peça" : "outra peça"}`
+      ? `emprestada de ${nomesPecasConjunto.get(kindReferencia) || "outra peça"}`
     : escPecaAtiva?.nivelAmostra
       ? `estimativa com 1 peça observada no Nv. ${escPecaAtiva.nivelAmostra}`
     : escPecaAtiva?.amostrasCurva

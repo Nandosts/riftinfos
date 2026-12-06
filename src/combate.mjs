@@ -170,26 +170,28 @@ function inferirAtributosBase(perfil) {
   return { str, vit, def, agi, luk };
 }
 
-function calcularStatusSimulados(classe, nivel, atributos, listaItens) {
+function calcularStatusSimulados(classe, nivel, atributos, listaItens, {
+  arredondar = true,
+  totais = agregarItens(listaItens),
+} = {}) {
   const dados = dadosClasses[classe] || dadosClasses.cleric;
   const r = Math.max(0, nivel - 1);
-  const { fixos, gemasFixas, gemasPercent, multConjuntos, critConjunto } =
-    agregarItens(listaItens);
+  const { fixos, gemasFixas, gemasPercent, multConjuntos, critConjunto } = totais;
 
-  const atk =
-    Math.round(
-      (dados.base.atk +
-        dados.growth.atk * r +
-        atributos.str * 1.5 +
-        fixos.atk +
-        gemasFixas.atk) *
-        (1 + atributos.str * 0.015) *
-        multConjuntos.atk *
-        (1 + gemasPercent.atk / 1000.0) *
-        10
-    ) / 10;
+  const precisao = (valor, fator) => arredondar ? Math.round(valor * fator) / fator : valor;
+  const atk = precisao(
+    (dados.base.atk +
+      dados.growth.atk * r +
+      atributos.str * 1.5 +
+      fixos.atk +
+      gemasFixas.atk) *
+      (1 + atributos.str * 0.015) *
+      multConjuntos.atk *
+      (1 + gemasPercent.atk / 1000.0),
+    10
+  );
 
-  const maxHp = Math.round(
+  const maxHp = precisao(
     (dados.base.hp +
       dados.growth.hp * r +
       atributos.vit * 10.0 +
@@ -197,30 +199,29 @@ function calcularStatusSimulados(classe, nivel, atributos, listaItens) {
       gemasFixas.hp) *
       (1 + atributos.vit * 0.015) *
       multConjuntos.hp *
-      (1 + gemasPercent.hp / 1000.0)
+      (1 + gemasPercent.hp / 1000.0),
+    1
   );
 
-  const def =
-    Math.round(
-      (dados.base.def +
-        dados.growth.def * r +
-        atributos.def * 0.8 +
-        fixos.def +
-        gemasFixas.def) *
-        (1 + atributos.def * 0.015) *
-        multConjuntos.def *
-        (1 + gemasPercent.def / 1000.0) *
-        10
-    ) / 10;
+  const def = precisao(
+    (dados.base.def +
+      dados.growth.def * r +
+      atributos.def * 0.8 +
+      fixos.def +
+      gemasFixas.def) *
+      (1 + atributos.def * 0.015) *
+      multConjuntos.def *
+      (1 + gemasPercent.def / 1000.0),
+    10
+  );
 
-  const aspd =
-    Math.round(
-      dados.base.aspd *
-        (1 + atributos.agi * 0.02) *
-        (1 + (fixos.spd + gemasFixas.spd) / 100.0) *
-        multConjuntos.spd *
-        100
-    ) / 100;
+  const aspd = precisao(
+    dados.base.aspd *
+      (1 + atributos.agi * 0.02) *
+      (1 + (fixos.spd + gemasFixas.spd) / 100.0) *
+      multConjuntos.spd,
+    100
+  );
 
   const critBruto =
     5.0 +
@@ -228,8 +229,8 @@ function calcularStatusSimulados(classe, nivel, atributos, listaItens) {
     fixos.crit +
     gemasFixas.crit +
     critConjunto;
-  const crit = Math.min(60.0, Math.round(critBruto * 10) / 10);
-  const critDmg = Math.round(Math.max(0, critBruto - 60.0) * 0.03 * 1000) / 1000;
+  const crit = Math.min(60.0, precisao(critBruto, 10));
+  const critDmg = precisao(Math.max(0, critBruto - 60.0) * 0.03, 1000);
 
   return { atk, maxHp, def, aspd, crit, critDmg };
 }

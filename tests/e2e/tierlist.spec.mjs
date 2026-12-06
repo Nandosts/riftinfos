@@ -2,6 +2,75 @@ import { test, expect } from "@playwright/test";
 import { prepararPagina, verificarCanvasComSprite, verificarSemOverflowHorizontal } from "./helpers/ambiente.mjs";
 
 test.describe("Tier List (funcional completo)", () => {
+  test("FC com melhores gemas otimiza as peças por build e preserva o cenário manual", async ({ page }) => {
+    await prepararPagina(page, "/tierlist.html");
+    await page.click('[data-tl-modo="fc"]');
+    await expect(page.locator("#tierlist-descricao-modo")).toContainText("Projeção de FC");
+    await expect(page.locator("#tierlist-descricao-modo")).toContainText("100%");
+    await expect(page.locator("#tierlist-controles-fc")).toContainText("140 em cada atributo");
+    await page.click('[data-tl-card="set_seraphgold"]');
+    const ficha = page.locator("#tierlist-detalhe");
+    const total = ficha.locator(".tl-ficha-total strong");
+    const fcManual = await total.textContent();
+    await page.click('[data-tl-modo="fc-otimizado"]');
+    await expect(page.locator("#tierlist-descricao-modo")).toContainText("115%");
+    await expect(ficha).toContainText("FC COM MELHORES GEMAS");
+    await expect(ficha.locator('[data-tl-slot="weapon"]')).toContainText("Prismática");
+    await expect(ficha.locator("[data-tl-gem-btn]")).toHaveCount(0);
+    const fcT6 = await total.textContent();
+    const nivel = page.locator("#tierlist-nivel-item");
+    await nivel.fill("420");
+    await nivel.press("Enter");
+    await expect(ficha.locator('[data-tl-slot="weapon"]')).toContainText("Nv. 420");
+    await expect(total).not.toHaveText(fcT6);
+    await nivel.fill("300");
+    await nivel.press("Enter");
+    await expect(total).toHaveText(fcT6);
+    await page.selectOption("#tierlist-tier-otimizado", "5");
+    await expect(ficha.locator('[data-tl-slot="weapon"]')).toContainText("Suprema");
+    await expect(total).not.toHaveText(fcT6);
+    await page.selectOption("#tierlist-anel-referencia", "23");
+    await expect(ficha.locator('[data-tl-slot="ring"]')).toContainText("Topázio");
+    await page.click('[data-tl-cat="ring"]');
+    await page.click('[data-tl-card="ring_23"]');
+    await expect(ficha.locator("[data-tl-slot]")).toHaveCount(1);
+    await page.click('[data-tl-cat="todos"]');
+    await page.click('[data-tl-card="set_dojocle2"]');
+    await expect(ficha.locator('[data-tl-slot="weapon"]')).toContainText("Naginata do Sōhei Celestial");
+    await expect(ficha.locator('[data-tl-slot="helmet"]')).toContainText("Menpō Onikiri");
+    await page.click('[data-tl-card="set_dojocle"]');
+    await expect(ficha.locator('[data-tl-slot="helmet"]')).toContainText("Menpō Onikiri");
+    await page.selectOption("#tierlist-anel-referencia", "0");
+    await page.click('[data-tl-modo="fc"]');
+    await page.click('[data-tl-card="set_seraphgold"]');
+    await expect(total).toHaveText(fcManual);
+  });
+
+  test("nível dos itens recalcula FC, gemas e anel isolado e pode ser restaurado", async ({ page }) => {
+    await prepararPagina(page, "/tierlist.html");
+    await page.click('[data-tl-modo="fc"]');
+    const card = page.locator('[data-tl-card="set_seraphgold"]');
+    await card.click();
+    const ficha = page.locator("#tierlist-detalhe");
+    const badge = card.locator(".tl-card-tag");
+    const fcInicial = await badge.textContent();
+    const gema = ficha.locator('[data-tl-selecionar-engaste="0"]');
+    const gemaInicial = await gema.getAttribute("title");
+    const nivel = page.locator("#tierlist-nivel-item");
+    await nivel.fill("450");
+    await nivel.press("Enter");
+    await expect(ficha.locator("[data-tl-slot]")).toHaveCount(3);
+    await expect(ficha.locator('[data-tl-slot="armor"]')).toContainText("Nv. 450");
+    await expect(gema).not.toHaveAttribute("title", gemaInicial);
+    await expect(badge).not.toHaveText(fcInicial);
+    await page.click('[data-tl-cat="ring"]');
+    await page.click('[data-tl-card="ring_23"]');
+    await expect(ficha.locator('[data-tl-slot="ring"]')).toContainText("Nv. 450");
+    await page.click("#tierlist-restaurar-fc");
+    await expect(nivel).toHaveValue("300");
+    await expect(ficha.locator('[data-tl-slot="ring"]')).toContainText("Nv. 300");
+  });
+
   test("recompensas e chave da Tumba no catálogo", async ({ page }) => {
     await prepararPagina(page, "/wiki/index.html");
     for (const [id, nome] of [

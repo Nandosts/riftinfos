@@ -41,6 +41,10 @@
   font-size: 0.82rem;
 }
 
+#tierlist-nivel-item {
+  width: 6rem;
+}
+
 .tl-btn {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text);

@@ -1,4 +1,4 @@
-import { catalogoEscalasPecas, catalogoSigilos, curvasReferenciaPecas, dadosClasses, nomesClasses, nomesSlots } from "./dados.mjs";
+import { catalogoEscalasPecas, catalogoSigilos, curvasReferenciaPecas, dadosClasses, nomesClasses, nomesPecasConjunto, nomesSlots } from "./dados.mjs";
 import { escaparHtml, formatadorDecimal1, formatadorDecimal2, formatadorInteiro } from "./formato.mjs";
 import { construirEditorEngastes } from "./simulador/engastes.mjs";
 
@@ -14,10 +14,17 @@ function listaAtributos(atributos) {
   `).join("")}</dl>`;
 }
 
+function resumirGemas(gemas) {
+  const quantidades = new Map();
+  for (const { name } of gemas) quantidades.set(name, (quantidades.get(name) ?? 0) + 1);
+  return Array.from(quantidades, ([nome, total]) => `${total}× ${nome}`).join(" · ");
+}
+
 function notaCurvaPeca(kind) {
   const escala = catalogoEscalasPecas[kind];
-  if (!escala && curvasReferenciaPecas.has(kind)) {
-    return '<p class="note small"><strong>Faltam dados desta peça.</strong> Os atributos são estimados pela curva de outro conjunto.</p>';
+  const referencia = nomesPecasConjunto.get(curvasReferenciaPecas.get(kind));
+  if (!escala && referencia) {
+    return `<p class="note small"><strong>Faltam dados desta peça.</strong> Estimativa pela curva de ${escaparHtml(referencia)}.</p>`;
   }
   if (escala?.nivelAmostra) {
     return `<p class="note small">Curva provisória baseada em 1 peça observada no Nv. ${escala.nivelAmostra}.</p>`;
@@ -58,6 +65,7 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
   const slots = ["weapon", "helmet", "armor", "ring"];
   const pecaAtiva = itens.find((peca) => peca.slot === slotAtivo);
   const retrato = retratosExportados[item.id];
+  const otimizado = modo === "fc-otimizado";
   return `
     <div class="tl-ficha-fc">
       <h3 class="tl-detalhe-titulo">${escaparHtml(item.nome)}</h3>
@@ -75,11 +83,10 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
           </div>
           <p class="note small">${rotuloEquipamento}</p>
           <div class="rs-htile fc tl-ficha-total">
-            <span>${modo === "dps" ? "DPS ESTIMADO" : "FC SIMULADO"}</span>
+            <span>${modo === "dps" ? "DPS ESTIMADO" : otimizado ? "FC COM MELHORES GEMAS" : "FC SIMULADO"}</span>
             <strong>${modo === "dps" ? `${inteiro(dps)} /s` : `${inteiro(fc)} FC`}</strong>
             ${modo === "dps" ? '<small>Alvo único sem defesa</small>' : `<small class="rs-fc-delta pos">+${inteiro(fc - fcBase)} sobre o personagem sem equipamento (${inteiro(fcBase)} FC)</small>`}
           </div>
-          ${item.conjuntoReferencia ? `<p class="note small">Peças sem amostra usam estimativas pela curva do conjunto ${escaparHtml(item.conjuntoReferencia)}. Os bônus de conjunto são os de ${escaparHtml(item.nome)}.</p>` : ""}
           ${item.bonusConjunto ? `<div class="rs-set-box">${item.bonusConjunto.map(bonus => `<div class="small on">${escaparHtml(bonus)}</div>`).join("")}</div>` : ""}
           <h3 class="rs-equipado-title">Equipado</h3>
           <div class="rs-slots4">
@@ -121,6 +128,7 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
                   </div>
                 </div>
                 ${notaCurvaPeca(peca.kind)}
+                ${otimizado ? `<p class="small"><strong>Gemas.</strong> ${escaparHtml(resumirGemas(peca.gems))}</p>` : ""}
                 ${listaAtributos([
                   ["ATK", peca.atk], ["HP", peca.hp], ["DEF", peca.def], ["Crítico", `+${peca.crit} p.p.`], ["VEL", `+${peca.spd}%`],
                 ])}
@@ -128,12 +136,12 @@ export function renderizarFichaFc(item, nivel, atributos, slotAtivo, engasteAtiv
             `).join("")}
           </div>
           ${construirBlocoSigilo(pecaAtiva, classe, sigiloId)}
-          <h3 class="tl-ficha-atributos-titulo">Gemas de ${escaparHtml(pecaAtiva.name)}</h3>
+          ${otimizado ? "" : `<h3 class="tl-ficha-atributos-titulo">Gemas de ${escaparHtml(pecaAtiva.name)}</h3>
           <p class="note small">Alterar a gema ou o tier atualiza esse mesmo engaste em todos os itens do ranking.</p>
           ${construirEditorEngastes({
             item: pecaAtiva, chavePeca: slotAtivo, engaste: engasteAtivo, prefixo: "tl", rolagem: 1,
-          })}
-          ${item.curvaEstimada ? '<p class="note small">Atributos do anel estimados para o nível de referência.</p>' : ""}
+          })}`}
+          ${item.curvaEstimada && item.categoria === "ring" ? '<p class="note small">Atributos do anel estimados para o nível de referência.</p>' : ""}
         </section>
       </div>
     </div>

@@ -6,6 +6,7 @@ import {
   catalogoGemas,
   catalogoSigilos,
   coresRaridade,
+  curvasReferenciaPecas,
   nomesClasses,
   nomesRaridade,
   obtencaoEquipamentoCelestial,
@@ -14,6 +15,7 @@ import { calcularFc, calcularMetricasCombate, calcularStatusSimulados } from "./
 import { aplicarAtributosPadraoNoItem, criarGemaPreset, limitarTierGema, sortearRolagemGema } from "./simulador/estado.mjs";
 import { escaparHtml, formatarNumeroCompacto } from "./formato.mjs";
 import { renderizarFichaFc } from "./tierlist-ficha.mjs";
+import { otimizarGemasFc } from "./tierlist-gemas-fc.mjs";
 
 const containerTabela = document.querySelector("#tierlist-tabela");
 const containerDetalhe = document.querySelector("#tierlist-detalhe");
@@ -23,18 +25,23 @@ const filtroRaridade = document.querySelector("#tierlist-raridade");
 const buscaItem = document.querySelector("#tierlist-busca");
 const filtroArmas = document.querySelector('[data-tl-cat="weapon"]');
 const selectAnelReferencia = document.querySelector("#tierlist-anel-referencia");
+const inputNivelItem = document.querySelector("#tierlist-nivel-item");
+const selectTierOtimizado = document.querySelector("#tierlist-tier-otimizado");
+const controleTierOtimizado = document.querySelector("#tierlist-controle-tier-otimizado");
 
 let modoAtual = "utilidade";
 let categoriaAtual = "todos"; // "todos" | "warrior" | "archer" | "cleric" | "ring" | "weapon"
 let itemSelecionadoId = null;
 
-const NIVEL_ITEM_REFERENCIA = 300;
+const NIVEL_ITEM_PADRAO = 300;
 const NIVEL_PERSONAGEM_REFERENCIA = 750;
 const ATRIBUTOS_REFERENCIA = { str: 140, agi: 140, vit: 140, def: 140, luk: 140 };
 const gemasPorSlot = new Map();
+const cacheFcOtimizado = new Map();
 let pecaSelecionada = "weapon";
 let engasteSelecionado = 0;
 let anelReferencia = 0;
+let nivelItemReferencia = NIVEL_ITEM_PADRAO;
 let sigiloSelecionadoId = 0;
 
 const UTILIDADE_CONJUNTOS = {
@@ -137,21 +144,32 @@ const UTILIDADE_ANEIS = {
 };
 
 function calcularFcReferencia(classe, pecas) {
-  const itens = pecas.map((peca) => {
+  const otimizado = modoAtual === "fc-otimizado";
+  const tierMax = Number(selectTierOtimizado?.value) || 6;
+  const chave = JSON.stringify([classe, nivelItemReferencia, tierMax, pecas.map(({ kind, look, set }) => [kind, look, set])]);
+  if (otimizado && cacheFcOtimizado.has(chave)) return cacheFcOtimizado.get(chave);
+  let itens = pecas.map((peca) => {
     const item = { ...peca };
-    item.itemLevel = NIVEL_ITEM_REFERENCIA;
+    item.itemLevel = nivelItemReferencia;
     item.sockets = ({ 3: 3, 4: 4, 6: 5, 7: 6, 8: 6 })[item.rarity];
+    aplicarAtributosPadraoNoItem(item);
+    if (otimizado) return item;
     const engastes = Array.from({ length: item.sockets }, (_, index) => gemasPorSlot.get(`${item.slot}:${index}`) || {});
     item.tiersEngastes = engastes.map(({ tier }) => limitarTierGema(tier, item.rarity));
-    aplicarAtributosPadraoNoItem(item);
     item.gems = engastes.map(({ tipo = "topaz", rolagem = 1 }, index) =>
       criarGemaPreset(tipo, item.slot, item.tiersEngastes[index], item.itemLevel, rolagem));
     return item;
   });
+  if (otimizado) itens = otimizarGemasFc(classe, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, itens, tierMax, 1.15);
   const status = calcularStatusSimulados(classe, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, itens);
   const statusBase = calcularStatusSimulados(classe, NIVEL_PERSONAGEM_REFERENCIA, ATRIBUTOS_REFERENCIA, []);
   const { dpsCombateMedio: dps } = calcularMetricasCombate(classe, NIVEL_PERSONAGEM_REFERENCIA, status, itens);
-  return { classe, itens, status, dps, fc: calcularFc(classe, status), fcBase: calcularFc(classe, statusBase) };
+  const referencia = { classe, itens, status, dps, fc: calcularFc(classe, status), fcBase: calcularFc(classe, statusBase) };
+  if (otimizado) {
+    if (cacheFcOtimizado.size >= 512) cacheFcOtimizado.delete(cacheFcOtimizado.keys().next().value);
+    cacheFcOtimizado.set(chave, referencia);
+  }
+  return referencia;
 }
 
 const UTILIDADE_ANEIS_POR_CLASSE = {
@@ -214,9 +232,8 @@ function construirCatalogoItens() {
     const arma = catalogoArmas[setInfo.armaKind];
     const rarity = setInfo.raridadePadrao;
     const escalas = [setInfo.armaKind, setInfo.elmoKind, setInfo.armaduraKind].map((kind) => catalogoEscalasPecas[kind]);
-    const conjuntoReferencia = escalas.some((escala) => !escala)
-      ? catalogoConjuntos[setInfo.curvaReferencia]?.nome
-      : null;
+    const conjuntoReferencia = [setInfo.armaKind, setInfo.elmoKind, setInfo.armaduraKind]
+      .some((kind) => !catalogoEscalasPecas[kind] && curvasReferenciaPecas.has(kind));
     const visualGenerico = Boolean(catalogoSprites) &&
       [setInfo.armaKind, setInfo.elmoKind, setInfo.armaduraKind].some((kind) =>
         !Object.hasOwn(catalogoSprites, kind));
@@ -261,7 +278,7 @@ function construirCatalogoItens() {
             ? obtencaoEquipamentoCelestial
             : "Onde conseguir: drop raríssimo dos chefes da Cidade Mecânica. A partir da zona 18 no ciclo normal, cai uma peça da classe do jogador que recebeu o drop.",
         ] : []),
-        ...(conjuntoReferencia ? [`No ranking Por FC e Por Dano, as peças sem amostra usam estimativas a partir do conjunto ${conjuntoReferencia}.`] : []),
+        ...(conjuntoReferencia ? ["As peças sem amostra usam curvas de outras peças. A ficha de FC mostra a referência de cada peça."] : []),
         `Arma (${setInfo.armaNome}): ${arma?.efeito?.texto || arma?.notaSkill || "Habilidade padrão da classe."}`,
       ],
     });
@@ -510,11 +527,14 @@ function renderizarTabela() {
   if (descricaoModo) {
     descricaoModo.textContent = modoAtual === "dps"
       ? "DPS estimado contra um alvo sem defesa. Usa as gemas e o anel do cenário. Efeitos de sigilos e dano proporcional ao HP do alvo, como a implosão da Singularidade, ficam fora desta comparação."
+      : modoAtual === "fc-otimizado"
+      ? "Projeção do maior FC de cada build. Usa rolagem máxima (115%) e o maior tier compatível até o escolhido."
       : modoAtual === "fc"
-      ? "FC simulado com uma base fixa de personagem. Os tiers são relativos ao filtro. O símbolo ≈ indica peças com atributos estimados. Clique para ver a ficha e a referência usada."
+      ? "Projeção de FC com as gemas do cenário. O padrão usa Topázios Supremos com rolagem média (100%). Os tiers são relativos ao filtro."
       : "Tier List opinativa com foco em chefes e Raids. A ordem considera proteção, revive, controle e dano. No filtro Armas avulsas, a nota considera a habilidade da arma equipada.";
   }
   if (controlesFc) controlesFc.hidden = modoAtual === "utilidade";
+  if (controleTierOtimizado) controleTierOtimizado.hidden = modoAtual !== "fc-otimizado";
   if (filtroArmas) filtroArmas.hidden = modoAtual !== "utilidade";
 
   if (!visiveis.length) {
@@ -524,7 +544,7 @@ function renderizarTabela() {
   }
 
   const linhasMeta = [
-    { key: "S+", classe: "tl-tier-splus", sub: modoAtual === "dps" ? "Topo DPS" : modoAtual === "fc" ? "Topo FC" : "Meta" },
+    { key: "S+", classe: "tl-tier-splus", sub: modoAtual === "dps" ? "Topo DPS" : modoAtual !== "utilidade" ? "Topo FC" : "Meta" },
     { key: "S", classe: "tl-tier-s", sub: "Excelente" },
     { key: "A", classe: "tl-tier-a", sub: "Forte" },
     { key: "B", classe: "tl-tier-b", sub: "Situacional" },
@@ -591,13 +611,15 @@ buscaItem?.addEventListener("input", renderizarTabela);
 
 document.querySelectorAll("[data-tl-modo]").forEach((btn) => {
   btn.addEventListener("click", () => {
+    const eraOtimizado = modoAtual === "fc-otimizado";
     modoAtual = btn.dataset.tlModo;
     if (modoAtual !== "utilidade" && categoriaAtual === "weapon") {
       categoriaAtual = "todos";
       document.querySelectorAll("[data-tl-cat]").forEach((b) => b.classList.toggle("ativa", b.dataset.tlCat === categoriaAtual));
     }
     document.querySelectorAll("[data-tl-modo]").forEach((b) => b.classList.toggle("ativa", b === btn));
-    renderizarTabela();
+    if (eraOtimizado !== (modoAtual === "fc-otimizado")) atualizarCenarioFc();
+    else renderizarTabela();
   });
 });
 
@@ -614,6 +636,22 @@ function atualizarCenarioFc() {
   renderizarTabela();
 }
 
+selectTierOtimizado?.addEventListener("change", atualizarCenarioFc);
+
+inputNivelItem?.addEventListener("change", () => {
+  const valor = inputNivelItem.valueAsNumber;
+  const nivel = Number.isFinite(valor)
+    ? Math.max(Number(inputNivelItem.min), Math.min(Number(inputNivelItem.max), Math.round(valor)))
+    : NIVEL_ITEM_PADRAO;
+  inputNivelItem.value = String(nivel);
+  if (nivel === nivelItemReferencia) return;
+  nivelItemReferencia = nivel;
+  atualizarCenarioFc();
+});
+inputNivelItem?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") inputNivelItem.blur();
+});
+
 if (selectAnelReferencia) {
   for (const look of Object.keys(UTILIDADE_ANEIS)) {
     if (!catalogoAneis[look].escalaPorNivel) continue;
@@ -627,9 +665,15 @@ if (selectAnelReferencia) {
 }
 
 document.querySelector("#tierlist-restaurar-fc")?.addEventListener("click", () => {
-  gemasPorSlot.clear();
+  if (modoAtual === "fc-otimizado") {
+    if (selectTierOtimizado) selectTierOtimizado.value = "6";
+  } else {
+    gemasPorSlot.clear();
+  }
   sigiloSelecionadoId = 0;
   anelReferencia = 0;
+  nivelItemReferencia = NIVEL_ITEM_PADRAO;
+  if (inputNivelItem) inputNivelItem.value = String(nivelItemReferencia);
   if (selectAnelReferencia) selectAnelReferencia.value = "0";
   atualizarCenarioFc();
 });

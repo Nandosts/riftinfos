@@ -82,6 +82,7 @@
         <span class="tl-rotulo-grupo">Critério:</span>
         <button type="button" class="tl-btn tl-btn-modo ativa" data-tl-modo="utilidade">🏆 Por Utilidade (Item)</button>
         <button type="button" class="tl-btn tl-btn-modo" data-tl-modo="fc">⚡ Por FC (Conjunto)</button>
+        <button type="button" class="tl-btn tl-btn-modo" data-tl-modo="fc-otimizado">FC com melhores gemas</button>
         <button type="button" class="tl-btn tl-btn-modo" data-tl-modo="dps">Por Dano (DPS)</button>
       </div>
       <div class="tl-grupo-botoes" role="group" aria-label="Filtro por classe ou tipo">
@@ -112,13 +113,22 @@
     </section>
 
     <section id="tierlist-controles-fc" class="panel tl-controles" aria-label="Cenário de FC e DPS" hidden>
+      <label for="tierlist-nivel-item">Nível dos itens
+        <input id="tierlist-nivel-item" type="number" min="1" max="999" step="1" value="300" inputmode="numeric">
+      </label>
       <label for="tierlist-anel-referencia">Anel nos conjuntos
         <select id="tierlist-anel-referencia">
           <option value="0">Sem anel</option>
         </select>
       </label>
+      <label for="tierlist-tier-otimizado" id="tierlist-controle-tier-otimizado" hidden>Tier máximo das gemas
+        <select id="tierlist-tier-otimizado">
+          <option value="6">T6 Prismáticas</option>
+          <option value="5">T5 Supremas</option>
+        </select>
+      </label>
       <button id="tierlist-restaurar-fc" class="tl-btn" type="button">Restaurar cenário</button>
-      <p class="note small">Os conjuntos usam as três peças e o anel escolhido aqui. Cada anel no ranking é calculado sozinho, com Guerreiro em Todos e Anéis.</p>
+      <p class="note small">Personagem de referência no Nv. 750 com 140 em cada atributo, incluindo Sorte. As gemas são calculadas como recém-engastadas no nível de item escolhido. O símbolo ≈ indica curvas estimadas. Cada anel no ranking é calculado sozinho, com Guerreiro em Todos e Anéis.</p>
     </section>
 
     <div class="tl-legenda">

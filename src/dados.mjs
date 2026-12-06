@@ -80,12 +80,12 @@ const catalogoConjuntos = {
   etheralch: { nome: "Alquimista do Éter", classe: "cleric", armaKind: "etherflask", armaNome: "Retorta de Éter", elmoKind: "etherhood", elmoNome: "Máscara de Gás do Alquimista", armaduraKind: "etherrobe", armaduraNome: "Avental do Alquimista", raridadePadrao: 7, curvaReferencia: "eclipsepriest", b2: { atk: 0.30, hp: 0.25 }, b3: { atk: 0.52, hp: 0.35, spd: 0.15 } },
   aeronaut: { nome: "Aeronauta", classe: "archer", armaKind: "aerobow", armaNome: "Arco-Hélice do Aeronauta", elmoKind: "aerohelm", elmoNome: "Capacete de Aviador", armaduraKind: "aerojacket", armaduraNome: "Jaqueta do Aeronauta", raridadePadrao: 7, curvaReferencia: "trapeze", b2: { atk: 0.28, spd: 0.18 }, b3: { atk: 0.48, crit: 10, spd: 0.28 } },
   madtinker: { nome: "Inventor Louco", classe: "archer", armaKind: "springbow", armaNome: "Arco de Molas do Inventor", elmoKind: "tinkerhat", elmoNome: "Cartola de Lentes do Inventor", armaduraKind: "tinkervest", armaduraNome: "Colete de Ferramentas", raridadePadrao: 7, curvaReferencia: "firework", b2: { atk: 0.32, crit: 10 }, b3: { atk: 0.58, crit: 16, hp: 0.12 } },
-  dojowar: { nome: "Shōgun Celestial", classe: "warrior", armaKind: "dojokatana", armaNome: "Katana Tsukuyomi", elmoKind: "dojokabuto", elmoNome: "Kabuto do Shōgun Celestial", armaduraKind: "dojoyoroi", armaduraNome: "Yoroi do Shōgun Celestial", raridadePadrao: 8, curvaReferencia: "obsidian", b2: { hp: 0.40, def: 0.30 }, b3: { atk: 0.65, hp: 0.50, spd: 0.15 } },
-  dojowar2: { nome: "Onikiri", classe: "warrior", armaKind: "dojonodachi", armaNome: "Nodachi Onikiri", elmoKind: "dojooni", elmoNome: "Menpō Onikiri", armaduraKind: "dojohara", armaduraNome: "Dō Onikiri", raridadePadrao: 8, curvaReferencia: "thunderlord", b2: { atk: 0.40, crit: 12 }, b3: { atk: 0.72, crit: 18, spd: 0.20 } },
-  dojocle: { nome: "Sōhei Celestial", classe: "cleric", armaKind: "dojostaff", armaNome: "Naginata do Sōhei Celestial", elmoKind: "dojotokin", elmoNome: "Tokin do Sōhei Celestial", armaduraKind: "dojokimono", armaduraNome: "Kesa do Sōhei Celestial", raridadePadrao: 8, curvaReferencia: "seraphgold", b2: { hp: 0.40, atk: 0.25 }, b3: { hp: 0.60, atk: 0.45, spd: 0.12 } },
-  dojocle2: { nome: "Onmyōji Celestial", classe: "cleric", armaKind: "dojogohei", armaNome: "Gohei do Onmyōji Celestial", elmoKind: "dojoeboshi", elmoNome: "Eboshi do Onmyōji Celestial", armaduraKind: "dojokariginu", armaduraNome: "Kariginu do Onmyōji Celestial", raridadePadrao: 8, curvaReferencia: "eclipsepriest", b2: { atk: 0.35, def: 0.25 }, b3: { atk: 0.65, hp: 0.35, spd: 0.25 } },
-  dojoarc: { nome: "Shinobi Celestial", classe: "archer", armaKind: "dojokunai", armaNome: "Kunais e Shurikens da Lua", elmoKind: "dojoshinobi", elmoNome: "Capuz do Shinobi Celestial", armaduraKind: "dojohaori", armaduraNome: "Shōzoku do Shinobi Celestial", raridadePadrao: 8, curvaReferencia: "trapeze", b2: { atk: 0.35, spd: 0.20 }, b3: { atk: 0.60, crit: 14, spd: 0.30 } },
-  dojoarc2: { nome: "Yabusame Celestial", classe: "archer", armaKind: "dojoyumi", armaNome: "Yumi Hamaya Celestial", elmoKind: "dojojingasa", elmoNome: "Jingasa do Yabusame Celestial", armaduraKind: "dojoyabusame", armaduraNome: "Hitatare do Yabusame Celestial", raridadePadrao: 8, curvaReferencia: "firework", b2: { atk: 0.38, crit: 14 }, b3: { atk: 0.68, crit: 20, hp: 0.15 } },
+  dojowar: { nome: "Shōgun Celestial", classe: "warrior", armaKind: "dojokatana", armaNome: "Katana Tsukuyomi", elmoKind: "dojokabuto", elmoNome: "Kabuto do Shōgun Celestial", armaduraKind: "dojoyoroi", armaduraNome: "Yoroi do Shōgun Celestial", raridadePadrao: 8, curvaReferencia: "dojowar2", b2: { hp: 0.40, def: 0.30 }, b3: { atk: 0.65, hp: 0.50, spd: 0.15 } },
+  dojowar2: { nome: "Onikiri", classe: "warrior", armaKind: "dojonodachi", armaNome: "Nodachi Onikiri", elmoKind: "dojooni", elmoNome: "Menpō Onikiri", armaduraKind: "dojohara", armaduraNome: "Dō Onikiri", raridadePadrao: 8, curvaReferencia: "dojowar", b2: { atk: 0.40, crit: 12 }, b3: { atk: 0.72, crit: 18, spd: 0.20 } },
+  dojocle: { nome: "Sōhei Celestial", classe: "cleric", armaKind: "dojostaff", armaNome: "Naginata do Sōhei Celestial", elmoKind: "dojotokin", elmoNome: "Tokin do Sōhei Celestial", armaduraKind: "dojokimono", armaduraNome: "Kesa do Sōhei Celestial", raridadePadrao: 8, curvaReferencia: "dojocle2", b2: { hp: 0.40, atk: 0.25 }, b3: { hp: 0.60, atk: 0.45, spd: 0.12 } },
+  dojocle2: { nome: "Onmyōji Celestial", classe: "cleric", armaKind: "dojogohei", armaNome: "Gohei do Onmyōji Celestial", elmoKind: "dojoeboshi", elmoNome: "Eboshi do Onmyōji Celestial", armaduraKind: "dojokariginu", armaduraNome: "Kariginu do Onmyōji Celestial", raridadePadrao: 8, curvaReferencia: "dojocle", b2: { atk: 0.35, def: 0.25 }, b3: { atk: 0.65, hp: 0.35, spd: 0.25 } },
+  dojoarc: { nome: "Shinobi Celestial", classe: "archer", armaKind: "dojokunai", armaNome: "Kunais e Shurikens da Lua", elmoKind: "dojoshinobi", elmoNome: "Capuz do Shinobi Celestial", armaduraKind: "dojohaori", armaduraNome: "Shōzoku do Shinobi Celestial", raridadePadrao: 8, curvaReferencia: "dojoarc2", b2: { atk: 0.35, spd: 0.20 }, b3: { atk: 0.60, crit: 14, spd: 0.30 } },
+  dojoarc2: { nome: "Yabusame Celestial", classe: "archer", armaKind: "dojoyumi", armaNome: "Yumi Hamaya Celestial", elmoKind: "dojojingasa", elmoNome: "Jingasa do Yabusame Celestial", armaduraKind: "dojoyabusame", armaduraNome: "Hitatare do Yabusame Celestial", raridadePadrao: 8, curvaReferencia: "dojoarc", b2: { atk: 0.38, crit: 14 }, b3: { atk: 0.68, crit: 20, hp: 0.15 } },
 };
 
 const curvasReferenciaPecas = new Map(
@@ -94,6 +94,15 @@ const curvasReferenciaPecas = new Map(
     if (!referencia) return [];
     return ["armaKind", "elmoKind", "armaduraKind"].map((campo) => [conjunto[campo], referencia[campo]]);
   }),
+);
+
+curvasReferenciaPecas.set("dojotokin", "dojooni");
+curvasReferenciaPecas.set("dojoeboshi", "dojooni");
+
+const nomesPecasConjunto = new Map(
+  Object.values(catalogoConjuntos).flatMap((conjunto) =>
+    ["arma", "elmo", "armadura"].map((slot) => [conjunto[slot + "Kind"], conjunto[slot + "Nome"]])
+  ),
 );
 
 const catalogoArmas = {
@@ -1714,6 +1723,7 @@ export {
   indicesPecaPity,
   nomesClasses,
   nomesRaridade,
+  nomesPecasConjunto,
   nomesSlots,
   obtencaoEquipamentoCelestial,
   rotulosStats,
