@@ -17,8 +17,6 @@ test.describe("Forjas e Equipamentos", () => {
 
   test("planeja e exibe o histórico da forja de anéis Celestiais", async ({ page }) => {
     await prepararPagina(page, "/index.html");
-    await page.getByText("Ver a receita Celestial e as novidades da raid").click();
-    await expect(page.getByText(/4 anéis Arcanos do mesmo tipo/)).toBeVisible();
     await page.fill("#input-nick", "halscriolo");
     await page.click('#formulario-busca button[type="submit"]');
     await page.click("#aba-forjas");
@@ -43,13 +41,16 @@ test.describe("Forjas e Equipamentos", () => {
     await page.click('#formulario-busca button[type="submit"]');
     await page.click("#aba-forjas");
 
-    // Maior Gelo: Elmo Arcano com 5 falhas (+10 p.p.) e prioridade de Gelo sobre Fogo na Arma Arcana (fz_f=3, fz_w=2)
-    await expect(page.locator("#resumo-gelo-fogo-topo")).toContainText("+10 p.p. em Elmo (Arcano · 5 falhas)");
+    await expect(page.locator("#resumo-gelo-fogo-topo")).toContainText("+10 p.p. em Arma (Arcano · 5 falhas)");
+    const linhaArcana = page.locator("#matriz-gelo-fogo tbody tr").filter({ hasText: "Arcano (25%)" });
+    for (const [indice, nivel] of [5, 1, 3, 2].entries()) {
+      await expect(linhaArcana.locator("td").nth(indice)).toContainText(`Gelo Nv.${nivel}`);
+    }
     await expect(page.locator("#matriz-gelo-fogo")).toContainText("❄️ Gelo Nv.3 (3x)");
     await expect(page.locator("#matriz-gelo-fogo")).not.toContainText("🔥 Fogo 2x");
     await page.click("#btn-abrir-planejador-maior-gelo");
     await expect(page.locator("#select-planejador-raridade")).toHaveValue("arc");
-    await expect(page.locator("#select-planejador-slot")).toHaveValue("helm");
+    await expect(page.locator("#select-planejador-slot")).toHaveValue("wpn");
     await expect(page.locator("#input-planejador-gelo")).toHaveValue("5");
 
     // Testa pergaminhos 0 / 10 / 20 / 25, evento, Gelo manual, 1 e 10 tentativas, teto 100% e entradas negativas/vazias

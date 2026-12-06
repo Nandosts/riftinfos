@@ -79,10 +79,6 @@ function mapearSlotsPity() {
   }));
 }
 
-function indiceContadorForja(raridade, idx) {
-  return raridade === 8 ? 3 : idx;
-}
-
 function renderizarResumoGeloFogoTopo(perfil) {
   if (!resumoGeloFogoTopo || !perfil) return;
   const counters = perfil.counters || {};
@@ -97,7 +93,7 @@ function renderizarResumoGeloFogoTopo(perfil) {
       { chave: "epic", id: 4, rotulo: "Lendário" },
     ]) {
       if (r.id > s.maxRaridade) continue;
-      const g = Number(counters[`fz_f_${r.id}_${indiceContadorForja(r.id, s.idx)}`] || 0);
+      const g = Number(counters[`fz_f_${r.id}_${s.idx}`] || 0);
       if (g > maxGelo.valor) {
         maxGelo = { slot: s.rotulo, raridade: r.rotulo, valor: g, slotChave: s.chave, raridadeChave: r.chave };
       }
@@ -151,7 +147,7 @@ function renderizarPlanejadorForjas(perfil) {
   estadoPlanejador.slot = cfgSlot.chave;
   const ehAura = cfgSlot.slot === "cosmetic";
 
-  const geloPerfil = Number(counters[`fz_f_${cfgRaridade.idRarity}_${indiceContadorForja(cfgRaridade.idRarity, cfgSlot.idx)}`] || 0);
+  const geloPerfil = Number(counters[`fz_f_${cfgRaridade.idRarity}_${cfgSlot.idx}`] || 0);
   const geloAtual = estadoPlanejador.geloManual !== null ? estadoPlanejador.geloManual : geloPerfil;
   const geloNivel = Math.min(5, Math.max(0, geloAtual));
   const bonusGeloPP = geloNivel * 2;
@@ -314,8 +310,8 @@ function renderizarMatrizGeloEFogo(perfil) {
       if (raridade > (maxRaridade ?? 7)) {
         return `<td><div class="celula-gelo"><span class="muted small">Não forjável</span></div></td>`;
       }
-      const geloBruto = Number(counters[`fz_f_${raridade}_${indiceContadorForja(raridade, idx)}`] || 0);
-      const fogoBruto = Number(counters[`fz_w_${raridade}_${indiceContadorForja(raridade, idx)}`] || 0);
+      const geloBruto = Number(counters[`fz_f_${raridade}_${idx}`] || 0);
+      const fogoBruto = Number(counters[`fz_w_${raridade}_${idx}`] || 0);
       const geloNivel = Math.min(5, geloBruto);
       const bonusGelo = geloNivel * 2;
       const chanceEfetiva = chanceBase + bonusGelo;

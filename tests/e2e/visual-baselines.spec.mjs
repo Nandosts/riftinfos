@@ -66,7 +66,7 @@ test.describe("Site principal (index.html)", () => {
     await expect(page.locator("#linhas-forjas")).toContainText("120 sucessos em 400 tentativas");
     await expect(page.locator("#linhas-forjas")).toContainText("20 sucessos em 250 tentativas");
     await expect(page.locator("#linhas-forjas")).toContainText("3 sucessos em 50 tentativas");
-    await expect(page.locator("#resumo-gelo-fogo-topo")).toContainText("+10 p.p. em Elmo (Arcano · 5 falhas)");
+    await expect(page.locator("#resumo-gelo-fogo-topo")).toContainText("+10 p.p. em Arma (Arcano · 5 falhas)");
     await verificarSemOverflowHorizontal(page, "home-aba-forjas");
 
     await expect(page).toHaveScreenshot("home-aba-forjas.png", { fullPage: true });

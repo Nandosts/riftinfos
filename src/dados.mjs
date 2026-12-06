@@ -839,10 +839,10 @@ const chavesRaridadePity = [
 ];
 
 const indicesPecaPity = [
-  { idx: 1, slot: "weapon", rotulo: "Arma" },
-  { idx: 2, slot: "helmet", rotulo: "Elmo" },
-  { idx: 3, slot: "armor", rotulo: "Armadura" },
-  { idx: 0, slot: "ring", rotulo: "Anel", maxRaridade: 8 },
+  { idx: 2, slot: "weapon", rotulo: "Arma" },
+  { idx: 1, slot: "helmet", rotulo: "Elmo" },
+  { idx: 0, slot: "armor", rotulo: "Armadura" },
+  { idx: 3, slot: "ring", rotulo: "Anel", maxRaridade: 8 },
   { idx: 4, slot: "cosmetic", rotulo: "Aura", maxRaridade: 6 },
 ];
 
