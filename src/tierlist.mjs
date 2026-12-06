@@ -119,7 +119,7 @@ const UTILIDADE_ARMAS = {
 
 const UTILIDADE_ANEIS = {
   24: { novo: true, tier: "S", prioridade: 166, tag: "+40% dano nos críticos", motivo: "Aumenta o dano de acertos críticos contra inimigos. Ajuda em chefes quando a build já tem alta chance de crítico.", limite: "Depende dos críticos e não oferece cura nem escudo." },
-  25: { novo: true, tier: "A", prioridade: 212, tag: "Cura no mais ferido + escudo próprio", motivo: "Cura 12% da vida máxima do aliado mais ferido e protege o portador com escudo de 10% da própria vida.", limite: "A cura é individual e o escudo é só para o portador. Ainda falta uma curva de atributos para comparar FC e DPS." },
+  25: { novo: true, tier: "A", prioridade: 212, tag: "Cura no mais ferido + escudo próprio", motivo: "Cura 12% da vida máxima do aliado mais ferido e protege o portador com escudo de 10% da própria vida.", limite: "A cura é individual e o escudo é só para o portador." },
   23: { novo: true, tier: "S+", prioridade: 8, tag: "+30% dano ao grupo (10s)", motivo: "Celestial (6 engastes). A cada 10s dobra o tempo e dá +30% de dano a todo o grupo por 5s, com alta velocidade, vida e defesa.", limite: "O bônus de dano dura 5s por ativação." },
   20: { novo: true, tier: "S+", prioridade: 15, tag: "Crítico explode 120% (4 alvos)", motivo: "Celestial (6 engastes). Maior crítico do jogo e todo crítico explode atingindo até 4 inimigos próximos com 120% do dano.", limite: "A passiva acrescenta dano em área e depende de acertar críticos." },
   21: { novo: true, tier: "S+", prioridade: 19, tag: "20% raio 160% (4 alvos)", motivo: "Celestial (6 engastes). Muita velocidade de ataque e 20% dos golpes invocam raio de 160% no alvo e em mais 3 inimigos próximos.", limite: "Cada raio depende da chance de ativação." },

@@ -24,7 +24,7 @@ test.describe("Tier List (funcional completo)", () => {
     for (const modo of ["fc", "dps"]) {
       await page.click(`[data-tl-modo="${modo}"]`);
       await expect(page.locator('[data-tl-card="ring_24"]')).toBeVisible();
-      await expect(page.locator('[data-tl-card="ring_25"]')).toHaveCount(0);
+      await expect(page.locator('[data-tl-card="ring_25"]')).toBeVisible();
     }
   });
 
