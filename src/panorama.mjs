@@ -76,22 +76,23 @@ let ultimosDadosPanorama = {
   atualizadoEm: null,
 };
 
+function dataCriacaoEmMs(isoString) {
+  if (typeof isoString !== "string") return NaN;
+  const semFuso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/;
+  return Date.parse(semFuso.test(isoString) ? isoString + "Z" : isoString);
+}
+
 function formatarTempoRelativoCriacao(isoString) {
   if (!isoString) return "Recente";
-  try {
-    const data = new Date(isoString);
-    const agora = new Date();
-    const diffMs = Math.max(0, agora - data);
-    if (!Number.isFinite(diffMs)) return "Data indisponível";
-    const diffMin = Math.floor(diffMs / 60000);
-    if (diffMin < 60) return `Criado há ${Math.max(1, diffMin)}min`;
-    const diffHoras = Math.floor(diffMin / 60);
-    if (diffHoras < 24) return `Criado há ${diffHoras}h`;
-    const diffDias = Math.floor(diffHoras / 24);
-    return `Criado há ${diffDias}d`;
-  } catch {
-    return "Recente";
-  }
+  const diffMs = Date.now() - dataCriacaoEmMs(isoString);
+  if (!Number.isFinite(diffMs) || diffMs < 0) return "Data indisponível";
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin === 0) return "Criado há menos de 1min";
+  if (diffMin < 60) return `Criado há ${diffMin}min`;
+  const diffHoras = Math.floor(diffMin / 60);
+  if (diffHoras < 24) return `Criado há ${diffHoras}h`;
+  const diffDias = Math.floor(diffHoras / 24);
+  return `Criado há ${diffDias}d`;
 }
 
 function abrirModalEscolhaLive(dadosLive, subtitulo = "Live ao Vivo") {
@@ -395,7 +396,7 @@ async function refinarDetalhesLivesPanorama(livesOnline, listaCompleta, sinal) {
   async function consultarCanal(live) {
     try {
       const ch = await buscarJsonApi(`/api/ranking/channel/${encodeURIComponent(live.login)}`, sinal, 5000);
-      if (Number.isFinite(Date.parse(ch?.createdAt))) datasCriacao.set(live.login, ch.createdAt);
+      if (Number.isFinite(dataCriacaoEmMs(ch?.createdAt))) datasCriacao.set(live.login, ch.createdAt);
       const ehKick = /^kick:/i.test(live.login);
       const detalhes = {
         canal: live.login,
@@ -436,15 +437,15 @@ async function refinarDetalhesLivesPanorama(livesOnline, listaCompleta, sinal) {
   }
   renderizarGradePanorama();
 
-  const semData = livesOnline.filter((live) => !amostra.includes(live) && !Number.isFinite(Date.parse(datasCriacao.get(live.login))));
+  const semData = livesOnline.filter((live) => !amostra.includes(live) && !Number.isFinite(dataCriacaoEmMs(datasCriacao.get(live.login))));
   for (let i = 0; i < semData.length && !sinal.aborted; i += CONCORRENCIA_DATAS_CANAIS) {
     await Promise.all(semData.slice(i, i + CONCORRENCIA_DATAS_CANAIS).map(consultarCanal));
   }
   if (sinal.aborted) return;
 
-  const comData = livesOnline.filter((live) => Number.isFinite(Date.parse(datasCriacao.get(live.login))));
+  const comData = livesOnline.filter((live) => Number.isFinite(dataCriacaoEmMs(datasCriacao.get(live.login))));
   const maisNova = comData.reduce((nova, live) =>
-    !nova || Date.parse(datasCriacao.get(live.login)) > Date.parse(datasCriacao.get(nova.login)) ? live : nova, null);
+    !nova || dataCriacaoEmMs(datasCriacao.get(live.login)) > dataCriacaoEmMs(datasCriacao.get(nova.login)) ? live : nova, null);
   if (maisNova) {
     const detalheMaisNova = detalhesPorCanal.get(maisNova.login) || await consultarCanal(maisNova);
     if (sinal.aborted) return;
