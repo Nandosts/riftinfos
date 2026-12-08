@@ -584,7 +584,6 @@ function renderizarIconesRadiosCalculadora() {
           <label for="${id}" class="rotulo-radio-card rotulo-radio-raridade">
             <span class="radio-icone">${svg}</span>
             <span class="radio-titulo" style="color:${raridade.corTexto};">${escaparHtml(raridade.rotulo)}</span>
-            <span class="radio-subtitulo">${escaparHtml(raridade.metal)}</span>
           </label>
         </div>
       `;
@@ -602,7 +601,6 @@ function renderizarIconesRadiosCalculadora() {
           <label for="${id}" class="rotulo-radio-card ${faixa.liberado ? "" : "rotulo-radio-wiki"}">
             <span class="radio-titulo">Nv. ${faixa.nivel}</span>
             <span class="radio-subtitulo">Itens ${faixa.ilvlLo}–${faixa.ilvlHi}</span>
-            <span class="radio-selo ${faixa.liberado ? "selo-liberado" : "selo-wiki"}">${escaparHtml(faixa.seloCurto)}</span>
           </label>
         </div>
       `;
@@ -623,79 +621,6 @@ function atualizarIconesRadiosPorSelecao() {
       icone.innerHTML = gerarSvgFragmento(estadoPagina.peca, raridade.id, { tamanho: 28, decorativo: true });
     }
   });
-}
-
-function montarBlocoNivelEntradaSaida(alquimia) {
-  const { faixa, comparativoNivel } = alquimia;
-  if (estadoPagina.erroNivelMedio) {
-    return `
-      <div class="comparativo-nivel-entrada comparativo-nivel-invalido" data-relacao-nivel="invalido">
-        <div class="comparativo-nivel-grid">
-          <div>
-            <span class="small muted">Seus itens de entrada</span>
-            <p class="comparativo-nivel-valor muted">Aguardando nível médio válido</p>
-          </div>
-          <span class="comparativo-seta" aria-hidden="true">➜</span>
-          <div>
-            <span class="small muted">Saída na Alquimia (Nv. ${faixa.nivel})</span>
-            <p class="comparativo-nivel-valor" data-valor="faixa-gerada">Nv. ${faixa.ilvlLo}–${faixa.ilvlHi}</p>
-          </div>
-          <span class="badge-alx badge-alerta">! Nível médio inválido</span>
-        </div>
-        <p class="small muted" style="margin:8px 0 0;">
-          Corrija o campo de <strong>nível médio dos seus itens</strong> (entre 1 e 999) para comparar entrada × saída e exibir a faixa e o ouro da Forja.
-        </p>
-      </div>
-    `;
-  }
-  if (!comparativoNivel) {
-    return `
-      <div class="comparativo-nivel-entrada comparativo-nivel-pendente" data-relacao-nivel="pendente">
-        <div class="comparativo-nivel-grid">
-          <div>
-            <span class="small muted">Seus itens de entrada</span>
-            <p class="comparativo-nivel-valor muted">Informe o nível médio acima</p>
-          </div>
-          <span class="comparativo-seta" aria-hidden="true">➜</span>
-          <div>
-            <span class="small muted">Saída na Alquimia (Nv. ${faixa.nivel})</span>
-            <p class="comparativo-nivel-valor" data-valor="faixa-gerada">Nv. ${faixa.ilvlLo}–${faixa.ilvlHi}</p>
-          </div>
-          <span class="badge-alx ${faixa.liberado ? "badge-liberado" : "badge-wiki"}">${faixa.liberado ? `✓ ${escaparHtml(faixa.rotuloStatus)}` : `📖 ${escaparHtml(faixa.rotuloStatus)}`}</span>
-        </div>
-        <p class="small muted" style="margin:8px 0 0;">
-          Preencha o <strong>nível médio dos seus itens</strong> no formulário acima (ex.: <code>81,75</code> ou <code>150</code>) para ver se a Alquimia eleva ou reduz o nível em relação às suas peças e calcular a faixa e o ouro da Forja.
-        </p>
-      </div>
-    `;
-  }
-
-  const seloRelacao = comparativoNivel.relacao === "abaixo"
-    ? '<span class="badge-alx badge-alerta">↓ Saída abaixo da média</span>'
-    : comparativoNivel.relacao === "acima"
-      ? '<span class="badge-alx badge-liberado">↑ Saída acima da média</span>'
-      : '<span class="badge-alx badge-ciano">↔ Média dentro da faixa</span>';
-
-  return `
-    <div class="comparativo-nivel-entrada comparativo-nivel-${comparativoNivel.relacao}" data-relacao-nivel="${comparativoNivel.relacao}">
-      <div class="comparativo-nivel-grid">
-        <div>
-          <span class="small muted">Seus itens de entrada</span>
-          <p class="comparativo-nivel-valor" data-valor="nivel-entrada">Média Nv. ${escaparHtml(formatarNivelReferencia(comparativoNivel.nivelMedio))}</p>
-        </div>
-        <span class="comparativo-seta" aria-hidden="true">➜</span>
-        <div>
-          <span class="small muted">Saída na Alquimia (Nv. ${faixa.nivel})</span>
-          <p class="comparativo-nivel-valor" data-valor="faixa-gerada">Nv. ${faixa.ilvlLo}–${faixa.ilvlHi}</p>
-        </div>
-        <div class="comparativo-badges">
-          ${seloRelacao}
-          <span class="badge-alx ${faixa.liberado ? "badge-liberado" : "badge-wiki"}">${faixa.liberado ? `✓ ${escaparHtml(faixa.rotuloStatus)}` : `📖 ${escaparHtml(faixa.rotuloStatus)}`}</span>
-        </div>
-      </div>
-      <p class="small comparativo-nivel-resumo">${escaparHtml(comparativoNivel.resumo)}</p>
-    </div>
-  `;
 }
 
 function renderizarResultadosCalculadora() {
@@ -722,91 +647,31 @@ function renderizarResultadosCalculadora() {
   });
 
   const { alquimia, forja, aprimorar } = comparacao;
-  const svgSelecionado = gerarSvgFragmento(alquimia.peca.chave, alquimia.raridade.id, { tamanho: 40, decorativo: true });
-
-  const avisoNivelWiki = alquimia.faixa.liberado
-    ? ""
-    : `<p class="aviso-inline-wiki"><strong>Nota sobre o Nível ${alquimia.faixa.nivel}:</strong> esta faixa (${alquimia.faixa.ilvlLo}–${alquimia.faixa.ilvlHi}) está documentada na wiki. Confira a disponibilidade na aba Alquimia do jogo.</p>`;
-
-  const textoExpEstimado = alquimia.estimativaExpCriacao
-    ? `+≈${formatadorInteiro.format(alquimia.estimativaExpCriacao.xpEstimado)} EXP por criação (estimativa baseada na configuração observada do servidor; pode mudar em ajustes).`
-    : "A aba Alquimia do jogo mostra a estimativa conforme a raridade e a faixa de nível. Os valores de EXP dependem da configuração do servidor.";
-
-  const resumoEntrada = alquimia.fragmentosGuardados > 0
-    ? `${formatadorInteiro.format(alquimia.itensReciclados)} equipamento(s) para reciclar + ${formatadorInteiro.format(alquimia.fragmentosGuardados)} fragmento(s) guardado(s) = <strong>${formatadorInteiro.format(alquimia.fragmentosTotais)} fragmentos de ${escaparHtml(alquimia.raridade.metal)}</strong> (${escaparHtml(alquimia.peca.rotulo)} ${escaparHtml(alquimia.raridade.rotulo)})`
-    : `${formatadorInteiro.format(alquimia.itensReciclados)} equipamento(s) para reciclar = <strong>${formatadorInteiro.format(alquimia.fragmentosTotais)} fragmentos de ${escaparHtml(alquimia.raridade.metal)}</strong> (${escaparHtml(alquimia.peca.rotulo)} ${escaparHtml(alquimia.raridade.rotulo)})`;
-
-  const detalheLotesDestruicao = alquimia.lotesDestruicao > 1
-    ? ` · No jogo, "Destruir todos" processa até ${CONFIG_ALQUIMIA_SERVIDOR.loteDestruirTodos} itens por lote (${alquimia.lotesDestruicao} lotes).`
-    : "";
-
-  const textoSobraReciclando = alquimia.reciclandoResultados.criacoes > 0
-    ? `Se guardar o último item criado (em vez de reciclá-lo): <strong>1 peça guardada</strong> e <strong>${formatadorInteiro.format(alquimia.reciclandoResultados.sobraSeGuardarUltimo)} fragmento(s)</strong> de sobra. Se reciclar também o último: <strong>0 peças guardadas</strong> e <strong>${formatadorInteiro.format(alquimia.reciclandoResultados.sobraSeReciclarTodos)} fragmento(s)</strong>.`
-    : `Ainda não há ${alquimia.custoFragmentos} fragmentos para a primeira criação. Faltam <strong>${formatadorInteiro.format(alquimia.reciclandoResultados.faltamParaProxima)} fragmento(s)</strong>.`;
+  const { faixa, guardandoResultados, reciclandoResultados, comparativoNivel } = alquimia;
+  const faixaTexto = faixa.ilvlLo === faixa.ilvlHi ? faixa.ilvlLo : `${faixa.ilvlLo}–${faixa.ilvlHi}`;
+  const formatar = formatadorInteiro.format;
+  const criacoes = (total) => `${formatar(total)} ${total === 1 ? "criação" : "criações"}`;
 
   containerResultado.innerHTML = `
-    <div class="resumo-entrada-calc" style="--cor-raridade:${alquimia.raridade.corTexto};">
-      <div class="resumo-entrada-icone">${svgSelecionado}</div>
-      <div class="resumo-entrada-texto">
-        <p>${resumoEntrada}</p>
-        <p class="small muted">Receita documentada na wiki: ${alquimia.custoFragmentos} fragmentos da mesma raridade → 1 ${escaparHtml(alquimia.peca.rotulo)} <strong style="color:${alquimia.raridade.corTexto};">${escaparHtml(alquimia.raridade.rotulo)}</strong> (sujeito à configuração do servidor)${detalheLotesDestruicao}</p>
-      </div>
-    </div>
-
-    ${avisoNivelWiki}
-    ${montarBlocoNivelEntradaSaida(alquimia)}
-
-    <div class="grade-dois-modos">
-      <article class="card-modo-resultado" id="card-modo-guardando">
-        <div class="card-modo-topo">
-          <h3>Guardando os resultados</h3>
-          <span class="badge-alx badge-neutro">Sem reciclar criados</span>
-        </div>
-        <p class="valor-destaque-calc" data-valor="criacoes-guardando">${formatadorInteiro.format(alquimia.guardandoResultados.criacoes)} ${alquimia.guardandoResultados.criacoes === 1 ? "criação" : "criações"}</p>
-        <dl class="lista-metricas-calc">
-          <div>
-            <dt>Itens criados guardados</dt>
-            <dd><strong>${formatadorInteiro.format(alquimia.guardandoResultados.itensFinais)}</strong> (${escaparHtml(alquimia.peca.rotulo)} ${escaparHtml(alquimia.raridade.rotulo)})</dd>
-          </div>
-          <div>
-            <dt>Fragmentos sobrando</dt>
-            <dd><strong data-valor="sobra-guardando">${formatadorInteiro.format(alquimia.guardandoResultados.sobraFragmentos)}</strong> de ${alquimia.custoFragmentos}</dd>
-          </div>
-          <div>
-            <dt>Faltam para mais 1 criação</dt>
-            <dd>${formatadorInteiro.format(alquimia.guardandoResultados.faltamParaProxima)} fragmento(s)</dd>
-          </div>
-        </dl>
-      </article>
-
-      <article class="card-modo-resultado" id="card-modo-reciclando">
-        <div class="card-modo-topo">
-          <h3>Reciclando os resultados</h3>
-          <span class="badge-alx badge-ciano">Cada descartado devolve +1 frag</span>
-        </div>
-        <p class="valor-destaque-calc" data-valor="criacoes-reciclando">${formatadorInteiro.format(alquimia.reciclandoResultados.criacoes)} ${alquimia.reciclandoResultados.criacoes === 1 ? "criação" : "criações"}</p>
-        <dl class="lista-metricas-calc">
-          <div>
-            <dt>Criações extras pelo ciclo</dt>
-            <dd><strong>+${formatadorInteiro.format(alquimia.reciclandoResultados.criacoesExtras)}</strong> além das criações diretas</dd>
-          </div>
-          <div>
-            <dt>Sobra (guardando o último item)</dt>
-            <dd><strong data-valor="sobra-guardando-ultimo">${formatadorInteiro.format(alquimia.reciclandoResultados.sobraSeGuardarUltimo)}</strong> de ${alquimia.custoFragmentos}</dd>
-          </div>
-          <div>
-            <dt>Sobra (reciclando todos)</dt>
-            <dd><strong data-valor="sobra-reciclando">${formatadorInteiro.format(alquimia.reciclandoResultados.sobraSeReciclarTodos)}</strong> de ${alquimia.custoFragmentos}</dd>
-          </div>
-        </dl>
-        <p class="small muted nota-ciclo-reciclar">${textoSobraReciclando}</p>
-      </article>
-    </div>
-
     <div class="faixa-gerada-bloco">
-      <p class="small muted" style="margin:0;"><strong>Marcos da faixa (Nv. ${alquimia.faixa.ilvlLo}–${alquimia.faixa.ilvlHi}):</strong> ${escaparHtml(alquimia.faixa.observacaoMarcos)}</p>
-      <p class="small muted" style="margin:6px 0 0;"><strong>EXP de criação (estimativa):</strong> ${escaparHtml(textoExpEstimado)}</p>
-      <p class="small muted" style="margin:6px 0 0;">O cliente do jogo não informa probabilidades de conjuntos nem faixas fechadas de atributos para itens gerados na Alquimia.</p>
+      <strong style="color:${alquimia.raridade.corTexto}">${escaparHtml(alquimia.peca.rotulo)} · ${escaparHtml(alquimia.raridade.rotulo)}</strong>
+      <strong data-valor="faixa-gerada">Nv. ${faixaTexto}</strong>
+      ${comparativoNivel ? `<small class="muted">${escaparHtml(comparativoNivel.resumo)}</small>` : ""}
+    </div>
+    <div class="grade-dois-modos">
+      <div class="card-modo-resultado">
+        <h3>Guardar as peças</h3>
+        <strong data-valor="criacoes-guardando">${criacoes(guardandoResultados.criacoes)}</strong>
+        <p class="small muted">Sobram <span data-valor="sobra-guardando">${formatar(guardandoResultados.sobraFragmentos)}</span> fragmentos.</p>
+      </div>
+      <div class="card-modo-resultado">
+        <h3>Reciclar as peças criadas</h3>
+        <strong data-valor="criacoes-reciclando">${criacoes(reciclandoResultados.criacoes)}</strong>
+        <p class="small muted">${reciclandoResultados.criacoes
+          ? `Guarde a última peça e fique com ${formatar(reciclandoResultados.sobraSeGuardarUltimo)} fragmentos.`
+          : `Faltam ${formatar(reciclandoResultados.faltamParaProxima)} fragmentos para criar.`}
+        </p>
+      </div>
     </div>
   `;
 

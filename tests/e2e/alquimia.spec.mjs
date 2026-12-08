@@ -2,16 +2,16 @@ import { test, expect } from "@playwright/test";
 import { prepararPagina, verificarSemOverflowHorizontal } from "./helpers/ambiente.mjs";
 
 test.describe("Página de Alquimia (alquimia.html)", () => {
-  test("carrega atalho Simular meus itens no topo, guia, 5 fragmentos e faixas até o nível 7", async ({ page }) => {
+  test("abre na calculadora e mantém regras e faixas até o nível 7 sob demanda", async ({ page }) => {
     const { erros, controleApi } = await prepararPagina(page, "/alquimia.html");
 
-    await expect(page.locator("h1")).toContainText("Alquimia");
-
-    // Atalho "Simular meus itens" logo no topo apontando para a calculadora
-    const atalhoSimular = page.locator("#btn-atalho-simular-itens");
-    await expect(atalhoSimular).toBeVisible();
-    await expect(atalhoSimular).toContainText("Simular meus itens");
-    await expect(atalhoSimular).toHaveAttribute("href", "#secao-calculadora-alquimia");
+    await expect(page.locator("h1")).toHaveText("Alquimia");
+    await expect(page.locator("#form-calculadora-alquimia")).toBeVisible();
+    const guia = page.locator("#secao-guia-alquimia");
+    const comparacao = page.locator("#secao-comparacao-destinos");
+    await expect(guia).not.toHaveAttribute("open", "");
+    await expect(comparacao).not.toHaveAttribute("open", "");
+    await guia.locator("summary").click();
 
     // Seis raridades de fragmentos.
     const cardsFragmentos = page.locator("#galeria-fragmentos .card-fragmento");
@@ -39,7 +39,7 @@ test.describe("Página de Alquimia (alquimia.html)", () => {
     await expect(page.locator("#galeria-fragmentos")).toContainText("Rubi Infernal");
     await page.click('label[for="radio-raridade-6"]');
     await page.click('label[for="radio-nivel-1"]');
-    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 100–100");
+    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 100");
     await page.click('label[for="radio-nivel-7"]');
     await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 250–330");
 
@@ -47,61 +47,39 @@ test.describe("Página de Alquimia (alquimia.html)", () => {
     expect(erros).toEqual([]);
   });
 
-  test("calculadora destaca caso de 9 fragmentos, pede nível de referência sem pré-preencher 60 e compara entrada x saída", async ({ page }) => {
+  test("mostra o resultado direto e valida a média na comparação", async ({ page }) => {
     const { erros, controleApi } = await prepararPagina(page, "/alquimia.html");
+    const forja = page.locator('[data-caminho="forja"]');
 
-    // Estado inicial: 9 equipamentos, nível médio vazio (sem 60 pré-preenchido)
-    await expect(page.locator("#input-alquimia-nivel-medio")).toHaveValue("");
-    await expect(page.locator(".comparativo-nivel-entrada")).toHaveAttribute("data-relacao-nivel", "pendente");
-    await expect(page.locator(".comparativo-nivel-entrada")).toContainText("Informe o nível médio");
-
-    // Caso de 9 fragmentos: guardando = 1 criação e 4 sobra; reciclando = 2 criações e 0 sobra se guardar o último
-    await expect(page.locator('[data-valor="criacoes-guardando"]')).toContainText("1 criação");
+    await expect(page.locator('[data-valor="criacoes-guardando"]')).toHaveText("1 criação");
     await expect(page.locator('[data-valor="sobra-guardando"]')).toHaveText("4");
-    await expect(page.locator('[data-valor="criacoes-reciclando"]')).toContainText("2 criações");
-    await expect(page.locator('[data-valor="sobra-guardando-ultimo"]')).toHaveText("0");
-    await expect(page.locator('[data-valor="sobra-reciclando"]')).toHaveText("1");
+    await expect(page.locator('[data-valor="criacoes-reciclando"]')).toHaveText("2 criações");
     await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 111–150");
+
+    await page.locator("#secao-comparacao-destinos > summary").click();
+    const media = page.locator("#input-alquimia-nivel-medio");
+    await expect(media).toHaveValue("");
     await page.click('label[for="radio-nivel-3"]');
+    await media.fill("150");
+    await expect(page.locator("#resultado-calculadora-alquimia")).toContainText("abaixo da média informada");
+    await expect(forja).toContainText("Nv. 172–195");
 
-    // Informar nível médio 150 com Alquimia Nv. 3 (80–110) destaca que a saída fica abaixo da média
-    await page.fill("#input-alquimia-nivel-medio", "150");
-    await expect(page.locator(".comparativo-nivel-entrada")).toHaveAttribute("data-relacao-nivel", "abaixo");
-    await expect(page.locator('[data-valor="nivel-entrada"]')).toContainText("Média Nv. 150");
-    await expect(page.locator(".comparativo-nivel-entrada")).toContainText("abaixo da média informada");
-    await expect(page.locator("#input-comparacao-nivel-medio")).toHaveValue("150");
-    await expect(page.locator('[data-caminho="forja"]')).toContainText("Nv. 172–195");
-
-    // Trocar média válida (150) por valor inválido (1500 e depois abc) esconde cálculo anterior e mostra mensagem junto ao campo
-    await page.fill("#input-alquimia-nivel-medio", "1500");
-    await expect(page.locator("#input-alquimia-nivel-medio")).toHaveAttribute("aria-invalid", "true");
-    await expect(page.locator("#erro-alquimia-nivel-medio")).toBeVisible();
+    await media.fill("1500");
+    await expect(media).toHaveAttribute("aria-invalid", "true");
     await expect(page.locator("#erro-alquimia-nivel-medio")).toContainText("1 e 999");
-    await expect(page.locator(".comparativo-nivel-entrada")).toHaveAttribute("data-relacao-nivel", "invalido");
-    await expect(page.locator(".comparativo-nivel-entrada")).not.toContainText("Média Nv. 150");
-    await expect(page.locator('[data-caminho="forja"]')).not.toContainText("Nv. 172–195");
-    await expect(page.locator('[data-caminho="forja"]')).toContainText("Corrija o nível médio");
+    await expect(forja).toContainText("Corrija o nível médio");
 
-    // Corrigir para valor válido limpa o erro e volta a calcular
-    await page.fill("#input-alquimia-nivel-medio", "150");
-    await expect(page.locator("#erro-alquimia-nivel-medio")).toBeHidden();
-    await expect(page.locator("#input-alquimia-nivel-medio")).not.toHaveAttribute("aria-invalid", "true");
-    await expect(page.locator('[data-valor="nivel-entrada"]')).toContainText("Média Nv. 150");
-
-    // Selecionar Nv. 5 exibe a faixa 151–185.
-    await page.click('label[for="radio-nivel-5"]');
-    await expect(page.locator('[data-valor="faixa-gerada"]')).toHaveText("Nv. 151–185");
-    await expect(page.locator(".aviso-inline-wiki")).toHaveCount(0);
-
-    // EXP de criação marcado como estimativa
-    await expect(page.locator(".faixa-gerada-bloco")).toContainText("EXP de criação (estimativa)");
-
+    await media.fill("150");
+    await expect(media).not.toHaveAttribute("aria-invalid");
+    await expect(forja).toContainText("Nv. 172–195");
     expect(controleApi.rotasInesperadas).toEqual([]);
     expect(erros).toEqual([]);
   });
 
   test("comparação aceita média decimal (81,75 -> teto 106), explica saldo guardado vs equipamentos e não recomenda automaticamente", async ({ page }) => {
     const { erros, controleApi } = await prepararPagina(page, "/alquimia.html");
+
+    await page.locator("#secao-comparacao-destinos > summary").click();
 
     // 1. Teste de 0 equipamentos + 10 fragmentos guardados: explica saldo guardado na Alquimia vs só equipamentos em Forja/Aprimorar
     await page.fill("#input-alquimia-quantidade", "0");
@@ -142,6 +120,7 @@ test.describe("Página de Alquimia (alquimia.html)", () => {
     const { erros, controleApi } = await prepararPagina(page, "/alquimia.html");
 
     if (testInfo.project.name === "chromium-mobile") {
+      await page.locator("#secao-comparacao-destinos > summary").click();
       await expect(page.locator(".grade-resumo-caminhos .card-caminho")).toHaveCount(3);
       const detalhes = page.locator("#detalhes-tabela-comparacao");
       await expect(detalhes).not.toHaveAttribute("open", "");

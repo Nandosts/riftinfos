@@ -930,3 +930,61 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.alx-opcional > summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--cyan);
+}
+
+.alx-opcional[open] > summary {
+  margin-bottom: 14px;
+}
+
+.alx-opcional .campo-alx {
+  max-width: 360px;
+}
+
+.alx-opcional .alx-galeria-controles,
+.alx-opcional #conteudo-comparacao-destinos {
+  margin-top: 16px;
+}
+
+.resultados-calculadora .faixa-gerada-bloco {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.resultados-calculadora .faixa-gerada-bloco small {
+  flex-basis: 100%;
+}
+
+.resultados-calculadora .card-modo-resultado h3,
+.resultados-calculadora .card-modo-resultado p {
+  margin: 0;
+}
+
+#secao-calculadora-alquimia .rotulo-radio-card {
+  flex-direction: row;
+  flex-wrap: wrap;
+  min-block-size: 44px;
+  padding: 5px 8px;
+}
+
+#secao-calculadora-alquimia .grade-inputs-numericos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 460px;
+}
+
+#secao-calculadora-alquimia input[type="number"] {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  #grupo-radio-nivel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
