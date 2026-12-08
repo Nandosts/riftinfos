@@ -57,8 +57,8 @@
     },
     cadencia: {
       termo: "Cadência & Crítico",
-      curto: "Velocidade de disparos contínuos e chance de acertos críticos. Sujeito ao cap de 4,60 ataques por segundo.",
-      detalhes: "Calcula a cadência real da classe com cap de 4,60/s e a probabilidade de golpes críticos com bônus de conjuntos e equipamentos.",
+      curto: "Velocidade de disparos contínuos e chance de acertos críticos. Sujeito ao cap de 5,06 ataques por segundo.",
+      detalhes: "Calcula a cadência real da classe com cap de 5,06/s e a probabilidade de golpes críticos com bônus de conjuntos e equipamentos.",
       categoria: "combate"
     },
     armadura: {
@@ -190,13 +190,13 @@
     aspd: {
       termo: "ASPD (Velocidade de Ataque / Cadência)",
       curto: "ASPD é a velocidade de ataque antes dos ajustes da arma. A cadência efetiva também depende do intervalo específico do ataque.",
-      detalhes: "Sigla para 'Attack Speed'. Quando a cadência ultrapassa 4,60/s, o motor do jogo converte o excesso de velocidade em um multiplicador direto de dano (SpeedBonus = ASPD / 4,60), fazendo cada golpe bater mais pesado sem quebrar a animação visual.",
+      detalhes: "Sigla para 'Attack Speed'. Quando a cadência ultrapassa o teto da classe (5,06/s para Arqueiro e 4,6/s para Guerreiro e Clérigo), o motor do jogo converte o excesso de velocidade em um multiplicador direto de dano (SpeedBonus = ASPD / teto da classe), fazendo cada golpe bater mais pesado sem quebrar a animação visual.",
       categoria: "combate"
     },
     speed_bonus: {
       termo: "SpeedBonus (Bônus de Excesso de Velocidade)",
-      curto: "Multiplicador de dano gerado quando a cadência (ASPD) ultrapassa o teto de 4,60 ataques por segundo.",
-      detalhes: "Acima de 4,60/s, SpeedBonus = ASPD / 4,60. Aumenta o dano que usa esse fator e o poder de cura, sem alterar a cadência por VEL ou a recarga das habilidades. A ASPD bruta também entra na fórmula de FC. Curas e escudos em % do HP seguem as regras da própria passiva.",
+      curto: "Multiplicador de dano gerado quando a cadência (ASPD) ultrapassa o teto da classe.",
+      detalhes: "Acima do teto da classe, SpeedBonus = ASPD / teto da classe. Aumenta o dano que usa esse fator e o poder de cura, sem alterar a cadência por VEL ou a recarga das habilidades. A ASPD bruta também entra na fórmula de FC. Curas e escudos em % do HP seguem as regras da própria passiva.",
       categoria: "combate"
     },
     ttk: {
@@ -231,7 +231,7 @@
     },
     cap: {
       termo: "Cap (Teto ou Limite Máximo)",
-      curto: "Valor máximo que um atributo pode atingir no motor do jogo (ex: cap de 4,60 ataques por segundo).",
+      curto: "Valor máximo que um atributo pode atingir no motor do jogo (por exemplo, 4,6 ataques por segundo para Guerreiro e Clérigo).",
       detalhes: "Mecanismo para evitar que estatísticas quebrem física ou visual do jogo. Quando a velocidade atinge o Cap, o excesso é convertido em SpeedBonus de dano.",
       categoria: "combate"
     },

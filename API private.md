@@ -15,9 +15,12 @@ Sessão do jogador via `Authorization: Bearer <token>`.
 - `POST /api/me/items/enhance/preview`
 - `GET /api/me/gems/combine-all`
 - `GET /api/me/alchemy`
+- `GET /api/missions`
 - `GET /api/me/chest-purchase`
 
 ## Ações do jogador
+
+- `POST /api/missions/claim`
 
 - `POST /api/me/character`
 - `POST /api/me/character/switch`

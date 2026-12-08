@@ -804,6 +804,13 @@ function exportarTodosPngs(RiftSprites, obterInimigo, opcoes) {
     }
   }
 
+  const auraAreias = criarCanvasMock();
+  RiftSprites.desenharIconeItem(auraAreias, { slot: "cosmetic", kind: "sandaura", rarity: 7 }, "warrior", 1);
+  if (auraAreias._rgba) {
+    const dest = path.join(DIR_EXPORTS, "itens", "aura-areias-do-tempo.png");
+    registrar(salvarPngSeAlterado(dest, auraAreias._rgba, auraAreias.width, auraAreias.height, ESCALA_PNG * 3, opcoes.somenteValidar));
+  }
+
   // 4. Gemas (5 tipos × tiers 1..5)
   for (const tipo of ["ruby", "sapphire", "topaz", "emerald", "amethyst"]) {
     for (let tier = 1; tier <= 5; tier++) {

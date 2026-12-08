@@ -88,6 +88,21 @@ test("teto de VEL em 4,6/s: abaixo (4.5), no teto (4.6) e acima (4.61 e 6.0) nã
   assert.equal(m60.cdSkillReal, m46.cdSkillReal, "recarga da skill não muda com excesso de VEL");
 });
 
+test("Arqueiro usa teto de 5,06/s para cadência e bônus de VEL, sem mudar o FC", async () => {
+  const { calcularFc, calcularMetricasCombate } = await importarModulo("src/combate.mjs");
+  const base = { maxHp: 500000, atk: 100000, def: 10000, crit: 50 };
+  const noTeto = { ...base, aspd: 5.06 };
+  const acima = { ...base, aspd: 6 };
+  const a = calcularMetricasCombate("archer", 300, noTeto, []);
+  const b = calcularMetricasCombate("archer", 300, acima, []);
+  assert.equal(a.cadenciaReal, 5.06);
+  assert.equal(b.cadenciaReal, 5.06);
+  assert.equal(a.speedBonus, 1);
+  assert.equal(b.speedBonus, 6 / 5.06);
+  assert.equal(a.cdSkillReal, b.cdSkillReal);
+  assert.ok(calcularFc("archer", acima) > calcularFc("archer", noTeto));
+});
+
 test("redução física independente: DEF=100 resulta em 80% ((100*4)/(100+100*4))", async () => {
   const { calcularMetricasCombate } = await importarModulo("src/combate.mjs");
   const m = calcularMetricasCombate("warrior", 100, { maxHp: 10000, atk: 1000, def: 100, aspd: 2.0, crit: 0 }, []);

@@ -222,6 +222,16 @@ test.describe("Chefes, Radar e Comparação", () => {
     await page.selectOption("#select-variante-chefe", "alternativo");
     await expect(chefe).toContainText("MAMUTE SEPULCRAL");
     await expect(page.locator("#resultado-monstros")).toContainText("Estalactites");
+    await page.fill("#input-monstro-onda", "1");
+    await expect(variantes).not.toContainText("Prisma Rancoroso");
+    await expect(variantes).not.toContainText("Pastor da Nevasca");
+    await page.fill("#input-monstro-onda", "2");
+    await expect(variantes).toContainText("Prisma Rancoroso");
+    await expect(variantes).toContainText("Pastor da Nevasca");
+    const catalogo = page.locator(".catalogo-lacaios");
+    await catalogo.locator("summary").click();
+    await expect(catalogo).toContainText("60% da carga");
+    await expect(catalogo).toContainText("bloqueia habilidades e curas");
     expect(erros).toEqual([]);
   });
 

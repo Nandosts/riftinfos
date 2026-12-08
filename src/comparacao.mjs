@@ -310,8 +310,8 @@ function renderizarPainelComparacao(p1, plat1, p2, plat2) {
             ${gerarLinhaStat("Defesa (DEF)", st1.def, st2.def, fmtDec1)}
             ${gerarLinhaStat("Vida Máxima (HP)", st1.maxHp, st2.maxHp, fmtInt)}
             ${gerarLinhaStat("Velocidade da Ficha (ASPD)", st1.aspd, st2.aspd, fmtDec2)}
-            ${gerarLinhaStat("Cadência Real no Combate (Cap 4,6/s)", met1.cadenciaReal, met2.cadenciaReal, (v) => `${Number(v).toFixed(2)}/s`)}
-            ${gerarLinhaStat("Bônus Dano por Velocidade (>4,6)", met1.speedBonus, met2.speedBonus, (v) => `${Number(v).toFixed(2)}×`)}
+            ${gerarLinhaStat("Cadência real em combate", met1.cadenciaReal, met2.cadenciaReal, (v) => `${Number(v).toFixed(2)}/s`)}
+            ${gerarLinhaStat("Bônus de dano por excesso de VEL", met1.speedBonus, met2.speedBonus, (v) => `${Number(v).toFixed(2)}×`)}
             ${gerarLinhaStat("Taxa de Crítico", st1.crit, st2.crit, fmtPct1)}
             ${gerarLinhaStat("Bônus de Dano Crítico", st1.critDmg * 100, st2.critDmg * 100, fmtPct1)}
             ${gerarLinhaStat("Vida Efetiva (EHP)", met1.ehp, met2.ehp, fmtInt)}

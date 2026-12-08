@@ -1,5 +1,5 @@
 import { RARIDADES_ALQUIMIA } from "./alquimia.mjs";
-import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade, obtencaoEquipamentoCelestial } from "./dados.mjs";
+import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade, obtencaoEquipamentoCelestial, forjaArmaCelestial } from "./dados.mjs";
 
 const armasAvulsas = {
   bombbow: "archer",
@@ -22,8 +22,8 @@ const consumiveis = [
   { id: "luckscroll", nome: "Pergaminho de Sorte", kind: "luckscroll", look: 0, detalhe: "Aumenta a chance de sucesso de uma forja." },
   { id: "bigscroll", nome: "Grande Pergaminho de Sorte", kind: "luckscroll", look: 1, rarity: 6, detalhe: "Versão Imortal do Pergaminho de Sorte." },
   { id: "arcanescroll", nome: "Pergaminho Supremo de Sorte", kind: "luckscroll", look: 2, rarity: 7, detalhe: "Versão Arcana do Pergaminho de Sorte." },
-  { id: "raidcall", nome: "Casulo de Vexxaris", kind: "raidcall", imagem: "/exports/itens/casulo-de-vexxaris.png", detalhe: "Abre o lobby da Raid do Covil de Vexxaris." },
-  { id: "raidcall_tomb", nome: "Escaravelho de Ouro de Neferkhet", kind: "raidcall_tomb", detalhe: "Abre o lobby da Raid Tumba do Faraó Eterno. Entre com $raid CÓDIGO no chat da live.", obtencao: "Drop raro de chefes de zona." },
+  { id: "raidcall", nome: "Casulo de Vexxaris", kind: "raidcall", imagem: "/exports/itens/casulo-de-vexxaris.png", detalhe: "Abre o lobby da Raid do Covil de Vexxaris. Negociável na aba Itens de raid do Mercado." },
+  { id: "raidcall_tomb", nome: "Escaravelho de Ouro de Neferkhet", kind: "raidcall_tomb", detalhe: "Abre o lobby da Raid Tumba do Faraó Eterno. Entre com $raid CÓDIGO no chat da live. Negociável na aba Itens de raid do Mercado.", obtencao: "Drop raro de chefes de zona." },
 ];
 const tiersGema = ["Lasca", "Comum", "Lapidada", "Perfeita", "Suprema", "Prismática"];
 
@@ -39,7 +39,9 @@ export function montarCatalogoWiki(kinds = {}) {
       const arma = slot === "weapon" ? catalogoArmas[kind] : null;
       adicionar(kind, slot, kinds[kind]?.label || conjunto[chave + "Nome"], conjunto.classe, conjunto.raridadePadrao,
         conjunto.nome, arma?.efeito?.texto || arma?.notaSkill,
-        conjunto.raridadePadrao === 8 ? obtencaoEquipamentoCelestial : undefined);
+        conjunto.raridadePadrao === 8
+          ? [obtencaoEquipamentoCelestial, slot === "weapon" && forjaArmaCelestial].filter(Boolean).join(" ")
+          : undefined);
     }
   }
   for (const [kind, arma] of Object.entries(catalogoArmas)) {
@@ -127,7 +129,8 @@ export function montarCatalogoWiki(kinds = {}) {
 
   return [
     ...equipamentos.values(), ...aneis, ...sigilos, ...basicos, ...cosmeticos,
-    { id: "sandaura", slot: "cosmetic", kind: "sandaura", nome: "Aura Areias do Tempo", rarity: 7, semIcone: true,
+    { id: "sandaura", slot: "cosmetic", kind: "sandaura", nome: "Aura Areias do Tempo", rarity: 7,
+      imagem: "/exports/itens/aura-areias-do-tempo.png",
       detalhe: "Areia dourada gira em volta do herói.", obtencao: "Recompensa cosmética raríssima da Raid Tumba do Faraó Eterno." },
     ...gemas, ...fragmentos, ...consumiveis.map((item) => ({ ...item, slot: "consumable" })),
   ].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));

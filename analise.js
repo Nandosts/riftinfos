@@ -185,7 +185,7 @@
         unidade: "tiros/s",
         origem: "calculado",
         resumo: `Ataques contínuos com ${critChance.toFixed(1)}% de chance de crítico.`,
-        detalhes: `Cadência máxima limitada pelo cap do jogo a 4,60 ataques por segundo. Chance de crítico: ${critChance.toFixed(1)}%.`
+        detalhes: `Cadência máxima limitada pelo cap do jogo a 5,06 ataques por segundo. Chance de crítico: ${critChance.toFixed(1)}%.`
       });
     } else {
       // Guerreiro

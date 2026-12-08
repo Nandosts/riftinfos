@@ -93,6 +93,11 @@ test.describe("Tier List (funcional completo)", () => {
     ]) {
       const item = page.locator(`[data-wiki-id="${id}"]`);
       await expect(item).toContainText(nome);
+      if (id === "sandaura") {
+        const imagem = item.locator("img");
+        await expect(imagem).toBeVisible();
+        await expect.poll(() => imagem.evaluate((img) => img.naturalWidth)).toBe(192);
+      }
       await item.locator("summary").click();
       await expect(item.locator(".wiki-detalhe")).toContainText("Tumba do Faraó Eterno");
       if (id !== "sandaura") await verificarCanvasComSprite(page, `[data-wiki-id="${id}"] canvas`);
@@ -314,7 +319,7 @@ test.describe("Tier List (funcional completo)", () => {
     await expect(page.getByRole("status")).toContainText("Nenhum item para esta combinação");
     await expect(detalhe).toBeHidden();
     await raridade.selectOption("7");
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(8);
     await expect(detalhe.locator("[data-tl-selecionar-engaste]")).toHaveCount(6);
 
     await page.click('[data-tl-modo="utilidade"]');

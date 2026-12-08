@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { obterCapAspd } from "../src/combate.mjs";
 import path from "node:path";
 import {
   catalogoAneis,
@@ -82,17 +83,26 @@ function auditarBundleContraLocal(bundle) {
   const matchF8 = exigirRegex(bundle, /=\{skillCd:\d+(?:\.\d+)?,skillCdWarrior:/, "objeto tuning de combate");
   const tuningJogo = avaliarExpressaoSegura(extrairBlocoBalanceado(bundle, matchF8.index + 1));
 
-  const matchSpeedBonus = exigirRegex(
+  const [, , , funcaoCap] = exigirRegex(
     bundle,
-    /speedBonus\(([A-Za-z_$][\w$]*)\)\{return\s+\1\.side==="hero"&&\1\.aspd>([A-Za-z_$][\w$]*)\?\1\.aspd\/\2:1\}/,
-    "função speedBonus(e)"
+    /speedBonus\(([$\w]+)\)\{const ([$\w]+)=([$\w]+)\(\1\.cls\);return \1\.side==="hero"&&\1\.aspd>\2\?\1\.aspd\/\2:1\}/,
+    "função speedBonus por classe"
   );
-  const capAspdJogo = buscarConstanteNumerica(bundle, matchSpeedBonus[2]);
-  if (capAspdJogo == null) {
-    throw new Error(`Não foi possível ler o valor da constante de cap de ASPD (${matchSpeedBonus[2]}).`);
+  const [, base, fator] = exigirRegex(
+    bundle,
+    new RegExp(`\\b${funcaoCap.replaceAll("$", "\\$")}=([$\\w]+)=>\\1==="archer"\\?([$\\w]+)\\*([$\\w]+):\\2`),
+    "teto de velocidade por classe"
+  ).slice(1);
+  const capAspdJogo = buscarConstanteNumerica(bundle, base);
+  const fatorArqueiro = buscarConstanteNumerica(bundle, fator);
+  if (capAspdJogo == null || fatorArqueiro == null) {
+    throw new Error("Não foi possível ler as constantes do teto de velocidade.");
   }
-  if (capAspdJogo !== 4.6) {
-    alertas.push(`Cap de ASPD (speedBonus) mudou: local=4.6, jogo=${capAspdJogo}`);
+  for (const classe of ["warrior", "cleric", "archer"]) {
+    const cap = classe === "archer" ? capAspdJogo * fatorArqueiro : capAspdJogo;
+    if (Math.abs(cap - obterCapAspd(classe)) > 1e-9) {
+      alertas.push(`Teto de ASPD (${classe}) mudou: local=${obterCapAspd(classe)}, jogo=${cap}`);
+    }
   }
 
   const matchZonasUso = exigirRegex(bundle, /\(this\.zone-1\)%([A-Za-z_$][\w$]*)/, "módulo do ciclo de zonas");

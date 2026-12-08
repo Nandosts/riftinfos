@@ -257,6 +257,14 @@ function auditarSpawnESteam(bundle) {
     const s = t.lacaios.find((x) => x.nome === "Lobo Sombrio")?.escalaOnda;
     return g?.multHp === hpGelido && s?.multHp === hpSombrio ? null : `local=(${g?.multHp}/${s?.multHp}) vs jogo=(${hpGelido}/${hpSombrio})`;
   });
+  checar(2, "Prisma Rancoroso", spawn.corpo, new RegExp(`prismCount\\+\\+%4===3&&\\(${ID}\\.sub=3,${hpMul},${defMul},${atkMul}`), ([hp, def], t) => {
+    const m = t.lacaios.find((x) => x.nome === "Prisma Rancoroso")?.escalaOnda;
+    return m?.multHp === hp && m?.multDef === def && m?.ondaMinima === 2 ? null : `local=(${m?.multHp}/${m?.multDef}) vs jogo=(${hp}/${def})`;
+  });
+  checar(2, "Pastor da Nevasca", spawn.corpo, new RegExp(`shepherdCount\\+\\+%4===2&&\\(${ID}\\.sub=1,${hpMul},${atkMul}`), ([hp], t) => {
+    const m = t.lacaios.find((x) => x.nome === "Pastor da Nevasca")?.escalaOnda;
+    return m?.multHp === hp && m?.ondaMinima === 2 ? null : `local=${m?.multHp} vs jogo=${hp}`;
+  });
   checar(3, "Carcereiro Acorrentado", spawn.corpo, new RegExp(`forgeCount\\[0\\]\\+\\+%4===3&&\\(${ID}\\.sub=1,${hpMul},${defMul},${atkMul}`), ([hp, def], t) => {
     const m = t.lacaios.find((x) => x.nome === "Carcereiro Acorrentado")?.escalaOnda;
     return m?.multHp === hp && m?.multDef === def ? null : `local=(${m?.multHp}/${m?.multDef}) vs jogo=(${hp}/${def})`;

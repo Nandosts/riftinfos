@@ -94,7 +94,7 @@ function renderizarAnaliseCombateJogador(perfil, status, metricas) {
         <div class="metrica-principal">${formatarNumeroCompacto(metricas.healPower)} / pulso</div>
         <div class="card-info-linha"><span>Luz Divina (Skill)</span><strong>${formatarNumeroCompacto(metricas.curaSkillLuzDivina)}</strong></div>
         ${metricas.escudoAurora > 0 ? `<div class="card-info-linha"><span>Escudo Cetro da Aurora</span><strong>${formatarNumeroCompacto(metricas.escudoAurora)}</strong></div>` : ""}
-        <div class="card-info-linha"><span>Fator Velocidade (&gt;4,6)</span><strong>${metricas.speedBonus.toFixed(2).replace(".", ",")}×</strong></div>
+        <div class="card-info-linha"><span>Fator Velocidade (&gt;${metricas.capAspd.toLocaleString("pt-BR")})</span><strong>${metricas.speedBonus.toFixed(2).replace(".", ",")}×</strong></div>
         <p class="note-compacto">Nota do motor: cura usa <code>(atk×2,4 + Nv×1,5 + 6) × VelExcesso</code> e <strong>não critica</strong>.</p>
       </article>
     `
@@ -123,7 +123,7 @@ function renderizarAnaliseCombateJogador(perfil, status, metricas) {
         <div class="metrica-principal">${formatarNumeroCompacto(metricas.dpsCombateMedio)} DPS</div>
         <div class="card-info-linha"><span>Golpe Normal Médio</span><strong>${formatarNumeroCompacto(metricas.golpeNormalBruto)}</strong></div>
         <div class="card-info-linha"><span>Golpe Crítico (${(metricas.multCrit * 100).toFixed(0)}%)</span><strong style="color:var(--gold);">${formatarNumeroCompacto(metricas.golpeCritBruto)}</strong></div>
-        <div class="card-info-linha"><span>Cadência Real (Cap 4,6/s)</span><strong>${metricas.cadenciaReal.toFixed(2).replace(".", ",")}/s (${metricas.speedBonus.toFixed(2).replace(".", ",")}× dano)</strong></div>
+        <div class="card-info-linha"><span>Cadência Real (Cap ${metricas.capAspd.toLocaleString("pt-BR")}/s)</span><strong>${metricas.cadenciaReal.toFixed(2).replace(".", ",")}/s (${metricas.speedBonus.toFixed(2).replace(".", ",")}× dano)</strong></div>
       </article>
       ${cardCuraOuSkill}
       ${cardArmaEspecial}

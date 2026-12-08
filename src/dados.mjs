@@ -547,8 +547,8 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Crítico máximo + Explosão em área",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 5.574, def: 1.965, hp: 8.555, crit: 1.06, spd: 18 },
-    amostrasCurva: 13,
+    escalaPorNivel: { atk: 5.562, def: 1.959, hp: 8.528, crit: 1.048, spd: 18 },
+    amostrasCurva: 10,
     estimado: false,
     efeito: "Supernova: todo golpe crítico explode e atinge até 4 inimigos próximos com 120% do dano. O anel de mais crítico do jogo.",
   },
@@ -557,8 +557,8 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Velocidade alta + Raios em cadeia",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 5.233, def: 1.974, hp: 9.946, crit: 0.688, spd: 26 },
-    amostrasCurva: 9,
+    escalaPorNivel: { atk: 5.227, def: 1.962, hp: 9.878, crit: 0.676, spd: 26 },
+    amostrasCurva: 11,
     estimado: false,
     efeito: "Tempestade Perene: 20% dos golpes invocam um raio que fulmina o alvo e mais 3 inimigos próximos com 160% do dano. Muita velocidade de ataque.",
   },
@@ -567,8 +567,8 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Tanque + Fúria proporcional à vida perdida + Roubo de vida",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 4.926, def: 3.963, hp: 23.842, crit: 0.517, spd: 16 },
-    amostrasCurva: 4,
+    escalaPorNivel: { atk: 4.905, def: 3.944, hp: 23.724, crit: 0.516, spd: 16 },
+    amostrasCurva: 6,
     estimado: false,
     efeito: "Fúria do Dragão: quanto menos vida você tem, mais forte bate (até +90% de dano), e abaixo de 50% de vida cada golpe devolve 9% do dano em vida. Muita vida e defesa.",
   },
@@ -577,8 +577,8 @@ const catalogoAneis = {
     raridadeMin: 8,
     foco: "Buff de dano em grupo (+30%) + Velocidade e defesa",
     obtencao: "Drop raríssimo dos chefes do Dojo Sakura (zona 20+) ou Forja Celestial (4 anéis Arcanos, 20% de chance base).",
-    escalaPorNivel: { atk: 4.25, def: 3.269, hp: 17.131, crit: 0.446, spd: 26 },
-    amostrasCurva: 13,
+    escalaPorNivel: { atk: 4.246, def: 3.267, hp: 17.104, crit: 0.439, spd: 26 },
+    amostrasCurva: 14,
     estimado: false,
     efeito: "Tempo Dobrado: a cada 10s o tempo se dobra e todo o grupo causa +30% de dano por 5s. Velocidade alta, vida e defesa boas.",
   },
@@ -606,11 +606,11 @@ const catalogoAneis = {
 };
 
 const catalogoEscalasPecas = {
-  dojoyabusame: { raridadeBase: 8, nivelAmostra: 255, atk: 9.776, def: 6.118, hp: 18.443, crit: 0.318, spd: 12 },
-  dojostaff: { raridadeBase: 8, amostrasCurva: 3, atk: 7.299, def: 5.498, hp: 28.356, crit: 0.705, spd: 14 },
-  dojoshinobi: { raridadeBase: 8, nivelAmostra: 259, atk: 8.556, def: 4.069, hp: 13.521, crit: 0.317, spd: 12 },
-  dojooni: { raridadeBase: 8, nivelAmostra: 227, atk: 9.789, def: 6.123, hp: 18.498, crit: 0.247, spd: 8 },
-  dojoyoroi: { raridadeBase: 8, nivelAmostra: 258, atk: 6.112, def: 10.996, hp: 28.163, crit: 0.702, spd: 8 },
+  dojoyabusame: { raridadeBase: 8, nivelAmostra: 275, atk: 9.771, def: 6.109, hp: 18.418, crit: 0.313, spd: 12 },
+  dojostaff: { raridadeBase: 8, amostrasCurva: 3, atk: 7.282, def: 5.477, hp: 28.318, crit: 0.711, spd: 14 },
+  dojoshinobi: { raridadeBase: 8, nivelAmostra: 326, atk: 8.506, def: 4.061, hp: 13.457, crit: 0.31, spd: 12 },
+  dojooni: { raridadeBase: 8, nivelAmostra: 281, atk: 9.744, def: 6.089, hp: 18.374, crit: 0.238, spd: 8 },
+  dojoyoroi: { raridadeBase: 8, nivelAmostra: 279, atk: 6.1, def: 11.011, hp: 28.036, crit: 0.699, spd: 8 },
   etherhood: { raridadeBase: 7, nivelAmostra: 442, atk: 2012 / 442, def: 1403 / 442, hp: 6855 / 442, crit: 205 / 442, spd: 8 },
   etherrobe: { raridadeBase: 7, nivelAmostra: 370, atk: 1688 / 370, def: 1341 / 370, hp: 7778 / 370, crit: 174 / 370, spd: 8 },
   steamhammer: { raridadeBase: 7, amostrasCurva: 2, atk: 12.865, def: 2.741, hp: 8.308, crit: 0.483, spd: 8 },
@@ -625,16 +625,16 @@ const catalogoEscalasPecas = {
   springbow: { raridadeBase: 7, amostrasCurva: 6, atk: 10.972, def: 2.798, hp: 11.149, crit: 0.287, spd: 14 },
   steamhelm: { raridadeBase: 7, amostrasCurva: 3, atk: 2.738, def: 4.556, hp: 18.345, crit: 0.476, spd: 8 },
   steamplate: { raridadeBase: 7, amostrasCurva: 2, atk: 2.737, def: 8.219, hp: 20.132, crit: 0.479, spd: 8 },
-  teslacoat: { raridadeBase: 7, amostrasCurva: 2, atk: 4.609, def: 3.658, hp: 13.701, crit: 0.435, spd: 10 },
+  teslacoat: { raridadeBase: 7, amostrasCurva: 5, atk: 4.558, def: 3.633, hp: 13.692, crit: 0.465, spd: 10 },
   teslahelm: { raridadeBase: 7, amostrasCurva: 2, atk: 4.57, def: 2.793, hp: 11.154, crit: 0.228, spd: 10 },
   teslarapier: { raridadeBase: 7, amostrasCurva: 3, atk: 10.974, def: 2.792, hp: 11.155, crit: 0.289, spd: 16 },
   tinkervest: { raridadeBase: 7, amostrasCurva: 5, atk: 4.576, def: 3.644, hp: 14.669, crit: 0.235, spd: 8 },
   dojokatana: { raridadeBase: 8, amostrasCurva: 2, atk: 18.333, def: 4.06, hp: 12.284, crit: 0.367, spd: 14 },
-  dojonodachi: { raridadeBase: 8, nivelAmostra: 267, atk: 5556 / 267, def: 1087 / 267, hp: 2631 / 267, crit: 130 / 267, spd: 10 },
-  dojokunai: { raridadeBase: 8, amostrasCurva: 2, atk: 17.149, def: 4.059, hp: 7.384, crit: 0.560, spd: 18 },
+  dojonodachi: { raridadeBase: 8, amostrasCurva: 2, atk: 20.799, def: 4.059, hp: 9.829, crit: 0.471, spd: 10 },
+  dojokunai: { raridadeBase: 8, amostrasCurva: 4, atk: 17.133, def: 4.053, hp: 7.376, crit: 0.563, spd: 18 },
   dojokariginu: { raridadeBase: 8, amostrasCurva: 2, atk: 8.537, def: 7.334, hp: 34.351, crit: 0.711, spd: 12 },
-  dojohaori: { raridadeBase: 8, nivelAmostra: 292, atk: 2494 / 292, def: 1779 / 292, hp: 6772 / 292, crit: 111 / 292, spd: 12 },
-  dojoyumi: { raridadeBase: 8, nivelAmostra: 255, atk: 5003 / 255, def: 1039 / 255, hp: 1888 / 255, crit: 143 / 255, spd: 14 },
+  dojohaori: { raridadeBase: 8, nivelAmostra: 329, atk: 8.514, def: 6.082, hp: 23.167, crit: 0.368, spd: 12 },
+  dojoyumi: { raridadeBase: 8, nivelAmostra: 255, atk: 19.62, def: 4.075, hp: 7.404, crit: 0.561, spd: 14 },
   bloodaxe: { raridadeBase: 4, atk: 4.8, def: 1.03, hp: 2.86, crit: 0.185, spd: 8 },
   berserkhelm: { raridadeBase: 4, atk: 1.86, def: 1.031, hp: 6.213, crit: 0.187, spd: 8 },
   berserkhide: { raridadeBase: 4, atk: 1.646, def: 1.223, hp: 9.469, crit: 0.183, spd: 8 },
@@ -760,6 +760,9 @@ const catalogoEscalasPecas = {
   bow: { raridadeBase: 4, atk: 3.701, def: 1.05, hp: 4.217, crit: 0.206, spd: 8 },
   staff: { raridadeBase: 4, atk: 3.685, def: 1.04, hp: 4.171, crit: 0.195, spd: 8 },
   chainblade: { raridadeBase: 4, atk: 4.65, def: 1.04, hp: 2.9, crit: 0.2, spd: 8 },
+  dojogohei: { raridadeBase: 8, nivelAmostra: 282, atk: 9.748, def: 4.897, hp: 27.011, crit: 0.699, spd: 16 },
+  dojohara: { raridadeBase: 8, nivelAmostra: 272, atk: 8.533, def: 8.537, hp: 19.577, crit: 0.243, spd: 8 },
+  dojokabuto: { raridadeBase: 8, amostrasCurva: 2, atk: 6.109, def: 8.561, hp: 22.04, crit: 0.7, spd: 8 },
 };
 
 const catalogoGemas = {
@@ -1014,8 +1017,8 @@ const catalogoTemasZona = [
   },
   {
     nome: "Cripta Gélida",
-    melee: "Cavaleiro Gélido / Lobo Gélido / Lobo Sombrio",
-    ranged: "Mago do Gelo",
+    melee: "Cavaleiro Gélido / Lobo Gélido / Lobo Sombrio / Prisma Rancoroso",
+    ranged: "Mago do Gelo / Pastor da Nevasca",
     boss: "Rei Gélido",
     auraProximidade: { nome: "Presença Gélida", fatorTick: 0.15, intervaloSeg: 0.6 },
     skillBossNome: "Túmulo de Gelo",
@@ -1074,9 +1077,25 @@ const catalogoTemasZona = [
         efeito: null,
         tipoEfeito: "nenhum",
       },
+      {
+        nome: "Prisma Rancoroso",
+        escalaOnda: { base: "skeleton", multHp: 1.45, multDef: 1.2, ondaMinima: 2 },
+        tipo: "Corpo a corpo",
+        pontos: ["A partir da onda 2, substitui 1 em cada 4 esqueletos que não viraram lobos.", "+45% HP, +20% DEF, −10% ATK e −15% velocidade de movimento."],
+        efeito: "Acumula dano recebido, exceto sangramento. Libera Refração ao alcançar carga de 25% do HP máximo ou quando o contador chega a 10 s com carga. Se sobreviver mais 0,55 s, atinge até 3 heróis. O dano base por alvo é 60% da carga dividido pelo número de alvos selecionados, com mínimo de 70% do ATK do Prisma.",
+        tipoEfeito: "dano",
+      },
+      {
+        nome: "Pastor da Nevasca",
+        escalaOnda: { base: "goblin", multHp: 0.95, ondaMinima: 2 },
+        tipo: "À distância · Suporte",
+        pontos: ["A partir da onda 2, substitui 1 em cada 4 Magos do Gelo. −5% HP e −15% ATK."],
+        efeito: "O campo branco reduz em 40% o dano recebido pelos monstros dentro dele e bloqueia habilidades e curas dos heróis que estiverem na área.",
+        tipoEfeito: "controle",
+      },
     ],
     destaqueMelee: { rotulo: "Lobos na Retaguarda", texto: "Gélido 1,15× ATK (1/3) · Sombrio 1,45× ATK furtivo" },
-    destaqueRanged: { rotulo: "Mago do Gelo", texto: "Ataque padrão à distância (sem DoT próprio)" },
+    destaqueRanged: { rotulo: "Pastor da Nevasca (onda 2+)", texto: "Campo branco: −40% de dano recebido pelos monstros e bloqueio de habilidades e curas dos heróis na área." },
   },
   {
     nome: "Fornalha Infernal",
@@ -1702,7 +1721,8 @@ const catalogoSigilos = [
   { id: 14, nome: "Luz Persistente", descricao: "Cada cura dá ao alvo um escudo de 10% do valor curado.", slot: "weapon", classe: "cleric" },
 ];
 
-const obtencaoEquipamentoCelestial = "Nos chefes do Dojo Sakura a partir da zona 20. Da zona 25 em diante, qualquer chefe de zona pode derrubar uma arma, elmo ou armadura Celestial da classe de quem recebe o drop.";
+const obtencaoEquipamentoCelestial = "Nos chefes do Dojo Sakura a partir da zona 20. Da zona 25 em diante, qualquer chefe de zona pode derrubar peças Celestiais da classe de quem recebe o drop. Celestiais também podem cair de lacaios em zonas altas.";
+const forjaArmaCelestial = "A forja de 4 armas Arcanas tem 20% de chance base de gerar uma arma Celestial de um dos dois conjuntos da sua classe.";
 
 export {
   catalogoAneis,
@@ -1726,6 +1746,7 @@ export {
   nomesPecasConjunto,
   nomesSlots,
   obtencaoEquipamentoCelestial,
+  forjaArmaCelestial,
   rotulosStats,
   tiposForja,
 };

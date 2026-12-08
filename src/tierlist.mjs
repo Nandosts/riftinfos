@@ -10,6 +10,7 @@ import {
   nomesClasses,
   nomesRaridade,
   obtencaoEquipamentoCelestial,
+  forjaArmaCelestial,
 } from "./dados.mjs";
 import { calcularFc, calcularMetricasCombate, calcularStatusSimulados } from "./combate.mjs";
 import { aplicarAtributosPadraoNoItem, criarGemaPreset, limitarTierGema, sortearRolagemGema } from "./simulador/estado.mjs";
@@ -276,7 +277,7 @@ function construirCatalogoItens() {
         ...bonusConjunto,
         ...(rarity === 8 || setInfo.curvaReferencia ? [
           rarity === 8
-            ? obtencaoEquipamentoCelestial
+            ? `${obtencaoEquipamentoCelestial} ${forjaArmaCelestial}`
             : "Onde conseguir: drop raríssimo dos chefes da Cidade Mecânica. A partir da zona 18 no ciclo normal, cai uma peça da classe do jogador que recebeu o drop.",
         ] : []),
         ...(conjuntoReferencia ? ["As peças sem amostra usam curvas de outras peças. A ficha de FC mostra a referência de cada peça."] : []),

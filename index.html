@@ -32,12 +32,12 @@
   <link rel="stylesheet" href="estilos/ficha.css?v=20261130a">
   <link rel="stylesheet" href="aparencia.css">
   <script src="aparencia.js"></script>
-  <script src="sprites.js?v=20261201a" defer></script>
-  <script src="explicacoes.js?v=20261130c" defer></script>
-  <script src="analise.js?v=20261122b" defer></script>
+  <script src="sprites.js?v=20261208a" defer></script>
+  <script src="explicacoes.js?v=20261208a" defer></script>
+  <script src="analise.js?v=20261208a" defer></script>
   <script src="historico.js?v=20261118a" defer></script>
   <script src="compartilhamento.js?v=5" defer></script>
-  <script type="module" src="app.mjs?v=20261122a"></script>
+  <script type="module" src="app.mjs?v=20261208a"></script>
 </head>
 <body>
   <a class="atalho-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -422,7 +422,7 @@
         <details class="detalhes-glossario-global" id="guia-raid-tumba" style="margin-bottom:14px;">
           <summary class="sumario-glossario-global">Como funciona a Raid Tumba do Faraó Eterno</summary>
           <div class="painel-glossario-interno">
-            <p>Use o <strong>Escaravelho de Ouro de Neferkhet</strong>, drop raro de chefes de zona, para abrir o lobby. Entre com <code>$raid CÓDIGO</code> no chat da live.</p>
+            <p>Use o <strong>Escaravelho de Ouro de Neferkhet</strong>, drop raro de chefes de zona, para abrir o lobby. Ele também pode ser negociado no Mercado, em Itens de raid. Entre com <code>$raid CÓDIGO</code> no chat da live.</p>
             <p><strong>Balanceamento de 04/12.</strong> Para o mesmo nível de raid, grupo e configuração, lacaios e chefes têm 10% menos vida, 10% menos defesa e 5% mais ataque que no cliente anterior.</p>
             <p><strong>Fúria da Onda.</strong> Na configuração padrão, os lacaios ganham o primeiro acúmulo aos 50 s e outro a cada 10 s. Por acúmulo, ganham 8% de ATK e 3% de velocidade de ataque e perdem 3% de vida máxima e 4% de defesa, de forma multiplicativa.</p>
             <ol>
@@ -614,7 +614,7 @@
 
           <div class="aviso-comparacao-classe">
             <span class="icone-aviso" aria-hidden="true">💡</span>
-            <span><strong>Dica:</strong> Compare jogadores de <strong>qualquer classe</strong> lado a lado! Veja como os multiplicadores de classe (k), cadência com cap de 4,6/s, Dano Real, atributos e sets impactam a Força de Combate (FC) e o DPS.</span>
+            <span><strong>Dica:</strong> Compare jogadores de <strong>qualquer classe</strong> lado a lado! Veja como os multiplicadores de classe (k), cadência com teto por classe, Dano Real, atributos e sets impactam a Força de Combate (FC) e o DPS.</span>
           </div>
 
           <p id="status-comparacao" role="status" aria-live="polite">Escolha um segundo jogador para comparar os stats lado a lado.</p>
@@ -637,8 +637,12 @@
         </div>
       </details>
       <details id="detalhes-atualizacoes-modelo" class="detalhes-glossario-global" style="margin-top:8px;">
-        <summary class="sumario-glossario-global">📘 Guia das mecânicas do jogo (Raid, Anéis, Sigilos Celestiais, Alquimia e Atributos)</summary>
+        <summary class="sumario-glossario-global">📘 Guia das mecânicas do jogo (Missões, Raids, Equipamentos e Alquimia)</summary>
         <div class="painel-glossario-interno" style="display:grid; gap:14px; font-size:0.86rem; line-height:1.5;">
+          <div>
+            <strong>Missões diárias e semanais</strong>
+            <p>Abra o ícone de pergaminho ao lado do avatar no RiftStream. São 3 missões diárias, renovadas às 21h junto com a loja, e 2 semanais, renovadas na segunda-feira. Clique em <strong>Resgatar</strong> ao concluir. As diárias dão ouro, XP e às vezes itens. As semanais dão ouro, XP e um item sorteado.</p>
+          </div>
           <div>
             <strong style="color:var(--gold); font-size:0.94rem;">🕷️ 1. Raid Cooperativa: Covil de Vexxaris — Como funciona</strong>
             <ul style="margin:6px 0 0 18px; padding:0; display:grid; gap:5px;">
@@ -661,7 +665,7 @@
           <div style="border-top:1px solid var(--line); padding-top:10px;">
             <strong style="color:var(--cyan); font-size:0.94rem;">⚗️ 3. Alquimia, Aprimorar, Auras e Mudanças nos Cálculos</strong>
             <ul style="margin:6px 0 0 18px; padding:0; display:grid; gap:5px;">
-              <li><strong>Alquimia (5 fragmentos = 1 item garantido):</strong> reciclando um item que você não usa, você ganha <strong>1 fragmento</strong> daquele tipo e raridade + EXP de Alquimia. Juntando <strong>5 fragmentos iguais</strong> (conforme wiki), você cria 1 item novo da mesma raridade sem risco de falha (até Lendário). O patch de 20/11 liberou o <strong>Nv. 5</strong>, com geração de itens na faixa de <strong>111 a 150</strong>. <a href="alquimia.html">Abrir página completa da Alquimia ↗</a>.</li>
+              <li><strong>Alquimia:</strong> recicle equipamentos para juntar fragmentos e EXP. A página da Alquimia mostra as receitas e faixas por nível, até <strong>Alquimia Nv. 7</strong> e itens <strong>Nv. 330</strong>, com Imortais nas faixas liberadas. <a href="alquimia.html">Abrir planejador da Alquimia ↗</a>.</li>
               <li><strong>Vender atributos:</strong> a tela do personagem agora tem os modos Comprar e Vender. Use −1 ou −10 para desfazer níveis e recuperar 90% do ouro gasto. A taxa é de 10%. Confira o valor de devolução no jogo antes de confirmar.</li>
               <li><strong>Contador de AFK:</strong> clique no relógio na tela do personagem para ver quanto falta para ficar AFK. Qualquer comando no chat reinicia a contagem.</li>
               <li><strong>Aprimorar Equipamento:</strong> use até 30 itens do mesmo tipo e ouro para subir o nível de uma peça. Desde 20/11, os itens usados dão mais EXP. Confira o ganho exato na prévia do jogo.</li>

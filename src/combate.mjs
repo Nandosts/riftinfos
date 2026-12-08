@@ -235,6 +235,10 @@ function calcularStatusSimulados(classe, nivel, atributos, listaItens, {
   return { atk, maxHp, def, aspd, crit, critDmg };
 }
 
+function obterCapAspd(classe) {
+  return classe === "archer" ? 5.06 : 4.6;
+}
+
 function calcularMetricasCombate(classe, nivel, status, listaItens, {
   inimigo,
   teto = 1,
@@ -250,7 +254,7 @@ function calcularMetricasCombate(classe, nivel, status, listaItens, {
     ? catalogoAneis[anel.look] || null
     : null;
 
-  const capAspd = 4.6;
+  const capAspd = obterCapAspd(classe);
   const speedBonus = status.aspd > capAspd ? status.aspd / capAspd : 1.0;
   const multBasico = infoArma?.basicMult || 1.0;
   const cdBasicoMult = infoArma?.cdBasicMult || 1.0;
@@ -421,6 +425,7 @@ function calcularMetricasCombate(classe, nivel, status, listaItens, {
     anel,
     anelAtivo,
     speedBonus,
+    capAspd,
     cadenciaReal,
     cadenciaBasica,
     fatorCritEsperado,
@@ -561,4 +566,5 @@ export {
   calcularMetricasCombate,
   calcularStatusSimulados,
   inferirAtributosBase,
+  obterCapAspd,
 };
