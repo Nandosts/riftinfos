@@ -1,5 +1,5 @@
 import { RARIDADES_ALQUIMIA } from "./alquimia.mjs";
-import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade, obtencaoEquipamentoCelestial, forjaArmaCelestial } from "./dados.mjs";
+import { catalogoAneis, catalogoArmas, catalogoConjuntos, catalogoGemas, catalogoSigilos, nomesRaridade, obtencaoEquipamentoCelestial, forjaArmaCelestial, obtencaoCanoneProibido } from "./dados.mjs";
 
 const armasAvulsas = {
   bombbow: "archer",
@@ -22,6 +22,7 @@ const consumiveis = [
   { id: "luckscroll", nome: "Pergaminho de Sorte", kind: "luckscroll", look: 0, detalhe: "Aumenta a chance de sucesso de uma forja." },
   { id: "bigscroll", nome: "Grande Pergaminho de Sorte", kind: "luckscroll", look: 1, rarity: 6, detalhe: "Versão Imortal do Pergaminho de Sorte." },
   { id: "arcanescroll", nome: "Pergaminho Supremo de Sorte", kind: "luckscroll", look: 2, rarity: 7, detalhe: "Versão Arcana do Pergaminho de Sorte." },
+  { id: "libraryscroll", nome: "Pergaminho da Biblioteca", kind: "luckscroll", look: 3, rarity: 7, detalhe: "Tira 5% de chance de sucesso da forja, mas, se ela falhar, os itens não se perdem (só o ouro e o pergaminho). Só vale na forja e não pode ser vendido.", obtencao: "Drop raríssimo dos chefes da Biblioteca Proibida." },
   { id: "raidcall", nome: "Casulo de Vexxaris", kind: "raidcall", imagem: "/exports/itens/casulo-de-vexxaris.png", detalhe: "Abre o lobby da Raid do Covil de Vexxaris. Negociável na aba Itens de raid do Mercado." },
   { id: "raidcall_tomb", nome: "Escaravelho de Ouro de Neferkhet", kind: "raidcall_tomb", detalhe: "Abre o lobby da Raid Tumba do Faraó Eterno. Entre com $raid CÓDIGO no chat da live. Negociável na aba Itens de raid do Mercado.", obtencao: "Drop raro de chefes de zona." },
 ];
@@ -37,11 +38,13 @@ export function montarCatalogoWiki(kinds = {}) {
     for (const [slot, chave] of [["weapon", "arma"], ["helmet", "elmo"], ["armor", "armadura"]]) {
       const kind = conjunto[chave + "Kind"];
       const arma = slot === "weapon" ? catalogoArmas[kind] : null;
-      adicionar(kind, slot, kinds[kind]?.label || conjunto[chave + "Nome"], conjunto.classe, conjunto.raridadePadrao,
+      adicionar(kind, slot, kinds[kind]?.label || conjunto[chave + "Nome"], conjunto.compartilhado ? undefined : conjunto.classe, conjunto.raridadePadrao,
         conjunto.nome, arma?.efeito?.texto || arma?.notaSkill,
-        conjunto.raridadePadrao === 8
-          ? [obtencaoEquipamentoCelestial, slot === "weapon" && forjaArmaCelestial].filter(Boolean).join(" ")
-          : undefined);
+        conjunto.compartilhado
+          ? obtencaoCanoneProibido
+          : conjunto.raridadePadrao === 8
+            ? [obtencaoEquipamentoCelestial, forjaArmaCelestial].join(" ")
+            : undefined);
     }
   }
   for (const [kind, arma] of Object.entries(catalogoArmas)) {

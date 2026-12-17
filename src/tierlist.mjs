@@ -11,6 +11,7 @@ import {
   nomesRaridade,
   obtencaoEquipamentoCelestial,
   forjaArmaCelestial,
+  obtencaoCanoneProibido,
 } from "./dados.mjs";
 import { calcularFc, calcularMetricasCombate, calcularStatusSimulados } from "./combate.mjs";
 import { aplicarAtributosPadraoNoItem, criarGemaPreset, limitarTierGema, sortearRolagemGema } from "./simulador/estado.mjs";
@@ -252,7 +253,7 @@ function construirCatalogoItens() {
     lista.push({
       id: `set_${key}`,
       categoria: setInfo.classe,
-      categoriaLabel: nomesClasses[setInfo.classe] || setInfo.classe,
+      categoriaLabel: setInfo.compartilhado ? "Todas as classes (ref. Guerreiro)" : nomesClasses[setInfo.classe] || setInfo.classe,
       nome: setInfo.nome,
       novo: util?.novo,
       subnome: setInfo.armaNome,
@@ -277,7 +278,7 @@ function construirCatalogoItens() {
         ...bonusConjunto,
         ...(rarity === 8 || setInfo.curvaReferencia ? [
           rarity === 8
-            ? `${obtencaoEquipamentoCelestial} ${forjaArmaCelestial}`
+            ? (setInfo.compartilhado ? obtencaoCanoneProibido : `${obtencaoEquipamentoCelestial} ${forjaArmaCelestial}`)
             : "Onde conseguir: drop raríssimo dos chefes da Cidade Mecânica. A partir da zona 18 no ciclo normal, cai uma peça da classe do jogador que recebeu o drop.",
         ] : []),
         ...(conjuntoReferencia ? ["As peças sem amostra usam curvas de outras peças. A ficha de FC mostra a referência de cada peça."] : []),

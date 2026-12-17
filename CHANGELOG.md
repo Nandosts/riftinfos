@@ -4,6 +4,19 @@ Registro das atualizações de regras do jogo (RiftStream) incorporadas ao motor
 
 ---
 
+## v2026.12.17 — Duelos, Biblioteca Proibida renovada e Forja Celestial completa
+**Bundle de referência do jogo:** `index-jCL4jqSF.js`
+
+- O ciclo de zonas passou de 10 para 11 temas. A Biblioteca Proibida (zonas 11, 22, 33...) entrou em `src/dados.mjs` com os 11 lacaios, o Arquivista Eterno e o Codex Vorax, conferidos pelos scripts `verificar:patch` e `auditar:monstros`. As notas de repetição das zonas foram corrigidas para o ciclo de 11.
+- O Cânone Proibido (Grimório Proibido, Capelo e Hábito do Arquivista) é o primeiro conjunto Celestial compartilhado por todas as classes. O catálogo ganhou a marca `compartilhado` e o helper `servePara`, usados no Simulador, no Radar, na Wiki, no duelo de chefes e na Tier List. As curvas de atributos das peças usam o Onikiri como referência estimada, até haver amostras reais (`npm run calibrar:curvas`).
+- O Grimório Proibido lê uma Citação Proibida a cada 11 s: 3,0× no inimigo mais forte com silêncio (3 s; 1,2 s em chefe), 4 ecos de 0,8× e escudo de 6%. O silêncio e o escudo não entram no DPS estimado.
+- A forja Celestial vale para arma, elmo e armadura (20% de chance base). O planejador e a matriz de Gelo passaram a incluir esses slots, e o Cânone Proibido aparece como drop exclusivo, sem forja.
+- O Pergaminho da Biblioteca entrou no planejador (−5 p.p. e itens protegidos em caso de falha), na Wiki e no glossário.
+- O guia do RiftInfos explica Duelos, Biblioteca Proibida e Cânone Proibido. As rotas de Duelos entraram em `API private.md`. Sprites e PNGs da zona e do conjunto foram gerados.
+- Pendente: classificar o Cânone Proibido na Tier List de utilidade e calibrar as curvas das peças com perfis reais.
+
+---
+
 ## v2026.11.20 — Cidade Mecânica e rebalanceamento da Raid
 
 - O nível 5 de Alquimia cria itens de nível 111 a 150. A wiki mantém a referência de cinco fragmentos por peça. Os parâmetros de EXP vêm do servidor na aba Alquimia do jogo.

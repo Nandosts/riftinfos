@@ -15,6 +15,7 @@ import {
   nomesClasses,
   nomesRaridade,
   nomesSlots,
+  servePara,
 } from "../dados.mjs";
 import { escaparHtml, formatadorInteiro, formatarGemaTexto } from "../formato.mjs";
 import { perfilCarregadoP1 } from "../perfil.mjs";
@@ -179,8 +180,8 @@ function renderizarSimulador() {
   `).join("");
 
   // Conjuntos da classe atual aparecem primeiro, mas permite todos (para testar forjas/builds híbridas)
-  const conjuntosDaClasse = Object.entries(catalogoConjuntos).filter(([, v]) => v.classe === simulacao.estadoSimulador.cls);
-  const conjuntosOutrasClasses = Object.entries(catalogoConjuntos).filter(([, v]) => v.classe !== simulacao.estadoSimulador.cls);
+  const conjuntosDaClasse = Object.entries(catalogoConjuntos).filter(([, v]) => servePara(v, simulacao.estadoSimulador.cls));
+  const conjuntosOutrasClasses = Object.entries(catalogoConjuntos).filter(([, v]) => !servePara(v, simulacao.estadoSimulador.cls));
 
   const construirOptsConjunto = (valorAtual) => {
     const optVazio = `<option value="" ${!valorAtual ? "selected" : ""}>Sem conjunto</option>`;
@@ -193,8 +194,8 @@ function renderizarSimulador() {
     return optVazio + grupoClasse + grupoOutras;
   };
 
-  const armasDaClasse = Object.entries(catalogoArmas).filter(([, v]) => v.classe === simulacao.estadoSimulador.cls);
-  const armasOutras = Object.entries(catalogoArmas).filter(([, v]) => v.classe !== simulacao.estadoSimulador.cls);
+  const armasDaClasse = Object.entries(catalogoArmas).filter(([, v]) => servePara(v, simulacao.estadoSimulador.cls));
+  const armasOutras = Object.entries(catalogoArmas).filter(([, v]) => !servePara(v, simulacao.estadoSimulador.cls));
 
   const construirOptsArma = (valorAtual) => {
     const optGen = `<option value="" ${!valorAtual ? "selected" : ""}>Arma genérica</option>`;
@@ -419,7 +420,7 @@ function renderizarSimulador() {
     aviso.className = "note-compacto";
     const temCelestial = simulacao.estadoSimulador.itens.some(({ kind, rarity }) => curvasReferenciaPecas.has(kind) && !catalogoEscalasPecas[kind] && Number(rarity) === 8);
     aviso.textContent = temCelestial
-      ? "Os conjuntos Celestiais do Dojo Sakura têm bônus e passivas do jogo. Peças sem amostra usam atributos de Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça."
+      ? "Os conjuntos Celestiais (Dojo Sakura e Biblioteca Proibida) têm bônus e passivas do jogo. Peças sem amostra usam atributos de Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça."
       : "Os novos conjuntos da Cidade Mecânica têm bônus e passivas do jogo. Os atributos gerados automaticamente para essas peças usam outros Arcanos como referência. Para estimar o FC de uma peça real, importe o personagem ou informe os atributos da peça.";
     containerSimulador.prepend(aviso);
   }

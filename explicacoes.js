@@ -103,6 +103,12 @@
       detalhes: "Composição transparente: Chance Base + Gelo acumulado (p.p.) + Pergaminho de Sorte (p.p.) + Evento oficial (p.p.).",
       categoria: "forjas"
     },
+    pergaminho_biblioteca: {
+      termo: "Pergaminho da Biblioteca",
+      curto: "Pergaminho Arcano raro: tira 5 p.p. da chance da forja, mas, se ela falhar, os itens não se perdem.",
+      detalhes: "Cai só dos chefes da Biblioteca Proibida. É gasto na tentativa, dando certo ou não, e perde só o ouro e o pergaminho quando a forja falha. Não pode ser vendido e não soma com os Pergaminhos de Sorte.",
+      categoria: "forjas"
+    },
     pontos_percentuais: {
       termo: "Pontos percentuais (p.p.)",
       curto: "Diferença aritmética absoluta entre duas porcentagens. Somar 10 pontos percentuais a 25% resulta em 35%.",

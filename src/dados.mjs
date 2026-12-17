@@ -86,6 +86,7 @@ const catalogoConjuntos = {
   dojocle2: { nome: "Onmyōji Celestial", classe: "cleric", armaKind: "dojogohei", armaNome: "Gohei do Onmyōji Celestial", elmoKind: "dojoeboshi", elmoNome: "Eboshi do Onmyōji Celestial", armaduraKind: "dojokariginu", armaduraNome: "Kariginu do Onmyōji Celestial", raridadePadrao: 8, curvaReferencia: "dojocle", b2: { atk: 0.35, def: 0.25 }, b3: { atk: 0.65, hp: 0.35, spd: 0.25 } },
   dojoarc: { nome: "Shinobi Celestial", classe: "archer", armaKind: "dojokunai", armaNome: "Kunais e Shurikens da Lua", elmoKind: "dojoshinobi", elmoNome: "Capuz do Shinobi Celestial", armaduraKind: "dojohaori", armaduraNome: "Shōzoku do Shinobi Celestial", raridadePadrao: 8, curvaReferencia: "dojoarc2", b2: { atk: 0.35, spd: 0.20 }, b3: { atk: 0.60, crit: 14, spd: 0.30 } },
   dojoarc2: { nome: "Yabusame Celestial", classe: "archer", armaKind: "dojoyumi", armaNome: "Yumi Hamaya Celestial", elmoKind: "dojojingasa", elmoNome: "Jingasa do Yabusame Celestial", armaduraKind: "dojoyabusame", armaduraNome: "Hitatare do Yabusame Celestial", raridadePadrao: 8, curvaReferencia: "dojoarc", b2: { atk: 0.38, crit: 14 }, b3: { atk: 0.68, crit: 20, hp: 0.15 } },
+  libcanon: { nome: "Cânone Proibido", classe: "warrior", compartilhado: true, armaKind: "libtome", armaNome: "Grimório Proibido", elmoKind: "libcowl", elmoNome: "Capelo do Arquivista", armaduraKind: "libhabit", armaduraNome: "Hábito do Arquivista", raridadePadrao: 8, curvaReferencia: "dojowar2", b2: { atk: 0.38, hp: 0.25 }, b3: { atk: 0.66, hp: 0.40, crit: 12, spd: 0.15 } },
 };
 
 const curvasReferenciaPecas = new Map(
@@ -417,6 +418,13 @@ const catalogoArmas = {
     cdMult: 1,
     skillMult: 1.1, skillAlvos: 3,
     efeito: { tipo: "dano", cada: 9, mult: 3, multiplicadoresPorAcerto: [2, 1], texto: "A cada 9s: flecha celeste atravessa toda a faixa do inimigo mais forte causando 2,0× em todos nela e +1,0× extra no alvo." },
+  },
+  libtome: {
+    nome: "Grimório Proibido",
+    classe: "warrior",
+    compartilhado: true,
+    cdMult: 1,
+    efeito: { tipo: "dano", cada: 11, mult: 6.2, multiplicadoresPorAcerto: [3, 0.8, 0.8, 0.8, 0.8], texto: "A cada 11s: Citação Proibida causa 3,0× no inimigo mais forte e o silencia (3s; chefes 1,2s), mais 4 ecos de 0,8× em inimigos sorteados. Escudo próprio de 6% da vida por 6s." },
   },
 };
 
@@ -857,9 +865,9 @@ const chavesRaridadePity = [
 ];
 
 const indicesPecaPity = [
-  { idx: 2, slot: "weapon", rotulo: "Arma" },
-  { idx: 1, slot: "helmet", rotulo: "Elmo" },
-  { idx: 0, slot: "armor", rotulo: "Armadura" },
+  { idx: 2, slot: "weapon", rotulo: "Arma", maxRaridade: 8 },
+  { idx: 1, slot: "helmet", rotulo: "Elmo", maxRaridade: 8 },
+  { idx: 0, slot: "armor", rotulo: "Armadura", maxRaridade: 8 },
   { idx: 3, slot: "ring", rotulo: "Anel", maxRaridade: 8 },
   { idx: 4, slot: "cosmetic", rotulo: "Aura", maxRaridade: 6 },
 ];
@@ -886,7 +894,7 @@ const catalogoTemasZona = [
     cdSkillBoss: 6.5,
     temBleedBoss: false,
     fatorDotVerdadeiroPorSeg: 0,
-    notaVariante: "Nas Ruínas Esquecidas (Z1, Z10, Z19...), o chefe tem 50% de chance de ser Rei Esqueleto ou Colosso Rúnico.",
+    notaVariante: "Nas Ruínas Esquecidas (Z1, Z12, Z23...), o chefe tem 50% de chance de ser Rei Esqueleto ou Colosso Rúnico.",
     resumoSkillBoss: "50% de chance de aparecer. Pisão Sísmico a cada 6,5s: 1,25× ATK em todos os heróis num raio de 80px. Sem dano contínuo (DoT).",
     varianteAlternativa: {
       boss: "Colosso Rúnico",
@@ -953,7 +961,7 @@ const catalogoTemasZona = [
     skillDotNome: "Cutelada Giratória",
     skillDotMult: 1.1,
     duracaoDotSeg: 4,
-    notaVariante: "O tema se repete a cada 9 zonas, incluindo a 20-10. A comparação mostra os valores da fase escolhida; não simula a luta inteira. No Mímico, o dano contínuo só atinge o herói engolido e o escudo não entra no TTK.",
+    notaVariante: "O tema se repete a cada 11 zonas (Z2, Z13, Z24...). A comparação mostra os valores da fase escolhida; não simula a luta inteira. No Mímico, o dano contínuo só atinge o herói engolido e o escudo não entra no TTK.",
     resumoSkillBoss: "50% de chance de aparecer. Alterna arremesso (0,85× ATK, até 2 vezes) com Cutelada Giratória (1,1× ATK + sangramento de 30% ATK/s por 4s, ignorando DEF). O arremesso afasta heróis próximos e faz Gruk perseguir a retaguarda por 7s. Ao chegar a 50% de vida, entra em frenesi: +25% ATK, +15% velocidade de ataque e de movimento. A fúria por tempo continua acumulando.",
     varianteAlternativa: {
       boss: "Mímico Voraz",
@@ -1112,7 +1120,7 @@ const catalogoTemasZona = [
     skillDotMult: 1.1,
     duracaoDotSeg: 4,
     notaComboDot: "A projeção da Chuva de Brasas deixa de fora a Aura Escaldante, que pode acertar ao mesmo tempo.",
-    notaVariante: "Na Fornalha Infernal (Z4, Z13, Z22...), o chefe tem 50% de chance de ser Senhor Demônio ou Forjador de Almas.",
+    notaVariante: "Na Fornalha Infernal (Z4, Z15, Z26...), o chefe tem 50% de chance de ser Senhor Demônio ou Forjador de Almas.",
     resumoSkillBoss: "50% de chance de aparecer. A Aura Escaldante causa 20% ATK a cada 0,6 s em heróis a até 28 px e uma pista de distância, ignorando DEF. Alterna Chuva de Brasas (5 marcas no chão, 0,9s depois 1,1× ATK + Queimadura de 30% ATK/s por 4s ignorando DEF) com Mergulho Infernal na retaguarda (1,3× ATK e possível atordoamento de 0,6 s). O Senhor Demônio fica invulnerável por 0,95 s ao iniciar o mergulho.",
     varianteAlternativa: {
       boss: "Forjador de Almas",
@@ -1186,7 +1194,7 @@ const catalogoTemasZona = [
     cdSkillBoss: 6.5,
     temBleedBoss: false,
     fatorDotVerdadeiroPorSeg: 0,
-    notaVariante: "No Pântano Sombrio (Z5, Z14, Z23...), o chefe tem 50% de chance de ser Rei Lagarto (+10% HP) ou Bruxa do Brejo (+10% HP, +10% DEF, −5% ATK).",
+    notaVariante: "No Pântano Sombrio (Z5, Z16, Z27...), o chefe tem 50% de chance de ser Rei Lagarto (+10% HP) ou Bruxa do Brejo (+10% HP, +10% DEF, −5% ATK).",
     resumoSkillBoss: "50% de chance de aparecer (+10% HP, +5% vel.). Alterna Emboscada com Língua (fica invisível por 1,8s, puxa um alvo da retaguarda causando 1,5× ATK + Stun 1,3s) e Rabo Giratório (1,0× ATK em até 80px + empurrão + Stun 0,35s). Sem dano contínuo (DoT).",
     varianteAlternativa: {
       boss: "Bruxa do Brejo",
@@ -1702,6 +1710,142 @@ const catalogoTemasZona = [
     ],
     destaqueRanged: { rotulo: "Onmyōji (W2+) & Kitsune (W3+)", texto: "Cura 15% + escudo · Voa e marca 3 explosões (1s)" },
   },
+  {
+    nome: "Biblioteca Proibida",
+    multHpZona: 0.9,
+    multDefZona: 0.92,
+    multAtkZona: 1.1,
+    melee: "Livro Mordedor / Golem de Pergaminho / Rato de Arquivo / Sentinela de Capa-Dura / Ladrão de Tomos / Carrinho de Devolução",
+    ranged: "Bibliotecária Espectral / Escriba de Tinta / Luminária Errante / Coruja Arquivista / Cobrador de Multas",
+    boss: "Arquivista Eterno",
+    skillBossNome: "Carimbo de Atraso",
+    skillBossMult: 1.7,
+    cdSkillBoss: 6.5,
+    multHp: 1.1,
+    multDef: 1.1,
+    notaVariante: "O Arquivista Eterno e o Codex Vorax têm 50% de chance cada. A projeção estima o golpe indicado. Só os chefes daqui derrubam o conjunto Cânone Proibido e o Pergaminho da Biblioteca.",
+    resumoSkillBoss: "O Arquivista alterna Carimbo de Atraso, Silêncio Absoluto e Empréstimo Forçado. O Carimbo marca 3 pontos no chão que causam 1,7× ATK após 1,1 s, atordoam por 0,4 s e aplicam Multa (+25% de dano sofrido por 6 s). O Silêncio Absoluto silencia o grupo por 3,5 s e, abaixo de 60% de vida, invoca 2 Livros Mordedores. O Empréstimo Forçado leva o herói de maior ATK por 4,5 s e ele volta multado.",
+    varianteAlternativa: {
+      boss: "Codex Vorax",
+      skillBossNome: "Devorar Capítulo",
+      skillBossMult: 2.2,
+      cdSkillBoss: 6.5,
+      multHp: 1.15,
+      multDef: 1,
+      resumoSkillBoss: "O Codex alterna Reescrita, Maré de Tinta e Devorar Capítulo. A Reescrita embaralha posição e pista de todos os heróis. A Maré de Tinta inunda a pista mais cheia por 6 s (0,9× ATK ao inundar e dano contínuo). Devorar Capítulo morde o herói mais ferido (2,2× ATK) e cura 4% da vida do chefe. Abaixo de 50% de vida, uma vez, Capítulo Final: +35% de dano por 8 s e chuva de páginas.",
+    },
+    lacaios: [
+      {
+        nome: "Livro Mordedor",
+        escalaOnda: { base: "skeleton", multHp: 1, ondaMinima: 1 },
+        tipo: "Corpo a corpo",
+        descricao: "A cada 3ª mordida folheia as páginas: acerta o alvo e quem estiver nas pistas vizinhas.",
+        pontos: ["Base corpo a corpo (1,0× HP / +5% ATK). A 3ª mordida causa 1,4× no alvo e 0,8× nos vizinhos."],
+        efeito: null,
+        tipoEfeito: "nenhum",
+      },
+      {
+        nome: "Golem de Pergaminho",
+        escalaOnda: { base: "skeleton", multHp: 1.5, ondaMinima: 1, multDef: 1.2 },
+        tipo: "Corpo a corpo",
+        descricao: "Resistente e lento. Reescreve a si mesmo de vez em quando: cura 10% da vida e ganha escudo de 12%.",
+        pontos: ["+50% HP, +20% DEF, −10% ATK e velocidade reduzida."],
+        efeito: "Reescrita: cura 10% da vida + escudo de 12% por 5 s.",
+        tipoEfeito: "suporte",
+      },
+      {
+        nome: "Rato de Arquivo",
+        escalaOnda: { base: "skeleton", multHp: 0.6, ondaMinima: 2 },
+        tipo: "Corpo a corpo",
+        descricao: "A partir da onda 2. Rápido e frágil. A mordida suja deixa o alvo lento e a cada 4º golpe ele rói o escudo do alvo.",
+        pontos: ["A partir da onda 2 (−40% HP, −15% ATK, +45% velocidade)."],
+        efeito: "Lentidão de 1,4 s + destrói o escudo do alvo a cada 4º golpe.",
+        tipoEfeito: "controle",
+      },
+      {
+        nome: "Sentinela de Capa-Dura",
+        escalaOnda: { base: "skeleton", multHp: 1.7, ondaMinima: 3, multDef: 1.2 },
+        tipo: "Corpo a corpo",
+        descricao: "A partir da onda 3. Marca o chão sob um herói; 1 s depois uma estante despenca causando 1,6× ATK e atordoando por 0,5 s.",
+        pontos: ["A partir da onda 3 (+70% HP, +20% DEF, +15% ATK, velocidade reduzida). Saia da marca."],
+        efeito: "Estante: 1,6× ATK + atordoamento de 0,5 s após 1 s.",
+        tipoEfeito: "perigo",
+      },
+      {
+        nome: "Ladrão de Tomos",
+        escalaOnda: { base: "skeleton", multHp: 0.6, ondaMinima: 2 },
+        tipo: "Corpo a corpo",
+        destaque: "Chega pela retaguarda",
+        descricao: "A partir da onda 2. Chega pela retaguarda, furtivo, e só aparece perto. Frágil, mas bate forte: a cada 3ª facada rouba o escudo do alvo e aplica Multa (+25% de dano sofrido).",
+        pontos: ["A partir da onda 2 (−40% HP, +50% ATK, muito rápido). Nasce atrás do grupo."],
+        efeito: "Rouba o escudo + Multa (+25% de dano sofrido por 6 s) a cada 3ª facada.",
+        tipoEfeito: "perigo",
+      },
+      {
+        nome: "Carrinho de Devolução",
+        escalaOnda: { base: "skeleton", multHp: 1.6, ondaMinima: 3, multDef: 1.25 },
+        tipo: "Corpo a corpo",
+        destaque: "Chega pela retaguarda",
+        descricao: "A partir da onda 3. Chega pela retaguarda, pesado e resistente. A cada recarga arremete: atropela o alvo e os vizinhos e deixa uma poça de tinta.",
+        pontos: ["A partir da onda 3 (+60% HP, +25% DEF, +5% ATK). Arremetida 0,9× no alvo e 0,6× nos vizinhos; poça de tinta de 4 s."],
+        efeito: "Arremetida em área + poça de tinta (dano contínuo e lentidão).",
+        tipoEfeito: "perigo",
+      },
+      {
+        nome: "Bibliotecária Espectral",
+        escalaOnda: { base: "goblin", multHp: 0.85, ondaMinima: 1 },
+        tipo: "À distância",
+        destaque: "SHHH! silencia 4s",
+        descricao: "Atira de longe. SHHH! silencia um herói de qualquer classe por 4 s (sem habilidades nem ataque especial).",
+        pontos: ["−15% HP e −20% ATK. Prioriza quem tem habilidade pronta."],
+        efeito: "Silêncio de 4 s em um herói.",
+        tipoEfeito: "controle",
+      },
+      {
+        nome: "Escriba de Tinta",
+        escalaOnda: { base: "goblin", multHp: 0.8, ondaMinima: 1 },
+        tipo: "À distância",
+        descricao: "Derrama uma poça de tinta sob os heróis: quem fica na pista sofre dano e anda mais devagar.",
+        pontos: ["−20% HP e −5% ATK. Saia da poça de tinta."],
+        efeito: "Poça de tinta (dano contínuo + lentidão).",
+        tipoEfeito: "perigo",
+      },
+      {
+        nome: "Luminária Errante",
+        escalaOnda: { base: "goblin", multHp: 0.7, ondaMinima: 2 },
+        tipo: "À distância",
+        destaque: "Acelera aliados",
+        descricao: "A partir da onda 2. Suporte que acelera os aliados que estão perto dela. Voa quando há heróis à distância.",
+        pontos: ["A partir da onda 2 (−30% HP, −30% ATK). Derrube-a primeiro."],
+        efeito: "Aura de velocidade para os aliados próximos.",
+        tipoEfeito: "suporte",
+      },
+      {
+        nome: "Coruja Arquivista",
+        escalaOnda: { base: "goblin", multHp: 0.8, ondaMinima: 3 },
+        tipo: "À distância",
+        destaque: "Voa + mergulho na pista",
+        descricao: "A partir da onda 3. Voa e, a cada recarga, mergulha por uma pista inteira ferindo todos que estiverem nela (1,3× ATK).",
+        pontos: ["A partir da onda 3 (−20% HP). Mude de pista quando a marca aparecer."],
+        efeito: "Mergulho em pista inteira (1,3× ATK).",
+        tipoEfeito: "perigo",
+      },
+      {
+        nome: "Cobrador de Multas",
+        escalaOnda: { base: "goblin", multHp: 0.85, ondaMinima: 2 },
+        tipo: "À distância",
+        destaque: "Chega pela retaguarda",
+        descricao: "A partir da onda 2. Chega pela retaguarda e carimba de longe. A cada recarga aplica Multa (+25% de dano sofrido por 6 s) e deixa o alvo lento.",
+        pontos: ["A partir da onda 2 (−15% HP, −10% ATK). Nasce atrás do grupo."],
+        efeito: "Multa (+25% de dano sofrido) + lentidão.",
+        tipoEfeito: "controle",
+      },
+    ],
+    lacaiosInvocados: [
+      { nome: "Livro Mordedor Convocado", chefe: "Arquivista Eterno", escalaOnda: { base: "skeleton", multHp: 0.5, ondaMinima: 10 } },
+    ],
+    destaqueRanged: { rotulo: "Bibliotecária (W1+) & Cobrador (W2+)", texto: "Silêncio de 4s · Multa +25% de dano sofrido" },
+  },
 ];
 
 const catalogoSigilos = [
@@ -1722,7 +1866,10 @@ const catalogoSigilos = [
 ];
 
 const obtencaoEquipamentoCelestial = "Nos chefes do Dojo Sakura a partir da zona 20. Da zona 25 em diante, qualquer chefe de zona pode derrubar peças Celestiais da classe de quem recebe o drop. Celestiais também podem cair de lacaios em zonas altas.";
-const forjaArmaCelestial = "A forja de 4 armas Arcanas tem 20% de chance base de gerar uma arma Celestial de um dos dois conjuntos da sua classe.";
+const obtencaoCanoneProibido = "Drop raríssimo dos chefes da Biblioteca Proibida (Arquivista Eterno e Codex Vorax; zonas 11, 22, 33...), a partir da zona 20, só da classe de quem recebe o drop. As peças do Cânone Proibido não saem da forja.";
+const forjaArmaCelestial = "A forja de 4 peças Arcanas do mesmo tipo (arma, elmo ou armadura) tem 20% de chance base de gerar uma peça Celestial de um dos dois conjuntos da sua classe.";
+
+const servePara = (info, classe) => Boolean(info?.compartilhado) || info?.classe === classe;
 
 export {
   catalogoAneis,
@@ -1747,6 +1894,8 @@ export {
   nomesSlots,
   obtencaoEquipamentoCelestial,
   forjaArmaCelestial,
+  obtencaoCanoneProibido,
+  servePara,
   rotulosStats,
   tiposForja,
 };

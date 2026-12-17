@@ -25,6 +25,7 @@ const NOMES_TEMAS_EXPORT = {
   11: "t11_raid_vexxaris",
   12: "t12_cidade_mecanica",
   13: "t13_dojo_sakura",
+  14: "t14_biblioteca_proibida",
 };
 
 const ARQUIVOS_CACHE_BUST = ["index.html", "tierlist.html"];

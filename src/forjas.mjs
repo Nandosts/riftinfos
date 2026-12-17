@@ -189,7 +189,7 @@ function renderizarPlanejadorForjas(perfil) {
     ? "Auras chegam até Imortal (não forjam Arcano)"
     : `+15% a +30% da média (${nivelReferenciaInput})${previsao.pisoNivel > 0 ? ` · piso Nv. ${previsao.pisoNivel}` : ""}`;
 
-  const composicaoTexto = `Base ${cfgRaridade.base}% + Gelo ${bonusGeloPP >= 0 ? "+" : ""}${bonusGeloPP} p.p. + Pergaminho +${pergaminhoPP} p.p. + Evento +${eventoPP} p.p. = ${chanceProxima.toFixed(1)}%`;
+  const composicaoTexto = `Base ${cfgRaridade.base}% + Gelo ${bonusGeloPP >= 0 ? "+" : ""}${bonusGeloPP} p.p. + Pergaminho ${pergaminhoPP >= 0 ? "+" : "−"}${Math.abs(pergaminhoPP)} p.p. + Evento +${eventoPP} p.p. = ${chanceProxima.toFixed(1)}%`;
 
   const badgeCalc = Explicacoes.criarBadgeOrigemHtml ? Explicacoes.criarBadgeOrigemHtml("calculado") : "";
   const badgeEst = Explicacoes.criarBadgeOrigemHtml ? Explicacoes.criarBadgeOrigemHtml("estimado") : "";
@@ -222,6 +222,7 @@ function renderizarPlanejadorForjas(perfil) {
           <option value="10" ${pergaminhoPP === 10 ? "selected" : ""}>Pergaminho de Sorte (+10 p.p.)</option>
           <option value="20" ${pergaminhoPP === 20 ? "selected" : ""}>Sorte Maior (+20 p.p.)</option>
           <option value="25" ${pergaminhoPP === 25 ? "selected" : ""}>Sorte Suprema (+25 p.p.)</option>
+          <option value="-5" ${pergaminhoPP === -5 ? "selected" : ""}>Pergaminho da Biblioteca (−5 p.p., protege os itens)</option>
         </select>
       </div>
       <div class="campo">
@@ -259,11 +260,11 @@ function renderizarPlanejadorForjas(perfil) {
         </div>
         <div class="item-comparacao-fc">
           <span class="muted small">Orçamento Estimado (${N} tentativa${N > 1 ? "s" : ""}) ${badgeEst}</span>
-          <strong>${materiaisTotal} ${ehAura ? "auras" : cfgRaridade.chave === "cel" ? "anéis Arcanos" : "equipamentos"} compatíveis · ~${formatadorInteiro.format(ouroTotal)} ouro</strong>
+          <strong>${materiaisTotal} ${ehAura ? "auras" : cfgRaridade.chave === "cel" ? (cfgSlot.slot === "ring" ? "anéis Arcanos" : "peças Arcanas do mesmo tipo") : "equipamentos"} compatíveis · ~${formatadorInteiro.format(ouroTotal)} ouro</strong>
           <span class="muted small">~${formatadorInteiro.format(previsao.ouroPorTentativa)} ouro por tentativa</span>
         </div>
       </div>
-      <p class="note" style="margin:0;">* São materiais para executar ${N} tentativa(s), sem reutilizar resultados. Custo oficial: (5 + nível de referência × 2) × fator da raridade × 2. Não garante sucesso.</p>
+      <p class="note" style="margin:0;">* São materiais para executar ${N} tentativa(s), sem reutilizar resultados. Custo oficial: (5 + nível de referência × 2) × fator da raridade × 2. Não garante sucesso.${pergaminhoPP < 0 ? " Com o Pergaminho da Biblioteca, se a forja falhar os itens são mantidos: perde só o ouro e o pergaminho." : ""}</p>
     </div>
   `;
 

@@ -16,11 +16,19 @@ Sessão do jogador via `Authorization: Bearer <token>`.
 - `GET /api/me/gems/combine-all`
 - `GET /api/me/alchemy`
 - `GET /api/missions`
+- `GET /api/duels`
+- `GET /api/duels/opponents`
+- `GET /api/duels/inspect/{id}`
+- `GET /api/duels/history`
+- `GET /api/duels/ranking`
+- `GET /api/duels/{id}`
 - `GET /api/me/chest-purchase`
 
 ## Ações do jogador
 
 - `POST /api/missions/claim`
+- `POST /api/duels/refresh`
+- `POST /api/duels/fight`
 
 - `POST /api/me/character`
 - `POST /api/me/character/switch`

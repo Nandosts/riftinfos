@@ -1,11 +1,11 @@
 {
-  "atualizadoEm": "2026-12-04T18:46:39.760Z",
-  "asset": "/assets/index-BfkvhjyU.js",
-  "tamanhoBytes": 1639496,
+  "atualizadoEm": "2026-12-17T13:56:08.645Z",
+  "asset": "/assets/index-jCL4jqSF.js",
+  "tamanhoBytes": 1776233,
   "resumo": {
     "zonasCiclo": {
-      "local": 10,
-      "jogo": 10
+      "local": 11,
+      "jogo": 11
     },
     "combate": {
       "capAspd": 4.6,
@@ -18,12 +18,12 @@
       "rageDef": 0.93
     },
     "conjuntos": {
-      "local": 48,
-      "jogo": 48,
+      "local": 49,
+      "jogo": 49,
       "novos": []
     },
     "passivasArmas": {
-      "jogo": 35,
+      "jogo": 36,
       "novas": [],
       "divergentes": []
     },
@@ -33,16 +33,12 @@
     },
     "calibracaoPendente": {
       "conjuntos": [
-        "dojowar (sem dados: dojokabuto; ref: obsidian)",
-        "dojowar2 (sem dados: dojohara; ref: thunderlord)",
-        "dojocle (sem dados: dojostaff, dojotokin, dojokimono; ref: seraphgold)",
-        "dojocle2 (sem dados: dojogohei, dojoeboshi; ref: eclipsepriest)",
-        "dojoarc (sem dados: dojoshinobi; ref: trapeze)",
-        "dojoarc2 (sem dados: dojojingasa, dojoyabusame; ref: firework)"
+        "dojocle (sem dados: dojotokin, dojokimono; ref: dojocle2)",
+        "dojocle2 (sem dados: dojoeboshi; ref: dojocle)",
+        "dojoarc2 (sem dados: dojojingasa; ref: dojoarc)",
+        "libcanon (sem dados: libtome, libcowl, libhabit; ref: dojowar2)"
       ],
       "aneis": [
-        "look 21 (Anel da Tempestade Perene)",
-        "look 22 (Anel da Brasa Dracônica)",
         "look 24 (Anel do Olho de Hórus)",
         "look 25 (Anel do Ankh de Ísis)"
       ]

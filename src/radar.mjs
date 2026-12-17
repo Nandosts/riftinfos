@@ -7,6 +7,7 @@ import {
   catalogoArmas,
   catalogoConjuntos,
   nomesClasses,
+  servePara,
 } from "./dados.mjs";
 import { escaparHtml, formatadorInteiro, formatarNumeroCompacto, formatarZonaOndaDeOndas } from "./formato.mjs";
 import { abrirModalEscolhaLive, cacheDetalhesCanais, carregarPanoramaGlobal } from "./panorama.mjs";
@@ -54,8 +55,8 @@ function popularSeletorItensRadar(classeFiltro = selectRadarClasse?.value || "")
   const grupoArmas = document.createElement("optgroup");
   grupoArmas.label = `Armas${rotuloClasse}`;
   for (const [kind, info] of Object.entries(catalogoArmas)) {
-    if (classeFiltro && info.classe !== classeFiltro) continue;
-    const sufixoClasse = classeFiltro ? "" : ` (${nomesClasses[info.classe]})`;
+    if (classeFiltro && !servePara(info, classeFiltro)) continue;
+    const sufixoClasse = classeFiltro ? "" : ` (${info.compartilhado ? "Todas as classes" : nomesClasses[info.classe]})`;
     const tagEfeito = info.efeito ? " ★" : "";
     grupoArmas.appendChild(new Option(`${info.nome}${tagEfeito}${sufixoClasse}`, `kind:${kind}`));
   }
@@ -63,8 +64,8 @@ function popularSeletorItensRadar(classeFiltro = selectRadarClasse?.value || "")
   const grupoSets = document.createElement("optgroup");
   grupoSets.label = `Conjuntos / Sets${rotuloClasse}`;
   for (const [setKey, info] of Object.entries(catalogoConjuntos)) {
-    if (classeFiltro && info.classe !== classeFiltro) continue;
-    const sufixoClasse = classeFiltro ? "" : ` (${nomesClasses[info.classe]})`;
+    if (classeFiltro && !servePara(info, classeFiltro)) continue;
+    const sufixoClasse = classeFiltro ? "" : ` (${info.compartilhado ? "Todas as classes" : nomesClasses[info.classe]})`;
     grupoSets.appendChild(new Option(`Conjunto ${info.nome}${sufixoClasse}`, `set:${setKey}`));
   }
 
@@ -348,7 +349,7 @@ function renderizarResultadoRadar() {
     const arma = itens.find((i) => i.slot === "weapon");
     const anel = itens.find((i) => i.slot === "ring");
 
-    if (arma?.kind && (!filtroClasse || catalogoArmas[arma.kind]?.classe === filtroClasse)) {
+    if (arma?.kind && (!filtroClasse || servePara(catalogoArmas[arma.kind], filtroClasse))) {
       const chave = `kind:${arma.kind}`;
       contagemItensSala.set(chave, (contagemItensSala.get(chave) || 0) + 1);
     }
@@ -358,7 +359,7 @@ function renderizarResultadoRadar() {
     }
     const setsJogador = new Set(itens.map((i) => i.set).filter(Boolean));
     for (const s of setsJogador) {
-      if (!filtroClasse || catalogoConjuntos[s]?.classe === filtroClasse) {
+      if (!filtroClasse || servePara(catalogoConjuntos[s], filtroClasse)) {
         contagemSetsSala.set(s, (contagemSetsSala.get(s) || 0) + 1);
       }
     }

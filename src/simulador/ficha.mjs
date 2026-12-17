@@ -12,6 +12,8 @@ import {
   nomesPecasConjunto,
   nomesSlots,
   obtencaoEquipamentoCelestial,
+  obtencaoCanoneProibido,
+  servePara,
 } from "../dados.mjs";
 import {
   escaparHtml,
@@ -443,7 +445,7 @@ function construirModoFichaVisualHtml(
     galeriaSlotHtml = `<div class="rs-bag-list compact sim-galeria-itens">${cardsAneisHtml}</div>`;
   } else {
     const setsFiltrados = Object.entries(catalogoConjuntos)
-      .filter(([, v]) => simulacao.filtroConjuntoSlotSimulador === "todos" || v.classe === simulacao.estadoSimulador.cls)
+      .filter(([, v]) => simulacao.filtroConjuntoSlotSimulador === "todos" || servePara(v, simulacao.estadoSimulador.cls))
       .sort((a, b) => (b[1].raridadePadrao || 4) - (a[1].raridadePadrao || 4))
       .filter(([k, v]) => {
         if (!termoFiltro) return true;
@@ -470,14 +472,14 @@ function construirModoFichaVisualHtml(
           <div class="rs-ibox rs-rbg-${rarIdx} ${equipado ? "sel" : ""}">
             <canvas
               class="rs-canvas-catalogo"
-              data-sim-canvas-catalogo="${itemAtivo.slot}|${v.classe}|0|${rarIdx}|${kindPeca || ""}|0"
+              data-sim-canvas-catalogo="${itemAtivo.slot}|${v.compartilhado ? simulacao.estadoSimulador.cls : v.classe}|0|${rarIdx}|${kindPeca || ""}|0"
               width="32"
               height="32"
             ></canvas>
           </div>
           <div class="rs-bag-compact-info">
             <strong style="color:${corRar};">${escaparHtml(nomePeca)}</strong>
-            <span class="rs-bag-compact-sub">${escaparHtml(v.nome)} · <span style="color:${corRar};">${nomesRaridade[rarIdx]}</span>${v.classe !== simulacao.estadoSimulador.cls ? ` · ${nomesClasses[v.classe]}` : ""}</span>
+            <span class="rs-bag-compact-sub">${escaparHtml(v.nome)} · <span style="color:${corRar};">${nomesRaridade[rarIdx]}</span>${!servePara(v, simulacao.estadoSimulador.cls) ? ` · ${nomesClasses[v.classe]}` : ""}</span>
           </div>
           ${equipado ? `<span class="rs-bag-equip-tag">✓</span>` : ""}
         </button>
@@ -487,7 +489,7 @@ function construirModoFichaVisualHtml(
     if (ehArma) {
       const kindsDeSet = new Set(Object.values(catalogoConjuntos).map((s) => s.armaKind));
       const avulsas = Object.entries(catalogoArmas)
-        .filter(([k, v]) => !kindsDeSet.has(k) && (simulacao.filtroConjuntoSlotSimulador === "todos" || v.classe === simulacao.estadoSimulador.cls))
+        .filter(([k, v]) => !kindsDeSet.has(k) && (simulacao.filtroConjuntoSlotSimulador === "todos" || servePara(v, simulacao.estadoSimulador.cls)))
         .filter(([, v]) => {
           if (!termoFiltro) return true;
           return `${v.nome} avulsa ${nomesClasses[v.classe] || ""}`.toLowerCase().includes(termoFiltro);
@@ -505,14 +507,14 @@ function construirModoFichaVisualHtml(
             <div class="rs-ibox rs-rbg-4 ${ativa ? "sel" : ""}">
               <canvas
                 class="rs-canvas-catalogo"
-                data-sim-canvas-catalogo="weapon|${v.classe}|0|4|${k}|0"
+                data-sim-canvas-catalogo="weapon|${v.compartilhado ? simulacao.estadoSimulador.cls : v.classe}|0|4|${k}|0"
                 width="32"
                 height="32"
               ></canvas>
             </div>
             <div class="rs-bag-compact-info">
               <strong style="color:#ffb62e;">${escaparHtml(v.nome)}</strong>
-              <span class="rs-bag-compact-sub">Arma Avulsa (sem conjunto)${v.classe !== simulacao.estadoSimulador.cls ? ` · ${nomesClasses[v.classe]}` : ""}</span>
+              <span class="rs-bag-compact-sub">Arma Avulsa (sem conjunto)${!servePara(v, simulacao.estadoSimulador.cls) ? ` · ${nomesClasses[v.classe]}` : ""}</span>
             </div>
             ${ativa ? `<span class="rs-bag-equip-tag">✓</span>` : ""}
           </button>
@@ -546,9 +548,9 @@ function construirModoFichaVisualHtml(
   const infoAnelAtivo = ehAnel && Number(itemAtivo.look) ? catalogoAneis[Number(itemAtivo.look)] : null;
   const ehPecaConjuntoCelestial = infoSetAtivo?.raridadePadrao === 8;
   const efeitoOficialAtivo = ehPecaConjuntoCelestial
-    ? infoKindOficialAtivo?.effect?.replace(/^Celestial \(Dojo Sakura, cai só dos chefes do Dojo, raríssimo\)\.\s*/u, "")
+    ? infoKindOficialAtivo?.effect?.replace(/^Celestial \((?:Dojo Sakura, cai só dos chefes do Dojo|Biblioteca Proibida, cai só dos chefes da Biblioteca), raríssimo\)\.\s*/u, "")
     : infoKindOficialAtivo?.effect;
-  const textoObtencaoPecaAtiva = ehPecaConjuntoCelestial ? obtencaoEquipamentoCelestial : infoAnelAtivo?.obtencao;
+  const textoObtencaoPecaAtiva = ehPecaConjuntoCelestial ? (infoSetAtivo.compartilhado ? obtencaoCanoneProibido : obtencaoEquipamentoCelestial) : infoAnelAtivo?.obtencao;
   const textoPassivaPecaAtiva = ehAnel
     ? (infoAnelAtivo?.efeito || "Sem efeito passivo especial.")
     : (infoArmaAtiva?.efeito?.texto || infoArmaAtiva?.notaSkill || efeitoOficialAtivo || "");

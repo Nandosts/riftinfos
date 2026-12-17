@@ -23,7 +23,8 @@ test.describe("Forjas e Equipamentos", () => {
 
     await expect(page.locator('[data-forge="cel"]')).toContainText("1 sucessos em 2 tentativas");
     await page.selectOption("#select-planejador-raridade", "cel");
-    await expect(page.locator("#select-planejador-slot option")).toHaveText(["Anel"]);
+    await expect(page.locator("#select-planejador-slot option")).toHaveText(["Arma", "Elmo", "Armadura", "Anel"]);
+    await page.selectOption("#select-planejador-slot", { label: "Anel" });
     await expect(page.locator("#input-planejador-gelo")).toHaveValue("1");
     await page.fill("#input-planejador-nivel-itens", "100");
     const planejador = page.locator("#planejador-proxima-forja");
