@@ -13,7 +13,8 @@ Registro das atualizações de regras do jogo (RiftStream) incorporadas ao motor
 - A forja Celestial vale para arma, elmo e armadura (20% de chance base). O planejador e a matriz de Gelo passaram a incluir esses slots, e o Cânone Proibido aparece como drop exclusivo, sem forja.
 - O Pergaminho da Biblioteca entrou no planejador (−5 p.p. e itens protegidos em caso de falha), na Wiki e no glossário.
 - O guia do RiftInfos explica Duelos, Biblioteca Proibida e Cânone Proibido. As rotas de Duelos entraram em `API private.md`. Sprites e PNGs da zona e do conjunto foram gerados.
-- Pendente: classificar o Cânone Proibido na Tier List de utilidade e calibrar as curvas das peças com perfis reais.
+- O Cânone Proibido entrou na Tier List de utilidade como piloto (tier S, a validar) e aparece nas abas de todas as classes. Os contadores de Gelo da forja Celestial de arma, elmo e armadura foram confirmados em perfis públicos (`fz_f_8_0` a `fz_f_8_2`).
+- Pendente: calibrar as curvas das peças do Cânone quando houver perfis públicos com elas (nenhuma amostra nos 1.000 primeiros perfis do ranking).
 
 ---
 

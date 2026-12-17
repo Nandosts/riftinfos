@@ -48,6 +48,7 @@ let nivelItemReferencia = NIVEL_ITEM_PADRAO;
 let sigiloSelecionadoId = 0;
 
 const UTILIDADE_CONJUNTOS = {
+  libcanon: { novo: true, tier: "S", prioridade: 135, tag: "Silêncio + 4 ecos (11s) em qualquer classe", motivo: "Celestial (6 engastes) e o único conjunto usado por todas as classes. A cada 11s a Citação Proibida causa 3,0× no inimigo mais forte e o silencia (3s; 1,2s em chefe), mais 4 ecos de 0,8× em inimigos sorteados e escudo pessoal de 6% da vida máxima por 6s. Os bônus de 2 e 3 peças dão muito ATK e vida, com Crítico e VEL no completo.", limite: "O dano da passiva (6,2× por ciclo) é menor que o das passivas Celestiais do Dojo, e o silêncio só ajuda contra inimigos que usam habilidade. Só cai dos chefes da Biblioteca Proibida e não sai da forja. As curvas das peças ainda são estimadas." },
   dojowar: { novo: true, tier: "S+", prioridade: 14, tag: "Cortes cruzados + escudo 8%", motivo: "Celestial (6 engastes). A cada 9s dá dois cortes de 2,0× no inimigo mais forte, lua crescente (1,2×) em até 4 vizinhos e escudo pessoal de 8% da vida máxima por 6s.", limite: "O escudo é pessoal." },
   dojowar2: { novo: true, tier: "S+", prioridade: 16, tag: "Explosão 3,8× + sangramento", motivo: "Celestial (6 engastes). A cada 10s concentra dois golpes (1,2× e 2,6×) no inimigo mais forte, atinge 2 vizinhos (1,0×) e aplica sangramento que ignora defesa.", limite: "Sem escudo ou revive na passiva." },
   dojocle: { novo: true, tier: "S+", prioridade: 12, tag: "Revive 50% + cura 18% + escudo 8%", motivo: "Celestial (6 engastes). Pulso mais completo do Clérigo: a cada 12s levanta um aliado caído com 50% HP, cura todos em 18% da vida máxima e aplica escudo de 8% por 6s.", limite: "Levanta um aliado por pulso." },
@@ -240,12 +241,13 @@ function construirCatalogoItens() {
     const visualGenerico = Boolean(catalogoSprites) &&
       [setInfo.armaKind, setInfo.elmoKind, setInfo.armaduraKind].some((kind) =>
         !Object.hasOwn(catalogoSprites, kind));
-    const referenciaFc = calcularFcReferencia(setInfo.classe, [
+    const referenciaPara = (classe) => calcularFcReferencia(classe, [
       { slot: "weapon", kind: setInfo.armaKind, name: setInfo.armaNome, rarity, set: key },
       { slot: "helmet", kind: setInfo.elmoKind, name: setInfo.elmoNome, rarity, set: key },
       { slot: "armor", kind: setInfo.armaduraKind, name: setInfo.armaduraNome, rarity, set: key },
       ...anelDoConjunto,
     ]);
+    const referenciaFc = referenciaPara(setInfo.classe);
     const bonusConjunto = [
       `Bônus 2/3: ${formatarBonusCurto(setInfo.b2)}`,
       `Bônus adicional 3/3: ${formatarBonusCurto(setInfo.b3)}`,
@@ -253,7 +255,7 @@ function construirCatalogoItens() {
     lista.push({
       id: `set_${key}`,
       categoria: setInfo.classe,
-      categoriaLabel: setInfo.compartilhado ? "Todas as classes (ref. Guerreiro)" : nomesClasses[setInfo.classe] || setInfo.classe,
+      categoriaLabel: setInfo.compartilhado ? "Todas as classes" : nomesClasses[setInfo.classe] || setInfo.classe,
       nome: setInfo.nome,
       novo: util?.novo,
       subnome: setInfo.armaNome,
@@ -270,6 +272,10 @@ function construirCatalogoItens() {
       motivoUtilidade: util?.motivo,
       limiteUtilidade: util?.limite,
       referenciaFc,
+      ...(setInfo.compartilhado ? {
+        compartilhado: true,
+        referenciaPorClasse: Object.fromEntries(["warrior", "cleric", "archer"].map((classe) => [classe, referenciaPara(classe)])),
+      } : {}),
       bonusConjunto,
       conjuntoReferencia,
       visualGenerico,
@@ -436,7 +442,7 @@ function desenharTodosSprites() {
 }
 
 function obterItemContextualizado(item) {
-  if (item.categoria === "ring" && ["warrior", "archer", "cleric"].includes(categoriaAtual)) {
+  if ((item.categoria === "ring" || item.compartilhado) && ["warrior", "archer", "cleric"].includes(categoriaAtual)) {
     const u = item.utilPorClasse?.[categoriaAtual];
     return {
       ...item,
@@ -504,7 +510,7 @@ function renderizarTabela() {
       if (categoriaAtual === "todos") return true;
       if (categoriaAtual === "weapon") return item.id.startsWith("weapon_");
       if (["warrior", "archer", "cleric"].includes(categoriaAtual)) {
-        return item.categoria === categoriaAtual || item.categoria === "ring";
+        return item.categoria === categoriaAtual || item.categoria === "ring" || item.compartilhado;
       }
       return item.categoria === categoriaAtual;
     })
