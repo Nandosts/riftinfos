@@ -14,6 +14,8 @@ Registro das atualizações de regras do jogo (RiftStream) incorporadas ao motor
 - O Pergaminho da Biblioteca entrou no planejador (−5 p.p. e itens protegidos em caso de falha), na Wiki e no glossário.
 - O guia do RiftInfos explica Duelos, Biblioteca Proibida e Cânone Proibido. As rotas de Duelos entraram em `API private.md`. Sprites e PNGs da zona e do conjunto foram gerados.
 - O Cânone Proibido entrou na Tier List de utilidade como piloto (tier S, a validar) e aparece nas abas de todas as classes. Os contadores de Gelo da forja Celestial de arma, elmo e armadura foram confirmados em perfis públicos (`fz_f_8_0` a `fz_f_8_2`).
+- O Rubi passou a render 30% mais em todos os atributos e slots. A conferência foi feita em ~2.000 gemas de perfis públicos (razão média 1,30 sobre a fórmula antiga), e o Simulador e a Tier List aplicam o fator.
+- Alquimia: itens de Evento entram como Épicos.
 - Pendente: calibrar as curvas das peças do Cânone quando houver perfis públicos com elas (nenhuma amostra nos 1.000 primeiros perfis do ranking).
 
 ---

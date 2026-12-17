@@ -856,7 +856,7 @@ function renderizarResultadosCalculadora() {
             </tr>
             <tr>
               <th scope="row">O que entra / fica fora</th>
-              <td>Arma, Elmo, Armadura e Anel de qualquer tipo, até Imortal (e usa fragmentos já guardados da mesma raridade). Bloqueia Evento, Arcano, Celestial, cosméticos/auras, consumíveis, equipados, favoritos e itens com gemas.</td>
+              <td>Arma, Elmo, Armadura e Anel de qualquer tipo, até Imortal (e usa fragmentos já guardados da mesma raridade). Itens de Evento entram como Épicos. Bloqueia Arcano, Celestial, cosméticos/auras, consumíveis, equipados, favoritos e itens com gemas.</td>
               <td>Somente equipamentos da mesma raridade e tipo (fragmentos guardados não entram); aceita itens de Evento junto com Épicos e Auras elegíveis. Bloqueia equipados, favoritos, consumíveis e itens com gemas.</td>
               <td>Somente equipamentos do mesmo tipo de peça (independente da raridade; fragmentos guardados não entram). Bloqueia equipados, favoritos e itens com gemas; a peça alvo mantém suas gemas.</td>
             </tr>

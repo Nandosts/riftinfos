@@ -21,6 +21,7 @@ function obterOrigemBuildSimulador() {
 const escalaGemasUz = [1, 1.6, 2.4, 3.5, 5, 7.5];
 const escalaGemasXz = [1, 2, 3.5, 6, 9, 14];
 const fatoresGemasHz = { atk: 1.5, crit: 0.8, spd: 0.8 };
+const fatorValorPorTipoGema = { ruby: 1.3 };
 
 const engastesPorRaridade = [0, 1, 2, 3, 4, 3, 5, 6, 6];
 const multiplicadoresRaridadeItem = [0.35, 0.45, 0.55, 0.68, 0.78, 0.84, 0.92, 1.0, 1.12];
@@ -73,8 +74,9 @@ function rotuloTierGema(tier) {
   return `T${tier}${tier === 6 ? " Prismática" : tier === 5 ? " Suprema" : ""}`;
 }
 
-function calcularValorGemaOficial(stat, tier, itemLevel = 300, ehPct = false, roll = 1.0) {
+function calcularValorGemaOficial(stat, tier, itemLevel = 300, ehPct = false, roll = 1.0, tipo = null) {
   const o = limitarTierGema(tier) - 1;
+  roll *= fatorValorPorTipoGema[tipo] ?? 1;
   if (ehPct || stat === "hp" || stat === "def") {
     // hp e def percentuais: 10 * Uz[o] (em decimos de %, ex: 10 * 5 = 50 -> 5.0%)
     const basePct = 10 * escalaGemasUz[o];
@@ -96,7 +98,7 @@ function criarGemaPreset(tipo, slot, tier = 5, itemLevel = 300, rollFixo = undef
   const roll1 = Array.isArray(rollModo) ? rollModo[0] : rollModo ?? sortearRolagemGema();
   const roll2 = Array.isArray(rollModo) ? rollModo[1] : rollModo ?? sortearRolagemGema();
 
-  const val1 = calcularValorGemaOficial(spec.stat, t, itemLevel, spec.pct, roll1);
+  const val1 = calcularValorGemaOficial(spec.stat, t, itemLevel, spec.pct, roll1, tipo);
   const gema = {
     type: tipo,
     tier: t,
@@ -109,7 +111,7 @@ function criarGemaPreset(tipo, slot, tier = 5, itemLevel = 300, rollFixo = undef
 
   if (t >= 5 && spec.stat2) {
     gema.stat2 = spec.stat2;
-    gema.value2 = calcularValorGemaOficial(spec.stat2, t, itemLevel, spec.pct2, roll2);
+    gema.value2 = calcularValorGemaOficial(spec.stat2, t, itemLevel, spec.pct2, roll2, tipo);
     gema.pct2 = spec.pct2;
     gema.roll2 = Math.round(roll2 * 100);
   }
@@ -268,14 +270,14 @@ function resumoCurtoGemaBotao(tipo, slot, tier, itemLevel = 300, rollModo = obte
   const fmtTexto = (st, pct) => {
     const rot = rotulosStats[st] || st.toUpperCase();
     if (typeof rollModo === "number") {
-      const val = calcularValorGemaOficial(st, t, itemLevel, pct, rollModo);
+      const val = calcularValorGemaOficial(st, t, itemLevel, pct, rollModo, tipo);
       if (pct) {
         return `+${(val / 10).toFixed(1).replace(".", ",")}% ${rot}`;
       }
       return `+${val} ${rot}`;
     }
-    const min = calcularValorGemaOficial(st, t, itemLevel, pct, 0.85);
-    const max = calcularValorGemaOficial(st, t, itemLevel, pct, 1.15);
+    const min = calcularValorGemaOficial(st, t, itemLevel, pct, 0.85, tipo);
+    const max = calcularValorGemaOficial(st, t, itemLevel, pct, 1.15, tipo);
     if (pct) {
       return `+${(min / 10).toFixed(1).replace(".", ",")}% a +${(max / 10).toFixed(1).replace(".", ",")}% ${rot}`;
     }
